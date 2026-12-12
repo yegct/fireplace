@@ -240,6 +240,9 @@ happen in the present pass because everything into a render target is linear
 - `simInfo()` — `{ res, meanTemp, meanSpeed, meanDivergence }` plus
   grate/top/wall temperature bands, from a downsampled float readback of the
   sim's scalar field (fire-sim state probes).
+- `flameInfo()` — flame rendering design facts: layer list, additive flags,
+  per-layer intensities, blackbody LUT size, soot blending/opacity and
+  `placeholderRemoved` (t004's debug plane is gone).
 - `camera()` — `{ position: [x,y,z] }` (fixed; exposed for completeness).
 - `addLog()` — same effect as the Space/L key (returns whether it landed).
 - `setTimescale(x)` — 1–32, same as `[`/`]`.
