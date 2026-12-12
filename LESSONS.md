@@ -23,3 +23,6 @@ Facts about the platform learnt during this run, one or two lines each.
 - (three) `readRenderTargetPixels` on an RGBA32F (FloatType) target fills a
   Float32Array directly; a HalfFloatType target would need manual half-float
   decode, so use FloatType for stats/readback targets.
+- (three) `RawShaderMaterial` with `glslVersion: THREE.GLSL3` gets
+  `#version 300 es` prepended but no precision statement or auto-uniform
+  injection; each shader declares its own precision and `in`/`out`.

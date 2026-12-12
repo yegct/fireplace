@@ -93,7 +93,9 @@ happen in the present pass because everything into a render target is linear
 - Fields: `vel` (RG) and one scalar texture with R=temperature, G=fuel,
   B=soot, plus a pressure texture and an obstacle mask.
 - Per fixed 1/60 s step, each a small fullscreen pass over the grid:
-  1. semi-Lagrangian advection with MacCormack correction (crisp edges),
+  1. semi-Lagrangian advection (an optional MacCormack correction sits behind
+     a config flag, off by default: at 256x192 it spiked the sharp temperature
+     front; crisp flame tongues come from the render-time domain warp in t005),
   2. emitter injection from log surfaces (uniform-driven splat pass; reads
      per-log strength/position/noise uniforms, max three logs),
   3. combustion: fuel → temperature at a rate depending on temperature
@@ -235,6 +237,9 @@ happen in the present pass because everything into a render target is linear
   fps, helpShown, debugShown, muted }` — everything checks probe.
 - `fireBrightness()` — mean brightness read back from the downsampled flame
   target (what drives the lights).
+- `simInfo()` — `{ res, meanTemp, meanSpeed, meanDivergence }` plus
+  grate/top/wall temperature bands, from a downsampled float readback of the
+  sim's scalar field (fire-sim state probes).
 - `camera()` — `{ position: [x,y,z] }` (fixed; exposed for completeness).
 - `addLog()` — same effect as the Space/L key (returns whether it landed).
 - `setTimescale(x)` — 1–32, same as `[`/`]`.
