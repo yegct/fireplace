@@ -6,3 +6,5 @@
 2026-12-12T11:48:49.349Z	-	phase	phase=initial-planning;secs=1749;in=34899;out=31790;exit=0;steps=13;tools=18;ctxMax=58364;compactions=0;reasoning=0.65;tps=19;longestStep=1071;checks=0;ppTps=515;srvTps=17.1;drafted=60627;accepted=30639
 2026-12-12T11:48:49.369Z	-	planned	tasks=17;hours=41
 2026-12-12T11:48:49.580Z	-	paused	reason=planning
+2026-12-12T12:06:50.650Z	-	note	001-20261212-060613-continue.md
+2026-12-12T12:06:50.650Z	-	control	continue;file=001-20261212-060613-continue.md
