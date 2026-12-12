@@ -8,3 +8,4 @@
 2026-12-12T11:48:49.580Z	-	paused	reason=planning
 2026-12-12T12:06:50.650Z	-	note	001-20261212-060613-continue.md
 2026-12-12T12:06:50.650Z	-	control	continue;file=001-20261212-060613-continue.md
+2026-12-12T12:06:50.859Z	-	resumed	after=planning;by=continue
