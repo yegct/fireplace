@@ -1,14 +1,5 @@
 # Worklist
 
-## t003: Procedural cabin materials
-
-Estimate: 3 h
-Depends on: t002
-
-Replace the flat shell materials with procedural canvas-generated textures built at startup: the log wall gets horizontal round logs with chinking between them (height map converted to a normal map, knots, grain, weathering); the chimney breast and hearth get fieldstone with mortar joints and a normal map; the mantel and grate surrounds get timber/iron treatment; the firebox back is soot-blackened. A simple warm placeholder light (replaced by the fire light later) shows the surfaces respond. Palette stays dark warm browns and ambers inside.
-
-Done: the wall visibly shows rounded log profiles with grooves that shade properly, the stone reads as stacked fieldstone, and the scene still holds 60 fps at 1920x1200.
-
 ## t004: Fire fluid simulation core
 
 Estimate: 3 h
