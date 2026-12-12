@@ -1,0 +1,115 @@
+{
+  "views": [
+    {
+      "name": "shell-lit",
+      "query": "seed=42",
+      "keep": true,
+      "actions": [
+        {"js": "window.__f0 = window.__demo.lightInfo().fireIntensity"},
+        {"step": 2.5}
+      ],
+      "probes": [
+        {"label": "the fire lights the room with a warm point light",
+         "js": "window.__demo.lightInfo().fireIntensity > 0",
+         "truthy": true},
+        {"label": "the fire light is warm (red over green over blue)",
+         "js": "(() => { const c = window.__demo.lightInfo().fireColor; return c[0] > c[1] && c[1] > c[2]; })()",
+         "truthy": true},
+        {"label": "the fire light casts shadows that the hearth and walls receive",
+         "js": "(() => { const l = window.__demo.lightInfo(); return l.shadowEnabled && l.logsCastShadow && l.surfacesReceiveShadow; })()",
+         "truthy": true},
+        {"label": "a weak cool fill keeps the room from going fully black",
+         "js": "window.__demo.lightInfo().ambientIntensity > 0",
+         "truthy": true},
+        {"label": "the light flickers as simulated time advances",
+         "js": "window.__demo.lightInfo().fireIntensity !== window.__f0",
+         "truthy": true}
+      ],
+      "regions": [
+        {"label": "the mantel receives the fire's warm light",
+         "x0": 0.25, "y0": 0.31, "x1": 0.55, "y1": 0.37,
+         "minDiff": [[0, 2, 10]]},
+        {"label": "the right log wall receives warm light",
+         "x0": 0.72, "y0": 0.50, "x1": 0.96, "y1": 0.78,
+         "minDiff": [[0, 2, 8]]},
+        {"label": "the window stays cool and blue",
+         "x0": 0.72, "y0": 0.10, "x1": 0.92, "y1": 0.38,
+         "minDiff": [[2, 0, 10]]}
+      ]
+    },
+    {
+      "name": "tracks-h",
+      "query": "seed=42&preset=dying",
+      "keep": true,
+      "frameTime": true,
+      "actions": [
+        {"js": "window.__h0 = window.__demo.state().H; window.__li0 = window.__demo.lightInfo().fireIntensity; window.__fb0 = window.__demo.fireBrightness(); window.__cr0 = window.__demo.lightInfo().fireColor[2] / window.__demo.lightInfo().fireColor[0];"},
+        {"js": "window.__demo.addLog(); window.__demo.addLog();"},
+        {"step": 120},
+        {"step": 30}
+      ],
+      "probes": [
+        {"label": "H rises from one log toward the three-log target",
+         "js": "window.__demo.state().H > window.__h0 + 0.2",
+         "truthy": true},
+        {"label": "the fire light intensity rises with the fire",
+         "js": "window.__demo.lightInfo().fireIntensity > window.__li0 * 1.2",
+         "truthy": true},
+        {"label": "the readback the light follows grows with the fire",
+         "js": "window.__demo.fireBrightness() > window.__fb0",
+         "truthy": true},
+        {"label": "the light turns yellower as the fire gets hotter",
+         "js": "window.__demo.lightInfo().fireColor[2] / window.__demo.lightInfo().fireColor[0] < window.__cr0",
+         "truthy": true}
+      ],
+      "regions": [
+        {"label": "the fed fire floods the firebox with warm light",
+         "x0": 0.25, "y0": 0.46, "x1": 0.55, "y1": 0.76,
+         "minDiff": [[0, 2, 30]]},
+        {"label": "the wall beside the fireplace carries warm light",
+         "x0": 0.72, "y0": 0.50, "x1": 0.96, "y1": 0.78,
+         "minDiff": [[0, 2, 8]]}
+      ]
+    },
+    {
+      "name": "no-fire-window",
+      "query": "seed=42&preset=empty",
+      "actions": [
+        {"step": 30}
+      ],
+      "probes": [
+        {"label": "with no logs the coal bed still glows",
+         "js": "window.__demo.state().coalBed > 0",
+         "truthy": true},
+        {"label": "the cool fill keeps the cold room from going fully black",
+         "js": "window.__demo.lightInfo().ambientIntensity > 0",
+         "truthy": true}
+      ],
+      "regions": [
+        {"label": "the cold window reads brighter than the dark room",
+         "x0": 0.72, "y0": 0.10, "x1": 0.92, "y1": 0.38,
+         "brighterThan": {"x0": 0.01, "y0": 0.35, "x1": 0.11, "y1": 0.75, "by": 8}},
+        {"label": "the hearth is still drawn in the cold room, not a black hole",
+         "x0": 0.20, "y0": 0.78, "x1": 0.60, "y1": 0.87,
+         "meanMin": [2, 2, 2]}
+      ]
+    },
+    {
+      "name": "hearth-close",
+      "query": "seed=42&cam=hearth",
+      "actions": [
+        {"step": 3}
+      ],
+      "probes": [
+        {"label": "shadowed fire light is on in the close view",
+         "js": "window.__demo.lightInfo().shadowEnabled",
+         "truthy": true}
+      ],
+      "regions": [
+        {"label": "the hearth close-up shows textured stone and logs",
+         "x0": 0.10, "y0": 0.30, "x1": 0.90, "y1": 0.95,
+         "minTexture": 0.03}
+      ]
+    }
+  ]
+}

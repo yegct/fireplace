@@ -39,6 +39,8 @@ Facts about the platform learnt during this run, one or two lines each.
 - (three) `emissiveMap` multiplies the emissive colour: a mostly-black map (a
   crack network) reads as a black lump at low intensity; for an even glow use
   a material clone with `emissiveMap` null.
+- (harness) checks.json actions `{"step": s}` accept at most 120 s per
+  action; split longer simulated advances into several steps.
 - (three) An AdditiveBlending plane adds over opaque meshes behind it: a front
   "licking" layer washes lit objects into a flat bright slab; keep its
   intensity low relative to what it covers.
