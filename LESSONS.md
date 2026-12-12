@@ -26,3 +26,11 @@ Facts about the platform learnt during this run, one or two lines each.
 - (three) `RawShaderMaterial` with `glslVersion: THREE.GLSL3` gets
   `#version 300 es` prepended but no precision statement or auto-uniform
   injection; each shader declares its own precision and `in`/`out`.
+- (three) A GLSL chunk prepended before a RawShaderMaterial fragment body
+  (e.g. a shared noise file) must declare its own `precision`: if the shader's
+  precision statement comes after the chunk's functions, linking fails with
+  "No precision specified for (float)".
+- (harness) `harness check` shows only the first line of each console error,
+  and three.js shader link errors are multi-line, so the compile log is
+  hidden; to see it, temporarily hook `renderer.debug.onShaderError` and
+  console.error a one-line summary of the info logs.
