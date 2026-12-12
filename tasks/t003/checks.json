@@ -1,0 +1,51 @@
+{
+  "views": [
+    {
+      "name": "materials",
+      "query": "seed=42",
+      "keep": true,
+      "frameTime": true,
+      "actions": [
+        {"step": 0.5}
+      ],
+      "probes": [
+        {"label": "log wall material has a canvas normal map",
+         "js": "window.__demo.materialInfo().wall.normalMap === true", "truthy": true},
+        {"label": "chimney breast has a canvas normal map",
+         "js": "window.__demo.materialInfo().breast.normalMap === true", "truthy": true},
+        {"label": "hearth has a canvas normal map",
+         "js": "window.__demo.materialInfo().hearth.normalMap === true", "truthy": true},
+        {"label": "mantel carries a timber texture",
+         "js": "window.__demo.materialInfo().mantel.map === true", "truthy": true},
+        {"label": "firebox back is soot-blackened",
+         "js": "window.__demo.materialInfo().sootBack === true", "truthy": true}
+      ],
+      "regions": [
+        {"label": "right log wall shows log profiles and chinking",
+         "x0": 0.70, "y0": 0.55, "x1": 0.97, "y1": 0.82, "minTexture": 0.25},
+        {"label": "left log wall strip shows log profiles",
+         "x0": 0.0, "y0": 0.15, "x1": 0.11, "y1": 0.75, "minTexture": 0.03},
+        {"label": "stone breast reads as fieldstone",
+         "x0": 0.33, "y0": 0.08, "x1": 0.57, "y1": 0.24, "minTexture": 0.08},
+        {"label": "hearth stones show detail",
+         "x0": 0.20, "y0": 0.78, "x1": 0.60, "y1": 0.86, "minTexture": 0.1},
+        {"label": "mantel shows timber grain",
+         "x0": 0.25, "y0": 0.30, "x1": 0.55, "y1": 0.37, "minTexture": 0.02}
+      ]
+    },
+    {
+      "name": "wall-closeup",
+      "query": "seed=42&cam=wall",
+      "keep": true,
+      "actions": [
+        {"step": 0.5}
+      ],
+      "regions": [
+        {"label": "close wall shows rounded logs and grooves",
+         "x0": 0.15, "y0": 0.15, "x1": 0.85, "y1": 0.85, "minTexture": 0.2},
+        {"label": "close wall is lit, not black",
+         "x0": 0.15, "y0": 0.15, "x1": 0.85, "y1": 0.85, "meanMin": [6, 4, 2]}
+      ]
+    }
+  ]
+}
