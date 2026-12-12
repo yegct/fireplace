@@ -1,14 +1,5 @@
 # Worklist
 
-## t004: Fire fluid simulation core
-
-Estimate: 3 h
-Depends on: t002
-
-Implement the GPU Eulerian solver of DESIGN.md §5.2 in `src/fire/sim.js` with shader passes in `src/fire/shaders/`: 256x192 half-float ping-pong targets holding velocity (RG) and temperature/fuel/soot (RGB), plus pressure; per fixed 1/60 step: semi-Lagrangian advection with MacCormack correction, a constant-temperature source at the grate, buoyancy, evolving curl-noise turbulence, slow wandering drafts, vorticity confinement, divergence, ~20 Jacobi pressure iterations and projection, superlinear cooling, and solid boundaries at the firebox walls. The sim is visible via a simple emissive plane in the firebox that samples the temperature field (upgraded in t005). A config flag holds the curl-noise fallback (no pressure solve) for later use if the cost cannot be afforded.
-
-Done: probes show temperature rising above the grate and a divergence-free-ish flow; a screenshot shows a warm flickering glow inside the firebox; a `frameTime` view stays within budget at 1920x1200.
-
 ## t005: Flame rendering
 
 Estimate: 2.5 h
