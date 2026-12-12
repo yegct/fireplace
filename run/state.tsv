@@ -76,3 +76,7 @@
 2026-12-12T20:29:01.785Z	t006	accepted	attempt=1;secs=3438;est=3
 2026-12-12T20:30:50.852Z	t006	phase	phase=replan;secs=108;in=20007;out=2085;exit=0;steps=7;tools=9;ctxMax=21901;compactions=0;reasoning=0.71;tps=30.5;longestStep=22;checks=0;ppTps=536;srvTps=31.7;drafted=1338;accepted=851
 2026-12-12T20:30:50.878Z	t006	replanned	added=0;dropped=0;notes=
+2026-12-12T20:30:51.090Z	t007	started	est=3;base=823b0d0c783e39c8b2327643e048215ab68aea62;title=Emitters, fire heat level H, events and the initial state
+2026-12-12T21:05:46.288Z	t007	phase	phase=plan;secs=2095;in=55637;out=40312;exit=0;capped=1;steps=23;tools=33;ctxMax=107837;compactions=0;reasoning=0.88;tps=20.6;longestStep=951;checks=4;ppTps=440;srvTps=26.8;drafted=44563;accepted=24620
+2026-12-12T21:05:46.310Z	t007	locked	sha256:1d7cb94687b7448f72a4049d0c26abc5f9a90b8437c8fef7470d5597ceb27f1f
+2026-12-12T21:05:46.310Z	t007	retired	view=t005-flames;measure=the%20core%20is%20blown%20out%20bright

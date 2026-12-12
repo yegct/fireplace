@@ -1,0 +1,162 @@
+{
+  "views": [
+    {
+      "name": "opening",
+      "query": "seed=42",
+      "keep": true,
+      "frameTime": true,
+      "actions": [
+        {"step": 2}
+      ],
+      "probes": [
+        {"label": "two logs are burning at load (the section-10 opening)",
+         "js": "window.__demo.state().logs.length === 2",
+         "truthy": true},
+        {"label": "both logs fully ignited and in the burning phase",
+         "js": "window.__demo.state().logs.every(l => l.ignition >= 0.99 && l.phase === 'burning')",
+         "truthy": true},
+        {"label": "H settles near 0.65 with two logs",
+         "js": "window.__demo.state().H > 0.5 && window.__demo.state().H < 0.8",
+         "truthy": true},
+        {"label": "log emitters inject fuel the combustion pass burns",
+         "js": "window.__demo.simInfo().meanFuel > 0",
+         "truthy": true},
+        {"label": "combustion produces soot at the flame tips",
+         "js": "window.__demo.simInfo().meanSoot > 0",
+         "truthy": true}
+      ],
+      "regions": [
+        {"label": "two burning logs rest on the grate, textured",
+         "x0": 0.25, "y0": 0.58, "x1": 0.55, "y1": 0.78,
+         "minTexture": 0.05},
+        {"label": "the established fire is warm inside the firebox",
+         "x0": 0.25, "y0": 0.46, "x1": 0.55, "y1": 0.76,
+         "minDiff": [[0, 2, 30]]}
+      ]
+    },
+    {
+      "name": "roaring",
+      "query": "seed=42&preset=roaring",
+      "actions": [
+        {"step": 2}
+      ],
+      "probes": [
+        {"label": "the roaring preset places three fresh logs",
+         "js": "window.__demo.state().logs.length === 3",
+         "truthy": true},
+        {"label": "H is higher with three logs than the two-log opening",
+         "js": "window.__demo.state().H > 0.8",
+         "truthy": true},
+        {"label": "a roaring fire's soot channel carries smoke",
+         "js": "window.__demo.simInfo().meanSoot > 0",
+         "truthy": true}
+      ],
+      "regions": [
+        {"label": "flames reach high into the firebox with three logs",
+         "x0": 0.28, "y0": 0.47, "x1": 0.52, "y1": 0.62,
+         "minTexture": 0.05},
+        {"label": "the roaring fire is warm in the firebox",
+         "x0": 0.25, "y0": 0.46, "x1": 0.55, "y1": 0.76,
+         "minDiff": [[0, 2, 30]]}
+      ]
+    },
+    {
+      "name": "grows",
+      "query": "seed=42&preset=dying",
+      "keep": true,
+      "actions": [
+        {"js": "window.__g0 = { h: window.__demo.state().H, b: window.__demo.fireBrightness() };"},
+        {"js": "window.__demo.addLog(); window.__demo.addLog();"},
+        {"step": 90}
+      ],
+      "probes": [
+        {"label": "three logs end up in the firebox",
+         "js": "window.__demo.state().logs.length === 3",
+         "truthy": true},
+        {"label": "fire brightness visibly grows as the logs are added",
+         "js": "window.__demo.fireBrightness() > window.__g0.b",
+         "truthy": true},
+        {"label": "H rises toward the fuller-grate target",
+         "js": "window.__demo.state().H > window.__g0.h + 0.1",
+         "truthy": true}
+      ],
+      "regions": [
+        {"label": "the fed fire is bright in the firebox",
+         "x0": 0.25, "y0": 0.50, "x1": 0.55, "y1": 0.78,
+         "brighterThan": {"x0": 0.80, "y0": 0.55, "x1": 0.92, "y1": 0.65, "by": 20}},
+        {"label": "the fed fire's flames are textured",
+         "x0": 0.25, "y0": 0.46, "x1": 0.55, "y1": 0.76,
+         "minTexture": 0.05}
+      ]
+    },
+    {
+      "name": "dying",
+      "query": "seed=42&preset=dying",
+      "actions": [
+        {"js": "window.__d0 = { h: window.__demo.state().H, b: window.__demo.fireBrightness(), m: (window.__demo.state().logs || []).reduce((a, l) => a + l.mass, 0) };"},
+        {"step": 120},
+        {"step": 120}
+      ],
+      "probes": [
+        {"label": "H falls on its own as the last log burns down",
+         "js": "window.__demo.state().H < window.__d0.h",
+         "truthy": true},
+        {"label": "a dying fire gets smaller (flame brightness falls)",
+         "js": "window.__demo.fireBrightness() < window.__d0.b * 0.85",
+         "truthy": true},
+        {"label": "the last log keeps burning down",
+         "js": "(window.__demo.state().logs || []).reduce((a, l) => a + l.mass, 0) < window.__d0.m - 0.005",
+         "truthy": true}
+      ],
+      "regions": [
+        {"label": "the dying fire still shows embers and coal glow in the firebox",
+         "x0": 0.25, "y0": 0.50, "x1": 0.55, "y1": 0.78,
+         "minDiff": [[0, 2, 15]]}
+      ]
+    },
+    {
+      "name": "empty",
+      "query": "seed=42&preset=empty",
+      "actions": [
+        {"step": 60}
+      ],
+      "probes": [
+        {"label": "no logs remain in an empty firebox",
+         "js": "window.__demo.state().logs.length === 0",
+         "truthy": true},
+        {"label": "H decays toward the ember floor and never reaches zero",
+         "js": "window.__demo.state().H > 0 && window.__demo.state().H < 0.2",
+         "truthy": true},
+        {"label": "the coal bed persists with a faint glow",
+         "js": "window.__demo.state().coalBed > 0",
+         "truthy": true},
+        {"label": "with no logs the grate source is gone and the field drains",
+         "js": "window.__demo.simInfo().meanTemp < 0.05",
+         "truthy": true}
+      ],
+      "regions": [
+        {"label": "the cold empty grate is still drawn, not a black hole",
+         "x0": 0.25, "y0": 0.58, "x1": 0.55, "y1": 0.78,
+         "meanMin": [2, 2, 2]}
+      ]
+    },
+    {
+      "name": "events",
+      "query": "seed=42",
+      "actions": [
+        {"js": "window.__e0 = window.__demo.state().eventCount || 0;"},
+        {"step": 90}
+      ],
+      "probes": [
+        {"label": "the seeded scheduler fires events in a hot fire",
+         "js": "window.__demo.state().eventCount > window.__e0 + 2",
+         "truthy": true}
+      ],
+      "regions": [
+        {"label": "the fire still burns while events pop",
+         "x0": 0.25, "y0": 0.46, "x1": 0.55, "y1": 0.76,
+         "minDiff": [[0, 2, 30]]}
+      ]
+    }
+  ]
+}

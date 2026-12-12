@@ -1,0 +1,7 @@
+[
+  {
+    "view": "t005-flames",
+    "measure": "the core is blown out bright",
+    "reason": "t007 replaces t004's temporary constant grate source with log emitters and opens with two burning logs on the grate; the thin grate-level strip this measure reads (an empty glowing grate under the constant source) now holds burning logs and the coal bed, so what the region sees changes by design"
+  }
+]
