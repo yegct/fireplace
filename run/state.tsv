@@ -54,3 +54,6 @@
 2026-12-12T17:46:07.375Z	t004	accepted	attempt=1;secs=6060;est=3
 2026-12-12T17:49:30.535Z	t004	phase	phase=replan;secs=203;in=26058;out=4815;exit=0;steps=9;tools=14;ctxMax=30362;compactions=0;reasoning=0.69;tps=32;longestStep=59;checks=0;ppTps=532;srvTps=31.4;drafted=3984;accepted=2542
 2026-12-12T17:49:30.559Z	t004	replanned	added=0;dropped=0;notes=
+2026-12-12T17:49:30.757Z	t005	started	est=2.5;base=68d8b8563c02b122ccad5461d99811b4a25d998c;title=Flame rendering
+2026-12-12T18:10:52.982Z	t005	phase	phase=plan;secs=1282;in=44517;out=23075;exit=0;steps=25;tools=32;ctxMax=78348;compactions=0;reasoning=0.84;tps=19.6;longestStep=330;checks=3;ppTps=452;srvTps=28.2;drafted=23580;accepted=13487
+2026-12-12T18:10:53.001Z	t005	locked	sha256:cab9fab2c2f722e2ce9978f01f019cc0f4831d46006e0338bda91472c0e6c6fd

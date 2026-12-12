@@ -1,0 +1,68 @@
+{
+  "views": [
+    {
+      "name": "flames",
+      "query": "seed=42",
+      "keep": true,
+      "actions": [
+        {"step": 3}
+      ],
+      "probes": [
+        {"label": "back, front and soot planes exist",
+         "js": "window.__demo.flameInfo().layers.length >= 3",
+         "truthy": true},
+        {"label": "flames are emissive and additive",
+         "js": "window.__demo.flameInfo().additive === true",
+         "truthy": true},
+        {"label": "flame emission is HDR (above 1)",
+         "js": "window.__demo.flameInfo().peakIntensity > 1",
+         "truthy": true},
+        {"label": "front layer is dimmer than the back layer",
+         "js": "window.__demo.flameInfo().frontIntensity < window.__demo.flameInfo().backIntensity",
+         "truthy": true},
+        {"label": "blackbody LUT generated at startup",
+         "js": "window.__demo.flameInfo().lutSize >= 16",
+         "truthy": true},
+        {"label": "soot layer is low-opacity and normally blended",
+         "js": "window.__demo.flameInfo().sootBlending === 'normal' && window.__demo.flameInfo().sootOpacity <= 0.6",
+         "truthy": true},
+        {"label": "t004 debug plane is removed",
+         "js": "window.__demo.flameInfo().placeholderRemoved === true",
+         "truthy": true}
+      ],
+      "regions": [
+        {"label": "flame shapes are textured (tongues and wisps, not a flat sheet)",
+         "x0": 0.205, "y0": 0.44, "x1": 0.59, "y1": 0.76,
+         "minTexture": 0.05},
+        {"label": "fire in the firebox is warm (red over blue)",
+         "x0": 0.205, "y0": 0.44, "x1": 0.59, "y1": 0.76,
+         "minDiff": [[0, 2, 30]]},
+        {"label": "fire stands out from the stone around it",
+         "x0": 0.24, "y0": 0.60, "x1": 0.56, "y1": 0.78,
+         "brighterThan": {"x0": 0.80, "y0": 0.55, "x1": 0.92, "y1": 0.65, "by": 20}},
+        {"label": "the core is blown out bright",
+         "x0": 0.27, "y0": 0.755, "x1": 0.53, "y1": 0.788,
+         "meanMin": [180, 150, 70]}
+      ]
+    },
+    {
+      "name": "flame-perf",
+      "query": "seed=7",
+      "keep": true,
+      "frameTime": true,
+      "actions": [
+        {"step": 2}
+      ],
+      "probes": [
+        {"label": "flame planes render in the frame-time view",
+         "js": "window.__demo.flameInfo().layers.length >= 3",
+         "truthy": true}
+      ],
+      "regions": [
+        {"label": "firebox still shows textured fire",
+         "x0": 0.205, "y0": 0.44, "x1": 0.59, "y1": 0.76,
+         "minTexture": 0.05}
+      ]
+    }
+  ]
+}
