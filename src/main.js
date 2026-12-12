@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { CONFIG } from './config.js';
 import { resolveSeed, makeRng } from './prng.js';
+import { buildCabin } from './world/cabin.js';
 
 // ---------------------------------------------------------------- URL params
 
@@ -19,13 +20,10 @@ const quality = query.get('quality') || 'auto';      // recorded; inert for now
 
 // ---------------------------------------------------------------- stage
 
-// The fixed 16:9 design stage in world units; the camera never changes
-// (DESIGN.md §3). Placeholder blockout only for this task: flat dark quads
-// marking the fireplace/firebox, window and sign positions. Real geometry
-// arrives in t002.
-const STAGE_W = 16;
-const STAGE_H = 9;
-
+// The fixed 16:9 design stage: a perspective camera at eye level facing the
+// wall (DESIGN.md §3/§4). The camera never moves; the canvas is letterboxed
+// around it, so the fireplace, window and sign stay inside the safe
+// rectangle at any viewport aspect.
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, CONFIG.stage.maxPixelRatio));
 renderer.domElement.style.position = 'absolute';
@@ -34,28 +32,14 @@ document.body.appendChild(renderer.domElement);
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(CONFIG.stage.wallColor);
 
-const camera = new THREE.OrthographicCamera(
-  -STAGE_W / 2, STAGE_W / 2, STAGE_H / 2, -STAGE_H / 2, 0.1, 100);
-camera.position.set(0, 0, 10);
-camera.lookAt(0, 0, 0);
+const camera = new THREE.PerspectiveCamera(
+  30, CONFIG.stage.aspect, 0.1, 100);
+camera.position.set(0, 1.7, 6.4);
+camera.lookAt(0, 1.1, 0);
 
-function addQuad(cx, cy, w, h, colorHex) {
-  const mesh = new THREE.Mesh(
-    new THREE.PlaneGeometry(w, h),
-    new THREE.MeshBasicMaterial({ color: colorHex }));
-  mesh.position.set(cx, cy, 0);
-  scene.add(mesh);
-  return mesh;
-}
-
-// Chimney breast and the firebox opening inside it, slightly left of centre
-// (the firebox is the darkest shape: soot-blackened interior).
-addQuad(-1.8, -1.85, 6.8, 5.3, 0x1f160e); // chimney breast
-addQuad(-1.8, -2.05, 4.8, 3.7, 0x0c0906); // firebox opening
-// Window, upper right, about a quarter of the frame width.
-addQuad(5.35, 2.5, 3.5, 3.2, 0x1a2431);
-// Sign, hanging above the fireplace, centred over it.
-addQuad(-1.75, 1.75, 3.7, 1.2, 0x1a1108);
+// The cabin shell blockout replaces the t001 placeholder quads: log wall,
+// floor, chimney breast with firebox, hearth, mantel, grate and window.
+const cabin = buildCabin(scene, camera);
 
 // ---------------------------------------------------------------- layout
 
@@ -143,6 +127,10 @@ window.__demo = {
   },
   seed,
   rng, // the single stochastic stream (events, sim noise, sway) for later tasks
+  camera: () => ({
+    position: [camera.position.x, camera.position.y, camera.position.z],
+  }),
+  shellInfo: () => cabin.info(),
   state() {
     return {
       time: simTime,
