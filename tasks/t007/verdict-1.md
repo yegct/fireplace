@@ -1,0 +1,5 @@
+Verdict: accept
+
+- All seven views show the intended states: a healthy two-log fire at load (default/opening), a visibly taller, brighter three-log fire (roaring), a fed fire clearly brighter than its dying start (grows), and dying/empty as a cold firebox with a persistent glowing coal bed and a faint never-zero ember shimmer — exactly what the design's spent/ember-floor states describe.
+- Nothing torn or broken: the shell (stone breast, mantel, hearth, log wall, window) is intact and consistent across views, the window stays cold blue, and the firebox interior reads blackened as designed. The bright blown-out log/coal slab under roaring/grows flames is plausible for high H, not a rendering fault.
+- changes.md's description of the page matches the screenshots (including describing dying as a collapsed dim remnant rather than claiming small lazy flames); the retired t005 measure targeted the grate strip whose content this task deliberately changed, and the flame cores still read bright in the live views, so the retirement is not masking a regression. Missing sign/snow/bloom/overlay/ember particles are later tasks' work.

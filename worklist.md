@@ -1,14 +1,5 @@
 # Worklist
 
-## t007: Emitters, fire heat level H, events and the initial state
-
-Estimate: 3 h
-Depends on: t004, t006
-
-Couple the fuel model to the simulation per DESIGN.md §5.2/§5.4: log surfaces inject fuel and temperature (modulated by ignition/phase, multi-scale per-log noise and contact-point bias), and the combustion pass converts fuel to temperature at an ignition-dependent rate while producing soot at the flame tips, replacing t004's temporary constant grate source; the soot layer then renders from the sim's real soot channel instead of t005's tip-driven proxy. The heat level H eases toward a concave saturating target (1 log ≈ 0.35, 2 ≈ 0.65, 3 ≈ 0.95, coals a little) with rise τ ≈ 25 s and fall τ ≈ 60 s; burn rate rises with H; coaling logs become glowing coals; spent logs collapse (visible shift + spark burst) into a persistent coal bed whose glow follows H and fades to a faint never-zero ember shimmer when empty, relighting faster onto warm coals. Add the seeded event scheduler (flare-ups, gusts, pops of 3-20 sparks, rare log shifts; rates scale with H). The scene now opens in the §10 state — two fully-ignited logs at mass ≈0.8, H settled near 0.65 — via a startup prewarm, and `?preset=`/`?warp=` drive honest states (default, roaring, dying, empty, snowy, cold) for checks.
-
-Done: probes show H settling near 0.65 with two logs, higher with three, decaying toward the ember floor when empty; fire brightness and flame height visibly grow with added logs; a dying fire gets smaller and lazier on its own.
-
 ## t008: The fire as a light source
 
 Estimate: 2.5 h
