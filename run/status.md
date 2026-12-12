@@ -1,16 +1,15 @@
 # Run status
 
-**RUNNING** (updated 2026-12-12 06:06 MDT)
+**RUNNING** (updated 2026-12-12 07:02 MDT)
 
 - Models: `aillm/qwen4-35b` (implementation), `aillm/qwen4-35b-brief` (everything else); branch `qwen4-35b/run-1`
-- Tasks: 0 done, 0 skipped, 0 split, 17 pending
-- Time used: 0.5 h of a 82.0 h budget
+- Tasks: 1 done, 0 skipped, 0 split, 16 pending
+- Time used: 1.4 h of a 82.0 h budget
 - Growth: 17 tasks planned in all, against 17 initially (pause above 34: 2x, and at least 6 more)
 - Open questions: none
 
 Next pending tasks:
 
-- t001: Minimal page, letterboxed stage and test contract (1 h)
 - t002: Cabin shell blockout and fixed camera framing (2.5 h)
 - t003: Procedural cabin materials (3 h)
 - t004: Fire fluid simulation core (3 h)
@@ -18,5 +17,6 @@ Next pending tasks:
 - t006: Logs and the fuel model (3 h)
 - t007: Emitters, fire heat level H, events and the initial state (3 h)
 - t008: The fire as a light source (2.5 h)
+- t009: Window frame, glass and the outdoors (2.5 h)
 
 To steer the run, add a note in `inbox/` (see `inbox/README.md`).

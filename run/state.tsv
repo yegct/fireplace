@@ -20,3 +20,6 @@
 2026-12-12T13:00:31.423Z	t001	accepted	attempt=1;secs=1569;est=1
 2026-12-12T13:02:38.223Z	t001	phase	phase=replan;secs=127;in=26197;out=2117;exit=0;steps=6;tools=11;ctxMax=28082;compactions=0;reasoning=0.68;tps=28;longestStep=47;checks=0;ppTps=536;srvTps=27.6;drafted=2172;accepted=1161
 2026-12-12T13:02:38.239Z	t001	replanned	added=0;dropped=0;notes=
+2026-12-12T13:02:38.464Z	t002	started	est=2.5;base=6d9c89f8b58d16459754ef16a52b19ce88e56097;title=Cabin shell blockout and fixed camera framing
+2026-12-12T13:15:41.110Z	t002	phase	phase=plan;secs=783;in=31552;out=18798;exit=0;steps=15;tools=21;ctxMax=61553;compactions=0;reasoning=0.86;tps=26.4;longestStep=303;checks=3;ppTps=472;srvTps=29.2;drafted=19020;accepted=11177
+2026-12-12T13:15:41.126Z	t002	locked	sha256:2be5d7a24ad0fa7212022709be795e23af9d4c09ddae6428b67c9ddbcc69f5a9

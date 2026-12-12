@@ -1,0 +1,46 @@
+{
+  "views": [
+    {
+      "name": "default",
+      "query": "seed=42",
+      "keep": true,
+      "actions": [
+        {"js": "window.__cam0 = window.__demo.camera().position.join(',')"},
+        {"step": 1}
+      ],
+      "probes": [
+        {"label": "ready after first frame", "js": "window.__demo.ready", "equals": true},
+        {"label": "camera is fixed while time advances",
+         "js": "window.__demo.camera().position.join(',') === window.__cam0", "truthy": true},
+        {"label": "firebox opening is ~40-45% of frame width",
+         "js": "window.__demo.shellInfo().firebox.w", "min": 0.36, "max": 0.5},
+        {"label": "firebox opening is 40-50% of frame height",
+         "js": "window.__demo.shellInfo().firebox.h", "min": 0.36, "max": 0.55},
+        {"label": "fireplace is slightly left of centre",
+         "js": "window.__demo.shellInfo().firebox.cx", "min": 0.3, "max": 0.5},
+        {"label": "window opening is about a quarter of the frame width",
+         "js": "window.__demo.shellInfo().window.w", "min": 0.17, "max": 0.33},
+        {"label": "window sits upper right",
+         "js": "window.__demo.shellInfo().window.cx > 0.6 && window.__demo.shellInfo().window.cy < 0.45",
+         "truthy": true},
+        {"label": "mantel beam sits above the firebox opening",
+         "js": "window.__demo.shellInfo().mantel.cy < window.__demo.shellInfo().firebox.cy",
+         "truthy": true},
+        {"label": "chimney breast reaches near the top of the frame (flue headroom)",
+         "js": "window.__demo.shellInfo().breast.cy - window.__demo.shellInfo().breast.h / 2",
+         "max": 0.25},
+        {"label": "shell parts exist",
+         "js": "['wall','floor','breast','firebox-back','hearth','mantel','grate','window-frame'].every(n => window.__demo.shellInfo().parts.includes(n))",
+         "equals": true}
+      ],
+      "regions": [
+        {"label": "firebox interior is darker than the wall",
+         "x0": 0.28, "y0": 0.55, "x1": 0.52, "y1": 0.85,
+         "darkerThan": {"x0": 0.80, "y0": 0.55, "x1": 0.92, "y1": 0.65, "by": 6}},
+        {"label": "window opening stands out from the wall",
+         "x0": 0.70, "y0": 0.08, "x1": 0.88, "y1": 0.36,
+         "differsFrom": {"x0": 0.70, "y0": 0.50, "x1": 0.80, "y1": 0.60, "by": 4}}
+      ]
+    }
+  ]
+}
