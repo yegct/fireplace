@@ -30,17 +30,25 @@ export const CONFIG = {
     shadowMapSize: [1024, 1024, 512, 0], // 0 = shadows off
   },
 
+  // Fire fluid sim (DESIGN.md §5.2). Velocities are in grid cells/second on the
+  // 256x192 domain; temperature is a dimensionless 0..~1.5. These constants are
+  // tuned so a grate-fed plume rises, curls and fades within the firebox.
   sim: {
     jacobiIterations: 20,       // pressure projection iterations (§5.2)
-    macCormack: true,           // MacCormack correction for crisp flame edges
+    macCormack: false,          // MacCormack correction; see tasks/t004/attempt-log.md
+    macAmount: 0.03,            // strength of the (limited) anti-diffusion correction
     curlNoiseFallback: false,   // true only if the solve can't be afforded
-    buoyancy: 1.0,              // upward force per unit temperature
+    buoyancy: 60,               // upward acceleration per unit temperature
+    drag: 1.0,                  // linear resistance (1/sec) -> terminal rise
+    maxSpeed: 160,              // velocity clamp (cells/sec)
     ambientTemperature: 0.0,
-    cooling: 0.6,               // superlinear (radiation-like) cooling scale
-    vorticity: 12.0,            // vorticity confinement strength
-    turbulence: { strength: 0.35, scale: 6.0, evolveHz: 0.15 },
-    draft: { strength: 0.08, wanderHz: 0.05 },   // slow global sway
+    cooling: 0.5,               // superlinear (radiation-like, T^2) cooling scale
+    vorticity: 5.0,             // vorticity confinement strength
+    turbulence: { strength: 10, scale: 4.0, evolveHz: 0.15 },
+    draft: { strength: 10, wanderHz: 0.05 },     // slow global sway
     gust: { strength: 0.5, seconds: 1.2, perMinute: 1.5 },
+    sourceStrength: 1.6,        // grate peak temperature injected
+    sourceFlicker: 0.5,         // 0..1 temporal flicker of the source
   },
 
   fire: {

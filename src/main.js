@@ -2,6 +2,8 @@ import * as THREE from 'three';
 import { CONFIG } from './config.js';
 import { resolveSeed, makeRng } from './prng.js';
 import { buildCabin } from './world/cabin.js';
+import { createFireSim } from './fire/sim.js';
+import { createFireGlow } from './fire/glow.js';
 
 // ---------------------------------------------------------------- URL params
 
@@ -42,6 +44,17 @@ camera.lookAt(0, 1.1, 0);
 // Its layout unprojects through the default camera, so any check-only camera
 // preset must be applied after the cabin is built.
 const cabin = buildCabin(scene, camera, renderer.capabilities.getMaxAnisotropy());
+
+// The fire fluid sim (t004) and its simple glow plane. The domain covers the
+// firebox opening; the glow samples the temperature field. Sim resolution comes
+// from the top quality tier (the auto ladder reads the same table in t016).
+const fireSim = createFireSim(renderer, {
+  width: CONFIG.quality.simResolution[0][0],
+  height: CONFIG.quality.simResolution[0][1],
+});
+const fireGlow = createFireGlow(cabin.fireboxWorld);
+scene.add(fireGlow.mesh);
+fireGlow.setSimTexture(fireSim.scalarTexture);
 
 // Check-only camera presets (t003): ?cam=wall places the camera close to the
 // log wall right of the breast, on the lit side of the room, for a close read
@@ -96,9 +109,16 @@ function advanceSimulation(seconds) {
   const dt = CONFIG.time.step;
   const steps = Math.max(0, Math.ceil(seconds / dt - 1e-9));
   for (let i = 0; i < steps; i++) {
+    fireSim.step(dt);
     simTime += dt;
   }
 }
+
+// Startup prewarm: run a fixed amount of sim so the first frame already shows
+// an established fire instead of a cold grate (the §10 opening state; the full
+// log/H prewarm arrives with t007). Deterministic, so screenshots repeat.
+fireSim.prewarm(CONFIG.time.prewarmSeconds);
+fireGlow.setSimTexture(fireSim.scalarTexture);
 
 // ---------------------------------------------------------------- frame loop
 
@@ -120,6 +140,7 @@ function frameLoop(now) {
     }
     if (steps === cap) accumulator = 0; // stalled tab: drop the backlog
   }
+  fireGlow.setSimTexture(fireSim.scalarTexture);
   renderer.render(scene, camera);
   frameCount++;
   firstFrameDrawn = true;
@@ -134,6 +155,7 @@ window.__demo = {
   // Advance the simulation by `seconds` in fixed 1/60 substeps, then draw.
   step(seconds) {
     advanceSimulation(seconds);
+    fireGlow.setSimTexture(fireSim.scalarTexture);
     renderer.render(scene, camera);
     frameCount++;
   },
@@ -144,6 +166,8 @@ window.__demo = {
   }),
   shellInfo: () => cabin.info(),
   materialInfo: () => cabin.materialInfo(),
+  // Fire fluid sim statistics (downsampled readback); see tasks/t004.
+  simInfo: () => fireSim.info(),
   state() {
     return {
       time: simTime,

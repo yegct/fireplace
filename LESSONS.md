@@ -17,3 +17,9 @@ Facts about the platform learnt during this run, one or two lines each.
 - (machine) Exactly coplanar surfaces (an inset plane flush with a box face)
   z-fight into striped moire at grazing angles under ANGLE here; offset them
   ~1 cm.
+- (three) A fullscreen-triangle BufferGeometry with a 2-component `position`
+  makes computeBoundingSphere() read an out-of-range z -> NaN-radius console
+  error; give it a 3-component position (z unused) even if the shader reads xy.
+- (three) `readRenderTargetPixels` on an RGBA32F (FloatType) target fills a
+  Float32Array directly; a HalfFloatType target would need manual half-float
+  decode, so use FloatType for stats/readback targets.

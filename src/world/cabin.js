@@ -344,6 +344,13 @@ export function buildCabin(scene, camera, maxAnisotropy = 1) {
 
   return {
     parts,
+    // World-space firebox opening (on the breast-front plane) plus the recess
+    // depth, so the fire sim domain and the glow plane can be placed in world
+    // units (task t004).
+    fireboxWorld: {
+      x0: open.x0, x1: open.x1, y0: open.y0, y1: open.y1,
+      frontZ: BREAST_FRONT_Z, backZ: FIREBOX_BACK_Z,
+    },
     info() {
       const out = { parts: [...parts] };
       for (const k of Object.keys(partRects)) out[k] = { ...partRects[k] };

@@ -46,3 +46,6 @@
 2026-12-12T16:00:08.927Z	t004	phase	phase=plan;secs=1456;in=41874;out=37058;exit=0;steps=26;tools=34;ctxMax=90207;compactions=0;reasoning=0.88;tps=27.4;longestStep=368;checks=2;ppTps=445;srvTps=27.3;drafted=40272;accepted=22425
 2026-12-12T16:00:08.944Z	t004	locked	sha256:6c395ca4c40d78ff949f0b789ed9ce31d49880b6da55d1fd0c149ba9392f1432
 2026-12-12T16:00:08.944Z	t004	retired	view=t002-default;measure=firebox%20interior%20is%20darker%20than%20the%20wall
+2026-12-12T16:00:09.201Z	t004	attempt	n=1;base=4db0d5462a46bf0d3b3766e910bedb56eb3ccbd0
+2026-12-12T17:41:08.922Z	t004	phase	phase=implement-1;secs=6060;in=292180;out=132063;exit=0;steps=100;tools=110;ctxMax=219609;compactions=0;reasoning=0.84;tps=25.5;longestStep=994;firstEdit=1909;checks=15;ppTps=359;srvTps=26.2;drafted=140334;accepted=87714
+2026-12-12T17:42:20.162Z	t004	attempt-ended	n=1;result=pass;secs=6060;banked=0;out=scratch/checks/t004/verify-1
