@@ -34,3 +34,11 @@ Facts about the platform learnt during this run, one or two lines each.
   and three.js shader link errors are multi-line, so the compile log is
   hidden; to see it, temporarily hook `renderer.debug.onShaderError` and
   console.error a one-line summary of the info logs.
+- (three) CylinderGeometry has three material groups (side, top cap, bottom
+  cap); pass a material array to give the cut ends their own texture (end
+  grain) instead of the side map.
+- (three) A procedural canvas texture that must wrap around one axis should
+  sample its noise on a circle in that coordinate; tiling the perpendicular
+  axis shows a seam at every tile border unless the pattern is periodic there
+  (share the jitter hash between opposite edges), so tile along one axis only
+  or make both periodic.

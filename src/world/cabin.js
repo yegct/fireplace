@@ -351,6 +351,12 @@ export function buildCabin(scene, camera, maxAnisotropy = 1) {
       x0: open.x0, x1: open.x1, y0: open.y0, y1: open.y1,
       frontZ: BREAST_FRONT_Z, backZ: FIREBOX_BACK_Z,
     },
+    // World-space grate rect (rails rest on the firebox floor at gy), so the
+    // log slots (t006) can rest logs on the real grate.
+    grateWorld: {
+      x0: grateX0, x1: grateX1, z0: grateZ0, z1: grateZ1,
+      midZ: fbMidZ, topY: gy + 0.06,
+    },
     info() {
       const out = { parts: [...parts] };
       for (const k of Object.keys(partRects)) out[k] = { ...partRects[k] };

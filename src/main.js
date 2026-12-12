@@ -4,6 +4,7 @@ import { resolveSeed, makeRng } from './prng.js';
 import { buildCabin } from './world/cabin.js';
 import { createFireSim } from './fire/sim.js';
 import { createFlames } from './fire/flames.js';
+import { createLogs } from './fire/logs.js';
 
 // ---------------------------------------------------------------- URL params
 
@@ -56,6 +57,12 @@ const fireSim = createFireSim(renderer, {
 const flames = createFlames(cabin.fireboxWorld);
 for (const m of flames.meshes) scene.add(m);
 flames.setSimTextures(fireSim.scalarTexture, fireSim.velocityTexture);
+
+// The logs and the fuel model (t006): three fixed grate slots, drop/settle,
+// spark bursts, and the per-log mass/ignition/phase/char state. The opening
+// stays log-free; the §10 two-log state arrives with t007.
+const logs = createLogs(scene, cabin.grateWorld, rng,
+  renderer.capabilities.getMaxAnisotropy());
 
 // Check-only camera presets (t003): ?cam=wall places the camera close to the
 // log wall right of the breast, on the lit side of the room, for a close read
@@ -111,9 +118,20 @@ function advanceSimulation(seconds) {
   const steps = Math.max(0, Math.ceil(seconds / dt - 1e-9));
   for (let i = 0; i < steps; i++) {
     fireSim.step(dt);
+    logs.step(dt);
     simTime += dt;
   }
 }
+
+// Space / L place a log in the next free grate slot (ignored when all three
+// are full). The keyboard overlay that gates these keys arrives with t014.
+window.addEventListener('keydown', (e) => {
+  if (e.repeat) return;
+  if (e.code === 'Space' || e.code === 'KeyL') {
+    e.preventDefault();
+    logs.addLog();
+  }
+});
 
 // Startup prewarm: run a fixed amount of sim so the first frame already shows
 // an established fire instead of a cold grate (the §10 opening state; the full
@@ -169,6 +187,9 @@ window.__demo = {
   }),
   shellInfo: () => cabin.info(),
   materialInfo: () => cabin.materialInfo(),
+  // Place a log in the next free grate slot (bottom first); false when all
+  // three are full. Same effect as the Space/L key.
+  addLog: () => logs.addLog(),
   // Fire fluid sim statistics (downsampled readback); see tasks/t004.
   simInfo: () => fireSim.info(),
   // Flame rendering design facts (layer list, blending, LUT, soot); see
@@ -180,6 +201,7 @@ window.__demo = {
   state() {
     return {
       time: simTime,
+      logs: logs.state(),
       params: { seed, warp, preset, quality },
       letterbox: { ...letterbox },
     };
