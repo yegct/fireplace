@@ -39,8 +39,10 @@ audio. This file is the technical plan; `worklist.md` turns it into tasks.
 - `fire/logs.js` — log meshes (irregular cylinders), the three grate slots,
   placement/drop/settle, and the per-log fuel model (mass, ignition, phase,
   char, radius shrink).
+- `fire/coalbed.js` — the persistent glowing coal bed (mound + chunks,
+  char-seam glow following H, never-zero ember shimmer).
 - `fire/embers.js` — GPU ember points (state in a small float texture,
-  updated in a shader pass, drawn as Points) and the glowing coal bed.
+  updated in a shader pass, drawn as Points).
 - `fire/events.js` — the seeded event scheduler: flare-ups, gusts, pops,
   log shifts/collapses; rates scale with H.
 - `fire/heat.js` — the whole-fire heat level H (target map + rise/fall easing).
