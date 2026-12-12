@@ -1,14 +1,5 @@
 # Worklist
 
-## t005: Flame rendering
-
-Estimate: 2.5 h
-Depends on: t004
-
-Turn the raw sim into fire per DESIGN.md §5.3: camera-facing planes in the firebox — one behind the logs' future position, one in front (dimmer, differently warped) — whose fragment shaders sample the sim through an animated fbm domain warp scaled by local velocity and temperature; temperature maps through a blackbody LUT generated at startup (deep red edges, orange, yellow, yellow-white, faint blue-white at the hot base); flames are emissive, additive and HDR (values above 1); a low-opacity normally-blended soot layer darkens the upper tips and fades up the flue. The debug plane from t004 is removed.
-
-Done: the firebox shows textured, licking flame shapes with a blown-out bright core and dark soot above, clearly standing out from the stone around it.
-
 ## t006: Logs and the fuel model
 
 Estimate: 3 h
