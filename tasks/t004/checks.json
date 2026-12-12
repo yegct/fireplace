@@ -1,0 +1,58 @@
+{
+  "views": [
+    {
+      "name": "fire-glow",
+      "query": "seed=42",
+      "keep": true,
+      "frameTime": true,
+      "actions": [
+        {"step": 5}
+      ],
+      "probes": [
+        {"label": "sim grid is 256x192",
+         "js": "window.__demo.simInfo().res[0] === 256 && window.__demo.simInfo().res[1] === 192",
+         "truthy": true},
+        {"label": "temperature above the grate beats the top of the domain",
+         "js": "window.__demo.simInfo().tempGrateBand > window.__demo.simInfo().tempTopBand",
+         "truthy": true},
+        {"label": "grate band is hotter than the side walls",
+         "js": "window.__demo.simInfo().tempGrateBand > window.__demo.simInfo().tempWallBand",
+         "truthy": true},
+        {"label": "the field carries heat",
+         "js": "window.__demo.simInfo().meanTemp > 0",
+         "truthy": true}
+      ],
+      "regions": [
+        {"label": "firebox interior glows brighter than the log wall beside it",
+         "x0": 0.30, "y0": 0.46, "x1": 0.50, "y1": 0.76,
+         "brighterThan": {"x0": 0.80, "y0": 0.55, "x1": 0.92, "y1": 0.65, "by": 8}},
+        {"label": "firebox glow is warm (red over blue)",
+         "x0": 0.30, "y0": 0.46, "x1": 0.50, "y1": 0.76,
+         "minDiff": [[0, 2, 30]]}
+      ]
+    },
+    {
+      "name": "fire-live",
+      "query": "seed=7",
+      "keep": true,
+      "actions": [
+        {"js": "window.__fireT0 = window.__demo.simInfo().meanTemp; window.__fireV0 = window.__demo.simInfo().meanSpeed"},
+        {"step": 3}
+      ],
+      "probes": [
+        {"label": "a flow exists",
+         "js": "window.__demo.simInfo().meanSpeed > 0",
+         "truthy": true},
+        {"label": "temperature field evolves in time (the fire flickers)",
+         "js": "Math.abs(window.__demo.simInfo().meanTemp - window.__fireT0) > 1e-5",
+         "truthy": true},
+        {"label": "velocity field evolves in time",
+         "js": "window.__demo.simInfo().meanSpeed !== window.__fireV0",
+         "truthy": true},
+        {"label": "flow is divergence-free-ish",
+         "js": "window.__demo.simInfo().meanDivergence < 0.5 * window.__demo.simInfo().meanSpeed",
+         "truthy": true}
+      ]
+    }
+  ]
+}

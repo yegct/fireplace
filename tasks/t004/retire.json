@@ -1,0 +1,7 @@
+[
+  {
+    "view": "t002-default",
+    "measure": "firebox interior is darker than the wall",
+    "reason": "t004 puts a warm emissive glow inside the firebox (the temperature-field plane), so the interior no longer reads darker than the wall"
+  }
+]
