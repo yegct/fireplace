@@ -1,21 +1,16 @@
 import * as THREE from 'three';
+import { buildCabinTextures } from './materials.js';
+import { makePartRects } from './shellinfo.js';
 
 // ---------------------------------------------------------------------------
-// Cabin shell blockout (task t002).
+// Cabin shell blockout (task t002), with the procedural materials of t003.
 //
-// The DESIGN.md §3 composition as real geometry with flat dark materials:
-// horizontal log wall, floor, a stone chimney breast slightly left of centre
-// with a deep firebox and soot-blackened back wall, a stone hearth in front,
-// a heavy timber mantel over the opening, an iron grate inside the firebox,
-// and the window opening upper right (dark cool placeholder fill until t009).
-// Procedural textures (t003) and the fire light (t008) replace these flat
-// materials later; for now one dim static light keeps the shapes readable.
-//
-// The layout is authored in stage fractions -- fx across the 16:9 frame from
-// the left, fy from the top -- and converted to world units through the fixed
-// camera (stageRect), so the composition holds by construction. info()
-// projects the built geometry back to stage fractions for
-// window.__demo.shellInfo().
+// The DESIGN.md §3 composition as real geometry: log wall, floor, stone
+// chimney breast with a deep soot-backed firebox, stone hearth, timber
+// mantel, iron grate, window opening upper right (cool placeholder fill
+// until t009). The layout is authored in stage fractions (fx across the
+// 16:9 frame, fy from the top) and converted to world units through the
+// fixed camera (stageRect); info() projects it back for window.__demo.
 // ---------------------------------------------------------------------------
 
 // Stage-fraction layout of the §3 composition.
@@ -60,7 +55,7 @@ function stageRect(camera, f, planeZ) {
            y0: Math.min(...ys), y1: Math.max(...ys) };
 }
 
-export function buildCabin(scene, camera) {
+export function buildCabin(scene, camera, maxAnisotropy = 1) {
   camera.updateMatrixWorld(true);
 
   const root = new THREE.Group();
@@ -68,19 +63,80 @@ export function buildCabin(scene, camera) {
   scene.add(root);
 
   // ------------------------------------------------------------- materials
-  // Flat dark palette (DESIGN.md §6): warm browns and ambers inside, cool
-  // dark blue for the window placeholder. Textures arrive in t003.
+  // Procedural canvas textures (t003): the maps carry the colour, so material
+  // colours stay white except where a part is deliberately tinted (hearth).
+  const tex = buildCabinTextures(maxAnisotropy);
+
   const mat = (color, extra = {}) =>
     new THREE.MeshStandardMaterial({ color, roughness: 1.0, metalness: 0.0, ...extra });
 
-  const logMat = mat(0x4b3620);        // horizontal round logs
+  // Clone a material whose textures tile once per UV unit; world scale is
+  // baked into each mesh's UVs (scaleUVs) so every box face gets the same
+  // tile size. Clones share the canvas source.
+  function texturedMat(base, vOffset = 0) {
+    const m = base.clone();
+    const set = (t) => {
+      if (!t) return t;
+      const c = t.clone();
+      c.repeat.set(1, 1);
+      c.offset.y = vOffset;
+      return c;
+    };
+    m.map = set(m.map);
+    m.normalMap = set(m.normalMap);
+    return m;
+  }
+
+  // Bake world-scale tiling into UVs: one tile covers tileM metres on every
+  // face. `dims` lists the (width, height) in metres of each face group in
+  // UV-attribute order (BoxGeometry: +x, -x, +y, -y, +z, -z; a plane has one).
+  function scaleUVs(g, dims, tileM) {
+    const uv = g.attributes.uv;
+    const per = uv.count / dims.length;
+    for (let f = 0; f < dims.length; f++) {
+      for (let i = 0; i < per; i++) {
+        const vi = f * per + i;
+        uv.setXY(vi, uv.getX(vi) * dims[f][0] / tileM,
+                     uv.getY(vi) * dims[f][1] / tileM);
+      }
+    }
+    uv.needsUpdate = true;
+  }
+
+  const woodBase = (t, roughness, nScale) => mat(0xffffff, {
+    map: t.map, normalMap: t.normalMap, roughness,
+    normalScale: new THREE.Vector2(nScale, nScale),
+  });
+  const logBase = woodBase(tex.log, 0.92, 1.0);
+  const stoneBase = woodBase(tex.stone, 0.95, 1.0);
+  const timberBase = woodBase(tex.timber, 0.9, 0.7);
+  const ironBase = mat(0xffffff, {
+    map: tex.iron.map, metalness: 0.55, roughness: 0.55,
+  });
+  const sootBase = mat(0xffffff, { map: tex.soot.map, roughness: 1.0 });
+
+  // Per-surface materials, cloned per part; references feed materialInfo().
+  const logMat = logBase;                    // log rows clone below per length
   const chinkMat = mat(0x191108);      // dark backing between the logs
-  const stoneMat = mat(0x4a443a);      // chimney breast
-  const hearthMat = mat(0x262420);     // hearth stones
-  const timberMat = mat(0x382716);     // mantel beam
-  const ironMat = mat(0x2b2b30, { metalness: 0.6, roughness: 0.5 });
+  // Stone: ~30 cm stones; hearth stones a shade darker and finer.
+  const STONE_TILE = 2.4, HEARTH_TILE = 1.8, TIMBER_TILE = 0.9;
+  const IRON_TILE = 0.5, SOOT_TILE = 0.8;
+  const stoneFor = () => texturedMat(stoneBase);
+  const hearthFor = () => {
+    const m = texturedMat(stoneBase);
+    // The hearth slab sits in the fire's shadow: stones read notably darker
+    // than the breast (DESIGN.md §6 dark warm palette).
+    m.color.set(0x6b6459);
+    return m;
+  };
+  const timberFor = () => texturedMat(timberBase);
+  const ironFor = () => texturedMat(ironBase);
+  const sootFor = () => texturedMat(sootBase);
+
+  let hearthMatUsed = null, mantelMatUsed = null, grateMatUsed = null,
+      sootMatUsed = null, breastMatUsed = null;
+
   const boxInnerMat = mat(0x0a0705);   // firebox sides/top/floor
-  const sootMat = mat(0x050403);       // soot-blackened back wall
   const frameMat = mat(0x302213);      // window frame
   const floorMat = mat(0x2b1e10);
   const windowMat = new THREE.MeshStandardMaterial({
@@ -91,26 +147,19 @@ export function buildCabin(scene, camera) {
   // ------------------------------------------------------------- geometry
   const boxCorners = []; // collected per named part for shellInfo()
 
-  function box(x0, x1, y0, y1, z0, z1, material, name) {
-    const m = new THREE.Mesh(
-      new THREE.BoxGeometry(x1 - x0, y1 - y0, z1 - z0), material);
+  function box(x0, x1, y0, y1, z0, z1, material, name, tileM = 0) {
+    const w = x1 - x0, h = y1 - y0, d = z1 - z0;
+    const g = new THREE.BoxGeometry(w, h, d);
+    if (tileM > 0) {
+      // Face groups in UV order: +x, -x, +y, -y, +z, -z.
+      scaleUVs(g, [[d, h], [d, h], [w, d], [w, d], [w, h], [w, h]], tileM);
+    }
+    const m = new THREE.Mesh(g, material);
     m.position.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2);
     m.name = name || '';
     root.add(m);
     if (name) boxCorners.push({ name, mesh: m });
     return m;
-  }
-
-  function cornersOf(mesh) {
-    const g = mesh.geometry;
-    g.computeBoundingBox();
-    const pts = [];
-    const bb = g.boundingBox;
-    for (const x of [bb.min.x, bb.max.x])
-      for (const y of [bb.min.y, bb.max.y])
-        for (const z of [bb.min.z, bb.max.z])
-          pts.push(new THREE.Vector3(x, y, z).applyMatrix4(mesh.matrixWorld));
-    return pts;
   }
 
   // Layout rectangles in world units, derived from the stage fractions.
@@ -119,12 +168,17 @@ export function buildCabin(scene, camera) {
   const breastX0 = open.x0 - MANTEL_OVERHANG;
   const breastX1 = open.x1 + MANTEL_OVERHANG;
 
-  // Chimney breast (stone): two pillars, the lintel above the opening (the
-  // flue headroom) and the base below it, in front of the log wall.
-  box(breastX0, open.x0, 0, BREAST_TOP_Y, 0, BREAST_FRONT_Z, stoneMat, 'breast');
-  box(open.x1, breastX1, 0, BREAST_TOP_Y, 0, BREAST_FRONT_Z, stoneMat, 'breast');
-  box(open.x0, open.x1, open.y1, BREAST_TOP_Y, 0, BREAST_FRONT_Z, stoneMat, 'breast');
-  box(open.x0, open.x1, 0, open.y0, 0, BREAST_FRONT_Z, stoneMat, 'breast');
+  // Chimney breast (stone): pillars, lintel (flue headroom) and base in front
+  // of the log wall; each box scales its own UVs, so the stone size is uniform.
+  const breastBox = (x0, x1, y0, y1) => {
+    const m = stoneFor();
+    breastMatUsed = breastMatUsed || m;
+    return box(x0, x1, y0, y1, 0, BREAST_FRONT_Z, m, 'breast', STONE_TILE);
+  };
+  breastBox(breastX0, open.x0, 0, BREAST_TOP_Y);
+  breastBox(open.x1, breastX1, 0, BREAST_TOP_Y);
+  breastBox(open.x0, open.x1, open.y1, BREAST_TOP_Y);
+  breastBox(open.x0, open.x1, 0, open.y0);
 
   // Firebox interior, seen through the opening: sides, top, ash floor and
   // the soot-blackened back wall.
@@ -134,7 +188,10 @@ export function buildCabin(scene, camera) {
   const fbH = open.y1 - open.y0;
   const fbW = open.x1 - open.x0;
 
-  const back = new THREE.Mesh(new THREE.PlaneGeometry(fbW, fbH), sootMat);
+  sootMatUsed = sootFor();
+  const backGeo = new THREE.PlaneGeometry(fbW, fbH);
+  scaleUVs(backGeo, [[fbW, fbH]], SOOT_TILE);
+  const back = new THREE.Mesh(backGeo, sootMatUsed);
   back.position.set((open.x0 + open.x1) / 2, fbMidY, FIREBOX_BACK_Z);
   back.name = 'firebox-back';
   root.add(back);
@@ -147,25 +204,29 @@ export function buildCabin(scene, camera) {
   }
   const sideL = innerPlane(fbDepth, fbH, boxInnerMat, 'firebox-side');
   sideL.rotation.y = Math.PI / 2;
-  sideL.position.set(open.x0, fbMidY, fbMidZ);
+  // Nudged 1 cm into the recess: exactly coplanar with the breast boxes'
+  // inner faces would z-fight (striped moire at grazing angles).
+  sideL.position.set(open.x0 + 0.01, fbMidY, fbMidZ);
   const sideR = innerPlane(fbDepth, fbH, boxInnerMat, 'firebox-side');
   sideR.rotation.y = -Math.PI / 2;
-  sideR.position.set(open.x1, fbMidY, fbMidZ);
+  sideR.position.set(open.x1 - 0.01, fbMidY, fbMidZ);
   const top = innerPlane(fbW, fbDepth, boxInnerMat, 'firebox-top');
   top.rotation.x = Math.PI / 2; // faces down into the firebox
-  top.position.set((open.x0 + open.x1) / 2, open.y1, fbMidZ);
+  top.position.set((open.x0 + open.x1) / 2, open.y1 - 0.01, fbMidZ);
   const fbFloor = innerPlane(fbW, fbDepth, boxInnerMat, 'firebox-floor');
   fbFloor.rotation.x = -Math.PI / 2;
-  fbFloor.position.set((open.x0 + open.x1) / 2, open.y0, fbMidZ);
+  fbFloor.position.set((open.x0 + open.x1) / 2, open.y0 + 0.01, fbMidZ);
 
   // Stone hearth in front of the firebox.
+  hearthMatUsed = hearthFor();
   box(breastX0 - 0.05, breastX1 + 0.05, 0, HEARTH_TOP_Y,
-      BREAST_FRONT_Z, BREAST_FRONT_Z + 0.55, hearthMat, 'hearth');
+      BREAST_FRONT_Z, BREAST_FRONT_Z + 0.55, hearthMatUsed, 'hearth', HEARTH_TILE);
 
   // Heavy timber mantel beam over the opening.
+  mantelMatUsed = timberFor();
   box(open.x0 - MANTEL_OVERHANG, open.x1 + MANTEL_OVERHANG,
       open.y1, open.y1 + MANTEL_H, -0.05, BREAST_FRONT_Z + 0.22,
-      timberMat, 'mantel');
+      mantelMatUsed, 'mantel', TIMBER_TILE);
 
   // Iron grate inside the firebox, resting on its floor: two side rails, two
   // end rails and three cross bars (the logs land on these in t006).
@@ -174,14 +235,15 @@ export function buildCabin(scene, camera) {
   const grateZ0 = fbMidZ - 0.18;
   const grateZ1 = fbMidZ + 0.18;
   const gy = open.y0;
-  box(grateX0, grateX1, gy, gy + 0.06, grateZ0, grateZ0 + 0.06, ironMat, 'grate');
-  box(grateX0, grateX1, gy, gy + 0.06, grateZ1 - 0.06, grateZ1, ironMat, 'grate');
-  box(grateX0, grateX0 + 0.06, gy, gy + 0.06, grateZ0, grateZ1, ironMat, 'grate');
-  box(grateX1 - 0.06, grateX1, gy, gy + 0.06, grateZ0, grateZ1, ironMat, 'grate');
+  grateMatUsed = ironFor();
+  box(grateX0, grateX1, gy, gy + 0.06, grateZ0, grateZ0 + 0.06, grateMatUsed, 'grate', IRON_TILE);
+  box(grateX0, grateX1, gy, gy + 0.06, grateZ1 - 0.06, grateZ1, grateMatUsed, 'grate', IRON_TILE);
+  box(grateX0, grateX0 + 0.06, gy, gy + 0.06, grateZ0, grateZ1, grateMatUsed, 'grate', IRON_TILE);
+  box(grateX1 - 0.06, grateX1, gy, gy + 0.06, grateZ0, grateZ1, grateMatUsed, 'grate', IRON_TILE);
   for (let i = 1; i <= 3; i++) {
     const gx = grateX0 + (grateX1 - grateX0) * i / 4;
     box(gx - 0.025, gx + 0.025, gy, gy + 0.05, grateZ0 + 0.06, grateZ1 - 0.06,
-        ironMat, 'grate');
+        grateMatUsed, 'grate', IRON_TILE);
   }
 
   // Log wall: rows of horizontal cylinders behind everything, split around
@@ -191,14 +253,28 @@ export function buildCabin(scene, camera) {
   backing.name = 'wall-backing';
   root.add(backing);
 
-  function logRow(yCenter, x0, x1) {
-    const g = new THREE.CylinderGeometry(LOG_R, LOG_R, x1 - x0, 12);
+  // One log tile covers LOG_TILE_M metres along the length; u always wraps
+  // the circumference once so the contact grooves (texture u = 0.25 / 0.75)
+  // stay aligned with where the neighbouring rows intersect.
+  const LOG_TILE_M = 1.2;
+
+  function logRow(yCenter, x0, x1, rowPhase) {
+    const len = x1 - x0;
+    const g = new THREE.CylinderGeometry(LOG_R, LOG_R, len, 12);
     g.rotateZ(Math.PI / 2); // cylinder axis along x
-    const m = new THREE.Mesh(g, logMat);
-    m.position.set((x0 + x1) / 2, yCenter, 0);
-    m.name = 'wall';
-    root.add(m);
+    const m = logMat.clone();
+    m.map = logMat.map.clone();
+    m.normalMap = logMat.normalMap.clone();
+    for (const t of [m.map, m.normalMap]) {
+      t.repeat.set(1, len / LOG_TILE_M);
+      t.offset.y = rowPhase; // de-phase the tiling between rows
+    }
+    const mesh = new THREE.Mesh(g, m);
+    mesh.position.set((x0 + x1) / 2, yCenter, 0);
+    mesh.name = 'wall';
+    root.add(mesh);
   }
+  let rowIndex = 0;
   for (let yc = LOG_R - 0.03; yc < 4.3; yc += LOG_PITCH) {
     // Split the row around every opening its band crosses (window, firebox):
     // the log wall must not stand in front of either recess.
@@ -209,10 +285,11 @@ export function buildCabin(scene, camera) {
     cuts.sort((a, b) => a[0] - b[0]);
     let x = -LOG_HALF_LEN;
     for (const [hx0, hx1] of cuts) {
-      if (hx0 > x) logRow(yc, x, hx0);
+      if (hx0 > x) logRow(yc, x, hx0, rowIndex * 0.37);
       x = Math.max(x, hx1);
     }
-    if (x < LOG_HALF_LEN) logRow(yc, x, LOG_HALF_LEN);
+    if (x < LOG_HALF_LEN) logRow(yc, x, LOG_HALF_LEN, rowIndex * 0.37);
+    rowIndex++;
   }
 
   // Floor, from the wall towards the camera.
@@ -241,12 +318,12 @@ export function buildCabin(scene, camera) {
   root.add(glass);
 
   // ------------------------------------------------------------- lighting
-  // One dim static light so the blockout reads (the fire light replaces this
-  // role in t008): a warm point in front of the hearth, cool hemisphere fill
-  // and a faint cool directional from the window side.
+  // Warm placeholder point in front of the hearth (the fire light replaces it
+  // in t008), strong enough for the normal-mapped grooves to shade (t003);
+  // cool hemisphere fill and a faint cool directional from the window side.
   const hemi = new THREE.HemisphereLight(0x3a4860, 0x201509, 3.5);
-  const firePlaceholder = new THREE.PointLight(0xff9a55, 9, 14, 2);
-  firePlaceholder.position.set(-0.55, 1.5, 2.4);
+  const firePlaceholder = new THREE.PointLight(0xff9a55, 26, 18, 2);
+  firePlaceholder.position.set(0.1, 1.45, 2.8);
   const moonFill = new THREE.DirectionalLight(0x91b1d6, 0.7);
   moonFill.position.set(5, 3.5, 3);
   root.add(hemi, firePlaceholder, moonFill);
@@ -254,58 +331,16 @@ export function buildCabin(scene, camera) {
   // ------------------------------------------------------------- shellInfo
   // Project built geometry back to stage fractions (cy from the top).
   root.updateMatrixWorld(true);
-  const v = new THREE.Vector3();
-  function projectPoints(pts) {
-    let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
-    for (const p of pts) {
-      v.copy(p).project(camera);
-      minX = Math.min(minX, v.x); maxX = Math.max(maxX, v.x);
-      minY = Math.min(minY, v.y); maxY = Math.max(maxY, v.y);
-    }
-    const fx0 = (minX + 1) / 2, fx1 = (maxX + 1) / 2;
-    const fy0 = (1 - maxY) / 2, fy1 = (1 - minY) / 2;
-    return { cx: (fx0 + fx1) / 2, cy: (fy0 + fy1) / 2,
-             w: fx1 - fx0, h: fy1 - fy0 };
-  }
-
-  function rectPoints(r, z) {
-    const pts = [];
-    for (const x of [r.x0, r.x1])
-      for (const y of [r.y0, r.y1]) pts.push(new THREE.Vector3(x, y, z));
-    return pts;
-  }
-
-  const partRects = {};
-  const seen = new Set();
-  for (const { name, mesh } of boxCorners) {
-    if (seen.has(name)) continue; // one entry per named part (first mesh)
-    seen.add(name);
-    partRects[name] = projectPoints(cornersOf(mesh));
-  }
-  // Parts that are planes or groups of boxes: union their corners.
-  function unionRects(names) {
-    const pts = [];
-    for (const { name, mesh } of boxCorners)
-      if (names.includes(name)) pts.push(...cornersOf(mesh));
-    return projectPoints(pts);
-  }
-  partRects.firebox = projectPoints(rectPoints(open, BREAST_FRONT_Z));
-  partRects.window = projectPoints(rectPoints(win, 0));
-  partRects.wall = projectPoints([
-    new THREE.Vector3(-8, -0.3, 0), new THREE.Vector3(8, -0.3, 0),
-    new THREE.Vector3(-8, 4.4, 0), new THREE.Vector3(8, 4.4, 0),
-  ]);
-  partRects.floor = projectPoints([
-    new THREE.Vector3(-8, 0, -0.4), new THREE.Vector3(8, 0, -0.4),
-    new THREE.Vector3(-8, 0, 9), new THREE.Vector3(8, 0, 9),
-  ]);
-  partRects['firebox-back'] = projectPoints(rectPoints(open, FIREBOX_BACK_Z));
-  partRects.breast = unionRects(['breast']);
-  partRects.grate = unionRects(['grate']);
-  partRects['window-frame'] = unionRects(['window-frame']);
+  const partRects = makePartRects(camera, boxCorners, open, win, {
+    fireboxFrontZ: BREAST_FRONT_Z, fireboxBackZ: FIREBOX_BACK_Z,
+  });
 
   const parts = ['wall', 'floor', 'breast', 'firebox-back', 'hearth',
     'mantel', 'grate', 'window-frame'];
+
+  // ------------------------------------------------------------- materialInfo
+  // Which procedural textures each part carries (t003 checks read this).
+  const matInfo = (m) => ({ map: !!m.map, normalMap: !!m.normalMap });
 
   return {
     parts,
@@ -313,6 +348,17 @@ export function buildCabin(scene, camera) {
       const out = { parts: [...parts] };
       for (const k of Object.keys(partRects)) out[k] = { ...partRects[k] };
       return out;
+    },
+    materialInfo() {
+      return {
+        wall: matInfo(logMat),
+        breast: matInfo(breastMatUsed),
+        hearth: matInfo(hearthMatUsed),
+        mantel: matInfo(mantelMatUsed),
+        grate: matInfo(grateMatUsed),
+        'firebox-back': matInfo(sootMatUsed),
+        sootBack: !!(sootMatUsed && sootMatUsed.map),
+      };
     },
   };
 }

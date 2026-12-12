@@ -6,3 +6,14 @@ Facts about the platform learnt during this run, one or two lines each.
   standard-deviation floor over the whole frame (>= 8): a near-monochrome dark
   placeholder scene fails it, so blockouts need shapes whose brightness is
   clearly apart from the clear colour.
+- (three) BoxGeometry/PlaneGeometry give every face UVs spanning 0..1 no
+  matter how big the face is; for world-scale tiling across differently
+  proportioned faces, bake the repeat into the `uv` attribute per face group
+  (BoxGeometry face order: +x, -x, +y, -y, +z, -z).
+- (three) CylinderGeometry side UVs: u runs around the circumference, v along
+  the axis; after `rotateZ(PI/2)` a row's top contact line sits at u = 0.25.
+- (three) `Texture.clone()` shares the image `Source`, so per-mesh
+  repeat/offset clones of one canvas texture cost no extra GPU upload.
+- (machine) Exactly coplanar surfaces (an inset plane flush with a box face)
+  z-fight into striped moire at grazing angles under ANGLE here; offset them
+  ~1 cm.

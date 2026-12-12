@@ -39,7 +39,19 @@ camera.lookAt(0, 1.1, 0);
 
 // The cabin shell blockout replaces the t001 placeholder quads: log wall,
 // floor, chimney breast with firebox, hearth, mantel, grate and window.
-const cabin = buildCabin(scene, camera);
+// Its layout unprojects through the default camera, so any check-only camera
+// preset must be applied after the cabin is built.
+const cabin = buildCabin(scene, camera, renderer.capabilities.getMaxAnisotropy());
+
+// Check-only camera presets (t003): ?cam=wall places the camera close to the
+// log wall right of the breast, on the lit side of the room, for a close read
+// of the log profiles and grooves.
+const camPreset = query.get('cam');
+if (camPreset === 'wall') {
+  camera.position.set(1.8, 0.75, 2.4);
+  camera.lookAt(1.8, 0.8, 0);
+  camera.updateMatrixWorld(true);
+}
 
 // ---------------------------------------------------------------- layout
 
@@ -131,6 +143,7 @@ window.__demo = {
     position: [camera.position.x, camera.position.y, camera.position.z],
   }),
   shellInfo: () => cabin.info(),
+  materialInfo: () => cabin.materialInfo(),
   state() {
     return {
       time: simTime,
