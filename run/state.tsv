@@ -12,3 +12,6 @@
 2026-12-12T12:06:51.060Z	t001	started	est=1;base=37ab829324c88f3ec0f8c8a5e27acadafaf572ef;title=Minimal page, letterboxed stage and test contract
 2026-12-12T12:28:37.879Z	t001	phase	phase=plan;secs=1307;in=35883;out=34639;exit=0;capped=1;steps=12;tools=13;ctxMax=69472;compactions=0;reasoning=0.92;tps=28.1;longestStep=897;checks=2;ppTps=513;srvTps=28;drafted=37838;accepted=20976
 2026-12-12T12:28:37.898Z	t001	locked	sha256:3f420022d8cf9ac541f574a134ae9839d0cb9b6452dc47ba9dc903c4b05572ee
+2026-12-12T12:28:38.132Z	t001	attempt	n=1;base=d9eeef753a8ca9436c51bf1a1609551e83123b33
+2026-12-12T12:54:47.258Z	t001	phase	phase=implement-1;secs=1569;in=37971;out=43894;exit=0;steps=31;tools=30;ctxMax=86807;compactions=0;reasoning=0.82;tps=29.8;longestStep=505;firstEdit=591;checks=3;ppTps=449;srvTps=32.2;drafted=42192;accepted=28948
+2026-12-12T12:55:22.907Z	t001	attempt-ended	n=1;result=pass;secs=1569;banked=0;out=scratch/checks/t001/verify-1
