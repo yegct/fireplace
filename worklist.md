@@ -1,14 +1,5 @@
 # Worklist
 
-## t001: Minimal page, letterboxed stage and test contract
-
-Estimate: 1 h
-Depends on: none
-
-Get a minimal page running that every later task can be checked against: `src/index.html` template with the bundle marker, `src/main.js`, `src/config.js` (the single CONFIG object with all tunables from DESIGN.md §10, even the ones not used yet) and `src/prng.js` (seeded PRNG, `?seed=` support, random default). The renderer clears to a dark cabin-wall colour and a placeholder blockout is drawn: flat dark quads marking the fireplace/firebox, window and sign positions inside a fixed 16:9 stage that is letterboxed with bars at other aspect ratios. URL parameters `seed`, `warp`, `preset` and `quality` are parsed (warp/preset may be recorded but inert for now). The test contract is met: `window.__demo.ready` after the first drawn frame, a `frame` counter, `step(seconds)` advancing a simulation clock by fixed 1/60 substeps, and under `harness=1` nothing advances by real time while rAF keeps rendering.
-
-Done: the page starts, the default view is not blank (placeholder shapes visible), probes read `ready`, an increasing `frame`, and a clock that only moves via `step()`.
-
 ## t002: Cabin shell blockout and fixed camera framing
 
 Estimate: 2.5 h
