@@ -409,7 +409,7 @@ replanning session applies it and adds `Status: answered` to the question.
 ## Time
 
 **Think in short steps.** A single step of your reasoning (everything you
-think and write before your next action) is cut off after about 64,000 tokens;
+think and write before your next action) is cut off after about 64,000 tokens in implementation and about 24,000 in every other session;
 the reasoning in a cut-off step is lost. So think briefly, then act (write
 a file, run a check, read a result), then think again. Long deliberation is
 the main reason sessions run out of time.
