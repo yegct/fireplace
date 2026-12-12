@@ -1,0 +1,95 @@
+{
+  "views": [
+    {
+      "name": "logs-burn",
+      "query": "seed=42",
+      "keep": true,
+      "frameTime": true,
+      "actions": [
+        {"js": "window.__n0 = (window.__demo.state().logs || []).length; window.__m0 = (window.__demo.state().logs || []).reduce((a, l) => a + (l.mass || 0), 0);"},
+        {"js": "window.__demo.addLog(); window.__demo.addLog(); window.__demo.addLog(); window.__demo.addLog();"},
+        {"step": 2},
+        {"js": "window.__m1 = (window.__demo.state().logs || []).reduce((a, l) => a + (l.mass || 0), 0);"},
+        {"step": 60}
+      ],
+      "probes": [
+        {"label": "log count stops at three",
+         "js": "(window.__demo.state().logs || []).length === 3",
+         "truthy": true},
+        {"label": "a fourth log is refused (count did not exceed three)",
+         "js": "(window.__demo.state().logs || []).length <= 3",
+         "truthy": true},
+        {"label": "fresh logs start near mass 1",
+         "js": "window.__m1 > 2.0",
+         "truthy": true},
+        {"label": "mass decreases as the logs burn",
+         "js": "(window.__demo.state().logs || []).reduce((a, l) => a + (l.mass || 0), 0) < window.__m1 - 0.05",
+         "truthy": true},
+        {"label": "ignition rises toward 1 after ~60s",
+         "js": "Math.max(0, ...(window.__demo.state().logs || []).map(l => l.ignition || 0)) > 0.5",
+         "truthy": true},
+        {"label": "phase progresses past catching",
+         "js": "(window.__demo.state().logs || []).some(l => l.phase === 'burning' || l.phase === 'coaling' || l.phase === 'spent')",
+         "truthy": true},
+        {"label": "logs occupy distinct slots",
+         "js": "new Set((window.__demo.state().logs || []).map(l => l.slot)).size === (window.__demo.state().logs || []).length",
+         "truthy": true}
+      ],
+      "regions": [
+        {"label": "grate floor area is occupied and textured",
+         "x0": 0.25, "y0": 0.60, "x1": 0.55, "y1": 0.78,
+         "minTexture": 0.05},
+        {"label": "grate and log area reads warm (red over blue)",
+         "x0": 0.25, "y0": 0.62, "x1": 0.55, "y1": 0.78,
+         "minDiff": [[0, 2, 25]]}
+      ]
+    },
+    {
+      "name": "logs-key",
+      "query": "seed=7",
+      "actions": [
+        {"js": "window.__k0 = (window.__demo.state().logs || []).length;"},
+        {"press": "Space"},
+        {"press": "Space"},
+        {"press": "Space"},
+        {"press": "Space"},
+        {"step": 2}
+      ],
+      "probes": [
+        {"label": "Space adds logs while a slot is free",
+         "js": "(window.__demo.state().logs || []).length > window.__k0 || window.__k0 === 3",
+         "truthy": true},
+        {"label": "count stops at three via the key too",
+         "js": "(window.__demo.state().logs || []).length === 3",
+         "truthy": true}
+      ],
+      "regions": [
+        {"label": "grate area still drawn after key placement",
+         "x0": 0.25, "y0": 0.62, "x1": 0.55, "y1": 0.78,
+         "minTexture": 0.05}
+      ]
+    },
+    {
+      "name": "logs-fresh",
+      "query": "seed=42",
+      "keep": true,
+      "actions": [
+        {"js": "window.__demo.addLog(); window.__demo.addLog(); window.__demo.addLog();"},
+        {"step": 1.5}
+      ],
+      "probes": [
+        {"label": "three logs placed and resting",
+         "js": "(window.__demo.state().logs || []).length === 3",
+         "truthy": true},
+        {"label": "each log reports slot, mass, phase",
+         "js": "(window.__demo.state().logs || []).every(l => l.slot !== undefined && l.mass !== undefined && l.phase !== undefined)",
+         "truthy": true}
+      ],
+      "regions": [
+        {"label": "grate area is drawn and textured with logs on it",
+         "x0": 0.25, "y0": 0.58, "x1": 0.55, "y1": 0.78,
+         "minTexture": 0.05}
+      ]
+    }
+  ]
+}

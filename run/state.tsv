@@ -65,3 +65,6 @@
 2026-12-12T18:58:13.017Z	t005	accepted	attempt=1;secs=2595;est=2.5
 2026-12-12T19:03:35.899Z	t005	phase	phase=replan;secs=322;in=28978;out=8002;exit=0;steps=12;tools=18;ctxMax=36295;compactions=0;reasoning=0.81;tps=30.4;longestStep=120;checks=0;ppTps=524;srvTps=30.2;drafted=7275;accepted=4532
 2026-12-12T19:03:35.918Z	t005	replanned	added=0;dropped=0;notes=
+2026-12-12T19:03:36.199Z	t006	started	est=3;base=fe5fc324acc2e7a536b974dafbcf288fcc21f169;title=Logs and the fuel model
+2026-12-12T19:25:07.429Z	t006	phase	phase=plan;secs=1291;in=37389;out=24710;exit=0;steps=20;tools=29;ctxMax=73770;compactions=0;reasoning=0.82;tps=20.6;longestStep=281;checks=3;ppTps=453;srvTps=28.3;drafted=26295;accepted=15132
+2026-12-12T19:25:07.449Z	t006	locked	sha256:ed6206d1de31de432b74f8d28fbea4270869dd39dd874b6e456ea423e33cc21a
