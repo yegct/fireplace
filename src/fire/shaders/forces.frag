@@ -12,6 +12,7 @@ uniform float uMaxSpeed;    // speed clamp (cells/sec)
 uniform float uTurb;        // curl-noise turbulence strength
 uniform float uTurbScale;   // spatial frequency of the turbulence
 uniform float uDraft;       // wandering draft strength
+uniform vec2 uGust;         // event gust: brief push on the whole field
 
 in vec2 vUv;
 out vec4 outColor;
@@ -33,6 +34,9 @@ void main() {
   // Slow wandering draft: a gentle global sway (two incommensurate sines).
   float sway = sin(uTime * 0.23) * 0.6 + sin(uTime * 0.11 + 2.1) * 0.4;
   vel.x += uDraft * sway * (0.3 + temp) * uDt;
+
+  // Event gusts (DESIGN.md §5.4): a brief lateral push on the whole field.
+  vel += uGust * uDt;
 
   // Linear drag toward rest, then clamp the speed.
   vel *= max(0.0, 1.0 - uDrag * uDt);

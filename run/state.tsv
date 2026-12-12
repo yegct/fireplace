@@ -80,3 +80,6 @@
 2026-12-12T21:05:46.288Z	t007	phase	phase=plan;secs=2095;in=55637;out=40312;exit=0;capped=1;steps=23;tools=33;ctxMax=107837;compactions=0;reasoning=0.88;tps=20.6;longestStep=951;checks=4;ppTps=440;srvTps=26.8;drafted=44563;accepted=24620
 2026-12-12T21:05:46.310Z	t007	locked	sha256:1d7cb94687b7448f72a4049d0c26abc5f9a90b8437c8fef7470d5597ceb27f1f
 2026-12-12T21:05:46.310Z	t007	retired	view=t005-flames;measure=the%20core%20is%20blown%20out%20bright
+2026-12-12T21:05:46.547Z	t007	attempt	n=1;base=1d3f5cc49018fa86fa888ed0f3bdd0c832e3c4af
+2026-12-12T22:48:45.637Z	t007	phase	phase=implement-1;secs=6179;in=107983;out=124941;exit=0;steps=102;tools=138;ctxMax=229668;compactions=0;reasoning=0.74;tps=21.5;longestStep=656;firstEdit=1693;checks=13;ppTps=380;srvTps=23.3;drafted=138227;accepted=84755
+2026-12-12T22:51:25.289Z	t007	attempt-ended	n=1;result=pass;secs=6179;banked=0;out=scratch/checks/t007/verify-1

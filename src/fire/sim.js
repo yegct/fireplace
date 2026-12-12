@@ -4,7 +4,8 @@ import { CONFIG } from '../config.js';
 import quadVert from './shaders/quad.vert';
 import common from './shaders/common.glsl';
 import advectFrag from './shaders/advect.frag';
-import sourceFrag from './shaders/source.frag';
+import emittersFrag from './shaders/emitters.frag';
+import combustFrag from './shaders/combust.frag';
 import forcesFrag from './shaders/forces.frag';
 import curlFrag from './shaders/curl.frag';
 import vorticityFrag from './shaders/vorticity.frag';
@@ -16,16 +17,18 @@ import curlFallbackFrag from './shaders/curlfallback.frag';
 import statsFrag from './shaders/stats.frag';
 
 // ---------------------------------------------------------------------------
-// The fire fluid simulation core (task t004): a 2D Eulerian solver on the GPU
-// (DESIGN.md §5.2). Half-float ping-pong targets hold velocity (RG) and
-// temperature/fuel/soot (RGB); a pressure target drives the projection. Per
-// fixed 1/60 s step: semi-Lagrangian advection (with a MacCormack correction),
-// a constant-temperature grate source, buoyancy + evolving curl-noise
-// turbulence + wandering drafts, vorticity confinement, divergence, ~20 Jacobi
-// pressure iterations and projection, superlinear cooling, and solid firebox
-// walls. A config flag selects a divergence-free curl-noise fallback (no
-// pressure solve). Statistics for window.__demo.simInfo() come from a
-// downsampled readback.
+// The fire fluid simulation core (task t004, coupled to the fuel model in
+// t007): a 2D Eulerian solver on the GPU (DESIGN.md §5.2). Half-float
+// ping-pong targets hold velocity (RG) and temperature/fuel/soot (RGB); a
+// pressure target drives the projection. Per fixed 1/60 s step: semi-
+// Lagrangian advection (with a MacCormack correction), log-surface emitters
+// (fuel + temperature from up to three burning logs), combustion (fuel ->
+// temperature at an ignition-dependent rate, soot at the flame tips),
+// buoyancy + evolving curl-noise turbulence + wandering drafts + event gusts,
+// vorticity confinement, divergence, ~20 Jacobi pressure iterations and
+// projection, superlinear cooling, and solid firebox walls. A config flag
+// selects a divergence-free curl-noise fallback (no pressure solve).
+// Statistics for window.__demo.simInfo() come from a downsampled readback.
 // ---------------------------------------------------------------------------
 
 const STATS_W = 64;
@@ -84,12 +87,26 @@ export function createFireSim(renderer, { width = 256, height = 192 } = {}) {
   const clearMat = mkPass('out vec4 o; void main(){ o = vec4(0.0); }', {});
   const advectMat = mkPass(advectFrag, {
     uField: U(null), uVel: U(null), uDt: U(0), uMac: U(1), uMacAmt: U(0.15) });
-  const sourceMat = mkPass(sourceFrag, {
-    uScalars: U(null), uTime: U(0), uStrength: U(1.3), uFlicker: U(0.5) });
+  const emitMat = mkPass(emittersFrag, {
+    uScalars: U(null), uTime: U(0), uFlare: U(1),
+    uMaxTemp: U(CONFIG.sim.emitter.maxTemp),
+    uFuelFrac: U(CONFIG.sim.emitter.fuel),
+    uLogs: { value: [new THREE.Vector4(), new THREE.Vector4(), new THREE.Vector4()] },
+    uLogS: { value: [new THREE.Vector4(), new THREE.Vector4(), new THREE.Vector4()] },
+  });
+  const burnMat = mkPass(combustFrag, {
+    uScalars: U(null), uDt: U(0),
+    uRate: U(CONFIG.sim.combustion.rate),
+    uConvert: U(CONFIG.sim.combustion.convert),
+    uSoot: U(CONFIG.sim.combustion.soot),
+    uIg: { value: new THREE.Vector2(CONFIG.sim.combustion.igLo, CONFIG.sim.combustion.igHi) },
+  });
   const forcesMat = mkPass(forcesFrag, {
     uVel: U(null), uScalars: U(null), uDt: U(0), uTime: U(0),
     uBuoy: U(50), uDrag: U(1.0), uMaxSpeed: U(160),
-    uTurb: U(30), uTurbScale: U(6), uDraft: U(10) });
+    uTurb: U(30), uTurbScale: U(6), uDraft: U(10),
+    uGust: { value: new THREE.Vector2(0, 0) },
+  });
   const curlMat = mkPass(curlFrag, { uVel: U(null) });
   const vortMat = mkPass(vorticityFrag, { uVel: U(null), uCurl: U(null), uEps: U(12), uDt: U(0) });
   const divMat = mkPass(divergenceFrag, { uVel: U(null) });
@@ -99,6 +116,18 @@ export function createFireSim(renderer, { width = 256, height = 192 } = {}) {
   const fallbackMat = mkPass(curlFallbackFrag, {
     uTime: U(0), uTurb: U(40), uTurbScale: U(6), uRise: U(40) });
   const statsMat = mkPass(statsFrag, { uVel: U(null), uScalars: U(null) });
+  // Second readback: mean fuel and soot of the scalar field (the emitters'
+  // vapour and the combustion's smoke), for simInfo().
+  const fuelMat = mkPass(
+    'uniform sampler2D uScalars;\nin vec2 vUv;\nout vec4 outColor;\n'
+    + 'void main(){ vec4 s = texture(uScalars, vUv); outColor = vec4(s.g, s.b, 0.0, 1.0); }',
+    { uScalars: U(null) });
+  const fuelRT = new THREE.WebGLRenderTarget(STATS_W, STATS_H, {
+    type: THREE.FloatType, format: THREE.RGBAFormat,
+    minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter,
+    depthBuffer: false, stencilBuffer: false, generateMipmaps: false,
+  });
+  const fuelBuffer = new Float32Array(STATS_W * STATS_H * 4);
 
   function pass(material, target) {
     quadMesh.material = material;
@@ -119,6 +148,10 @@ export function createFireSim(renderer, { width = 256, height = 192 } = {}) {
   let simTime = 0;
   let statsDirty = true;
   let statsCache = null;
+  // Per-substep coupling inputs (set from the fuel model / event scheduler).
+  let emitters = [];              // up to three {u, v, hu, rv, s, seed, contact}
+  let flare = 1;                  // flare-up boost on emitter strength
+  let gustX = 0, gustY = 0;       // gust push on the whole velocity field
 
   const swapVP = () => { const t = velRead; velRead = velWrite; velWrite = t; };
   const swapSP = () => { const t = scalRead; scalRead = scalWrite; scalWrite = t; };
@@ -144,12 +177,24 @@ export function createFireSim(renderer, { width = 256, height = 192 } = {}) {
     advectMat.uniforms.uMac.value = S.macCormack ? 1 : 0;
     pass(advectMat, scalWrite); swapSP();
 
-    // 3. Grate source.
-    sourceMat.uniforms.uScalars.value = scalRead.texture;
-    sourceMat.uniforms.uTime.value = simTime;
-    sourceMat.uniforms.uStrength.value = S.sourceStrength;
-    sourceMat.uniforms.uFlicker.value = S.sourceFlicker;
-    pass(sourceMat, scalWrite); swapSP();
+    // 3. Log-surface emitters: fuel + temperature from the burning logs.
+    emitMat.uniforms.uScalars.value = scalRead.texture;
+    emitMat.uniforms.uTime.value = simTime;
+    emitMat.uniforms.uFlare.value = flare;
+    for (let i = 0; i < 3; i++) {
+      const e = emitters[i];
+      emitMat.uniforms.uLogs.value[i].set(e ? e.u : 0.5, e ? e.v : 0.1,
+        e ? e.hu : 0.3, e ? e.rv : 0.07);
+      emitMat.uniforms.uLogS.value[i].set(e ? e.s : 0, e ? e.seed : 0,
+        e ? e.contact : 0, 0);
+    }
+    pass(emitMat, scalWrite); swapSP();
+
+    // 4. Combustion: fuel -> temperature at an ignition-dependent rate,
+    //    soot at the tips where combustion is incomplete.
+    burnMat.uniforms.uScalars.value = scalRead.texture;
+    burnMat.uniforms.uDt.value = dt;
+    pass(burnMat, scalWrite); swapSP();
 
     if (S.curlNoiseFallback) {
       // Fallback: divergence-free curl-noise velocity, no pressure solve.
@@ -170,6 +215,7 @@ export function createFireSim(renderer, { width = 256, height = 192 } = {}) {
       forcesMat.uniforms.uTurb.value = S.turbulence.strength;
       forcesMat.uniforms.uTurbScale.value = S.turbulence.scale;
       forcesMat.uniforms.uDraft.value = S.draft.strength;
+      forcesMat.uniforms.uGust.value.set(gustX, gustY);
       pass(forcesMat, velWrite); swapVP();
 
       // 5. Vorticity + confinement.
@@ -209,11 +255,16 @@ export function createFireSim(renderer, { width = 256, height = 192 } = {}) {
     statsDirty = true;
   }
 
-  function step(seconds) {
-    const dt = CONFIG.time.step;
+  // Advance by `seconds` in substeps of `dt` (1/60 normally, coarser for the
+  // ?warp= fast-forward and the startup prewarm).
+  function advance(dt, seconds) {
     const n = Math.max(0, Math.ceil(seconds / dt - 1e-9));
     for (let i = 0; i < n; i++) substep(dt);
     renderer.setRenderTarget(null);
+  }
+
+  function step(seconds) {
+    advance(CONFIG.time.step, seconds);
   }
 
   // ------------------------------------------------------------- statistics
@@ -221,8 +272,11 @@ export function createFireSim(renderer, { width = 256, height = 192 } = {}) {
     statsMat.uniforms.uVel.value = velRead.texture;
     statsMat.uniforms.uScalars.value = scalRead.texture;
     pass(statsMat, statsRT);
+    fuelMat.uniforms.uScalars.value = scalRead.texture;
+    pass(fuelMat, fuelRT);
     renderer.setRenderTarget(null);
     renderer.readRenderTargetPixels(statsRT, 0, 0, STATS_W, STATS_H, statsBuffer);
+    renderer.readRenderTargetPixels(fuelRT, 0, 0, STATS_W, STATS_H, fuelBuffer);
 
     const b = statsBuffer;
     let sumT = 0, sumS = 0, sumD = 0;
@@ -239,12 +293,18 @@ export function createFireSim(renderer, { width = 256, height = 192 } = {}) {
         if (u <= 0.08 || u >= 0.92) { wallT += t; wallN++; }
       }
     }
+    let sumF = 0, sumSo = 0;
+    for (let k = 0; k < fuelBuffer.length; k += 4) {
+      sumF += fuelBuffer[k]; sumSo += fuelBuffer[k + 1];
+    }
     const n = STATS_W * STATS_H;
     return {
       res: [W, H],
       meanTemp: sumT / n,
       meanSpeed: sumS / n,
       meanDivergence: sumD / n,
+      meanFuel: sumF / n,
+      meanSoot: sumSo / n,
       tempGrateBand: grateN ? grateT / grateN : 0,
       tempTopBand: topN ? topT / topN : 0,
       tempWallBand: wallN ? wallT / wallN : 0,
@@ -262,8 +322,13 @@ export function createFireSim(renderer, { width = 256, height = 192 } = {}) {
   return {
     width: W, height: H,
     step,
+    advance,
     info,
     prewarm(seconds) { step(seconds); },
+    // Coupling inputs from the fuel model and the event scheduler.
+    setEmitters(list) { emitters = list; },
+    setFlare(f) { flare = f; },
+    setGust(x, y) { gustX = x; gustY = y; },
     get time() { return simTime; },
     get scalarTexture() { return scalRead.texture; },
     get velocityTexture() { return velRead.texture; },

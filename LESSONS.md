@@ -2,10 +2,6 @@
 
 Facts about the platform learnt during this run, one or two lines each.
 
-- (harness) The generic "default view is not blank" check is a brightness
-  standard-deviation floor over the whole frame (>= 8): a near-monochrome dark
-  placeholder scene fails it, so blockouts need shapes whose brightness is
-  clearly apart from the clear colour.
 - (three) BoxGeometry/PlaneGeometry give every face UVs spanning 0..1 no
   matter how big the face is; for world-scale tiling across differently
   proportioned faces, bake the repeat into the `uv` attribute per face group
@@ -24,11 +20,9 @@ Facts about the platform learnt during this run, one or two lines each.
   Float32Array directly; a HalfFloatType target would need manual half-float
   decode, so use FloatType for stats/readback targets.
 - (three) `RawShaderMaterial` with `glslVersion: THREE.GLSL3` gets
-  `#version 300 es` prepended but no precision statement or auto-uniform
-  injection; each shader declares its own precision and `in`/`out`.
-- (three) A GLSL chunk prepended before a RawShaderMaterial fragment body
-  (e.g. a shared noise file) must declare its own `precision`: if the shader's
-  precision statement comes after the chunk's functions, linking fails with
+  `#version 300 es` but no precision or auto-uniform injection; the shader and
+  any prepended chunk (shared noise) must each declare their own `precision`,
+  and a chunk's precision must precede its functions or linking fails with
   "No precision specified for (float)".
 - (harness) `harness check` shows only the first line of each console error,
   and three.js shader link errors are multi-line, so the compile log is
@@ -42,3 +36,9 @@ Facts about the platform learnt during this run, one or two lines each.
   axis shows a seam at every tile border unless the pattern is periodic there
   (share the jitter hash between opposite edges), so tile along one axis only
   or make both periodic.
+- (three) `emissiveMap` multiplies the emissive colour: a mostly-black map (a
+  crack network) reads as a black lump at low intensity; for an even glow use
+  a material clone with `emissiveMap` null.
+- (three) An AdditiveBlending plane adds over opaque meshes behind it: a front
+  "licking" layer washes lit objects into a flat bright slab; keep its
+  intensity low relative to what it covers.

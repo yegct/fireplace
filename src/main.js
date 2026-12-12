@@ -5,6 +5,9 @@ import { buildCabin } from './world/cabin.js';
 import { createFireSim } from './fire/sim.js';
 import { createFlames } from './fire/flames.js';
 import { createLogs } from './fire/logs.js';
+import { createHeat } from './fire/heat.js';
+import { createCoalBed } from './fire/coalbed.js';
+import { createEvents } from './fire/events.js';
 
 // ---------------------------------------------------------------- URL params
 
@@ -17,8 +20,8 @@ const seed = resolveSeed(query);
 const rng = makeRng(seed); // the single stochastic stream for the whole demo
 
 const warpRaw = Number(query.get('warp'));
-const warp = Number.isFinite(warpRaw) ? warpRaw : 0; // recorded; inert for now
-const preset = query.get('preset') || 'default';     // recorded; inert for now
+const warp = Number.isFinite(warpRaw) ? warpRaw : 0; // fast-forward at load
+const preset = query.get('preset') || 'default';     // honest initial state
 const quality = query.get('quality') || 'auto';      // recorded; inert for now
 
 // ---------------------------------------------------------------- stage
@@ -59,10 +62,21 @@ for (const m of flames.meshes) scene.add(m);
 flames.setSimTextures(fireSim.scalarTexture, fireSim.velocityTexture);
 
 // The logs and the fuel model (t006): three fixed grate slots, drop/settle,
-// spark bursts, and the per-log mass/ignition/phase/char state. The opening
-// stays log-free; the §10 two-log state arrives with t007.
+// spark bursts, and the per-log mass/ignition/phase/char state. The §10
+// opening (two burning logs) arrives from the preset + prewarm below.
 const logs = createLogs(scene, cabin.grateWorld, rng,
   renderer.capabilities.getMaxAnisotropy());
+
+// The whole-fire heat level H, the persistent coal bed and the seeded event
+// scheduler (t007, DESIGN.md §5.4): H eases toward a concave target of the
+// logs' combined output; spent logs collapse into the bed; flares, gusts,
+// pops and log shifts fire on a seeded schedule whose rates scale with H.
+const heat = createHeat();
+const bed = createCoalBed(scene, cabin.fireboxWorld, cabin.grateWorld);
+const events = createEvents(rng, {
+  onPop: (p, n) => logs.sparkBurst(p.x, p.y, p.z, n),
+  onShift: (slot) => logs.nudge(slot),
+});
 
 // Check-only camera presets (t003): ?cam=wall places the camera close to the
 // log wall right of the breast, on the lit side of the room, for a close read
@@ -107,20 +121,70 @@ layout();
 // ---------------------------------------------------------------- simulation
 
 // Simulation clock: advances only in fixed 1/60 s substeps, and under
-// harness=1 only through step(). Per-substep updates (fluid, fuel, snow,
-// events, sway) arrive in later tasks; for now the clock is all there is.
+// harness=1 only through step(). Every substep runs the whole coupled model
+// in order: event scheduler -> sim (emitters, combustion, fluid) -> fuel
+// model -> H -> coal bed.
 let simTime = 0;
 let frameCount = 0;
 let firstFrameDrawn = false;
 
+// The sim domain maps onto the firebox opening plus headroom above it (the
+// flame planes in t005 sample the same mapping): world (x, y) -> sim uv.
+const fb = cabin.fireboxWorld;
+const fbW = fb.x1 - fb.x0;
+const fbDomH = fbW * (192 / 256);
+const toU = (x) => (x - fb.x0) / fbW;
+const toV = (y) => (y - fb.y0) / fbDomH;
+
+// Per-substep emitter inputs: one entry per burning log (world position and
+// output mapped into sim uv), plus the coal bed's whisper — the last deep-
+// red flicker at the coals, never quite zero while the bed is warm.
+function updateEmitters() {
+  const list = [];
+  for (const e of logs.emitterData()) {
+    list.push({
+      u: toU(e.x), v: toV(e.y), hu: e.hl / fbW, rv: e.r / fbDomH,
+      s: e.o * CONFIG.sim.emitter.strength, seed: e.seed,
+      contact: CONFIG.sim.emitter.contact,
+    });
+  }
+  if (bed.glow > 0.02 && list.length < 3) {
+    list.push({
+      u: toU((fb.x0 + fb.x1) / 2), v: toV(fb.y0 + 0.10),
+      hu: 0.30, rv: 0.05, s: 0.04 + 0.30 * bed.glow, seed: 7.7, contact: 0,
+    });
+  }
+  fireSim.setEmitters(list);
+}
+
+function substepAll(dt) {
+  events.step(dt, {
+    H: heat.H,
+    hotPoint: () => logs.hotPoint(bed.point()),
+    shiftSlot: () => logs.shiftSlot(),
+  });
+  fireSim.setFlare(events.flareFactor);
+  fireSim.setGust(events.gustVec.x, events.gustVec.y);
+  updateEmitters();
+  fireSim.advance(dt, dt);
+  logs.step(dt, { H: heat.H, bedGlow: bed.glow, onSpent: () => bed.feed(0.3) });
+  heat.step(dt, logs.state(), bed.glow);
+  bed.step(dt, heat.H, simTime);
+  simTime += dt;
+}
+
 function advanceSimulation(seconds) {
   const dt = CONFIG.time.step;
   const steps = Math.max(0, Math.ceil(seconds / dt - 1e-9));
-  for (let i = 0; i < steps; i++) {
-    fireSim.step(dt);
-    logs.step(dt);
-    simTime += dt;
-  }
+  for (let i = 0; i < steps; i++) substepAll(dt);
+}
+
+// ?warp=: fast-forward the whole model at coarse substeps, so minutes of
+// burn-down cost seconds of load (approach.md).
+function runWarp(seconds) {
+  const dt = CONFIG.time.warpStep;
+  const steps = Math.max(0, Math.ceil(seconds / dt - 1e-9));
+  for (let i = 0; i < steps; i++) substepAll(dt);
 }
 
 // Space / L place a log in the next free grate slot (ignored when all three
@@ -133,10 +197,23 @@ window.addEventListener('keydown', (e) => {
   }
 });
 
-// Startup prewarm: run a fixed amount of sim so the first frame already shows
-// an established fire instead of a cold grate (the §10 opening state; the full
-// log/H prewarm arrives with t007). Deterministic, so screenshots repeat.
-fireSim.prewarm(CONFIG.time.prewarmSeconds);
+// ?preset= chooses the honest initial state (logs, H, coal bed); the prewarm
+// then runs the same coupled model so the first frame already shows an
+// established fire at that state instead of a ramp-up (§10 opening: two
+// fully-ignited logs at mass ~0.8 with H settled near 0.65). Deterministic,
+// so screenshots repeat.
+const presetName = CONFIG.fire.presets[preset] ? preset : 'default';
+const presetCfg = CONFIG.fire.presets[presetName];
+for (let i = 0; i < presetCfg.logs; i++) {
+  logs.addLog({
+    mass: presetCfg.mass, ignition: presetCfg.ignition, settled: true,
+  });
+}
+heat.set(presetCfg.heat);
+bed.set(presetCfg.bed);
+
+advanceSimulation(presetCfg.prewarm);
+if (warp > 0) runWarp(warp);
 flames.setSimTextures(fireSim.scalarTexture, fireSim.velocityTexture);
 
 // ---------------------------------------------------------------- frame loop
@@ -201,9 +278,15 @@ window.__demo = {
   state() {
     return {
       time: simTime,
+      H: heat.H,
       logs: logs.state(),
+      eventCount: events.count,
+      coalBed: bed.glow,
       params: { seed, warp, preset, quality },
       letterbox: { ...letterbox },
     };
   },
+  // Mean brightness of the flame field: the downsampled readback of the sim's
+  // temperature (what the fire light will follow in t008).
+  fireBrightness: () => fireSim.info().meanTemp,
 };

@@ -15,7 +15,6 @@ export const CONFIG = {
     maxSubStepsPerFrame: 8, // cap so a stalled tab doesn't spiral (§10)
     maxDeltaSeconds: 0.25, // real-time delta clamp (hidden tab, §10)
     warpStep: 1 / 15,      // coarse substep for the ?warp= fast-forward
-    prewarmSeconds: 12,    // startup prewarm so frame one matches the §10 state
   },
 
   quality: {
@@ -47,8 +46,22 @@ export const CONFIG = {
     turbulence: { strength: 10, scale: 4.0, evolveHz: 0.15 },
     draft: { strength: 10, wanderHz: 0.05 },     // slow global sway
     gust: { strength: 0.5, seconds: 1.2, perMinute: 1.5 },
-    sourceStrength: 1.6,        // grate peak temperature injected
-    sourceFlicker: 0.5,         // 0..1 temporal flicker of the source
+    // Log-surface emitters (§5.2 step 2 / §5.4): each log injects its hot
+    // surface temperature and fuel vapour along its upper/side surfaces.
+    emitter: {
+      strength: 1.0,           // peak temperature a full-output log injects
+      fuel: 0.42,              // fuel vapour as a fraction of that peak
+      contact: 0.55,           // extra output where the log touches/crosses
+      maxTemp: 1.45,           // injection clamp
+    },
+    // Combustion (§5.2 step 3): fuel -> temperature at an ignition-dependent
+    // rate, soot produced where combustion is incomplete (the flame tips).
+    combustion: {
+      rate: 3.0,               // fuel consumed per second per unit heat
+      convert: 0.7,            // temperature gained per unit fuel burned
+      soot: 0.10,              // soot produced per unit fuel burned
+      igLo: 0.10, igHi: 0.40,  // ignition window: fuel burns above igLo
+    },
   },
 
   fire: {
@@ -57,11 +70,34 @@ export const CONFIG = {
     ignitionSeconds: 25,        // ignition 0 -> 1 after placement (~20-30 s)
     coalMass: 0.25,             // below this mass the log is coaling
     radiusShrink: 0.6,          // burned-down radius as a fraction of fresh
+    // Burn rate factor = burnBase + burnGain * H (a hotter fire burns faster;
+    // at normal heat H~0.65 the factor is ~1, the nominal 5-6 min log).
+    burnBase: 0.6,
+    burnGain: 0.615,
+    relight: 1.5,               // extra ignition rate per unit coal-bed warmth
     heat: {
       anchors: [0.35, 0.65, 0.95], // H target for 1, 2, 3 fresh logs (§5.4)
-      coalContribution: 0.04,      // each coal adds a little
+      phaseScale: { catching: 0.45, burning: 1.0, coaling: 0.18, spent: 0 },
+      bedShare: 0.25,           // each unit of coal-bed warmth adds this much
+      emberFloor: 0.02,         // H target of a bed alone (never zero)
       riseTauSeconds: 25,
       fallTauSeconds: 60,
+    },
+    coalBed: {
+      emberFloor: 0.10,         // the bed's own faint, never-zero glow
+      hGain: 0.6,               // ... plus this much per unit H
+      riseTauSeconds: 8,
+      fallTauSeconds: 100,      // fades over a minute or two when empty
+    },
+    // Honest initial states for ?preset= (logs: count/mass/ignition; the
+    // prewarm then establishes the fluid and settles H around its target).
+    presets: {
+      default: { logs: 2, mass: 0.85, ignition: 1, heat: 0.65, bed: 0.35, prewarm: 12 },
+      roaring: { logs: 3, mass: 1.0, ignition: 1, heat: 0.92, bed: 0.5, prewarm: 15 },
+      dying: { logs: 1, mass: 0.2, ignition: 1, heat: 0.14, bed: 0.5, prewarm: 8 },
+      empty: { logs: 0, mass: 0, ignition: 0, heat: 0.12, bed: 0.35, prewarm: 2 },
+      snowy: { logs: 0, mass: 0, ignition: 0, heat: 0.12, bed: 0.35, prewarm: 2 },
+      cold: { logs: 0, mass: 0, ignition: 0, heat: 0.05, bed: 0.12, prewarm: 2 },
     },
     initial: { logs: 2, mass: 0.8, heat: 0.65 }, // §10 opening state
     events: {

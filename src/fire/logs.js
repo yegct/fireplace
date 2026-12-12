@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { CONFIG } from '../config.js';
+import { logOutput } from './heat.js';
 import { noise3, buildBarkTexture, buildSeamTexture, buildEndGrainTexture } from './logtextures.js';
 
 // ---------------------------------------------------------------------------
@@ -121,7 +122,7 @@ export function createLogs(scene, grate, rng, maxAnisotropy = 1) {
   group.add(sparkPoints);
 
   const bursts = [];
-  function sparkBurst(x, y, z) {
+  function sparkBurst(x, y, z, count = PER_BURST) {
     let b = bursts.find((bb) => !bb.active);
     if (!b) {
       if (bursts.length >= MAX_BURSTS) return;
@@ -131,8 +132,13 @@ export function createLogs(scene, grate, rng, maxAnisotropy = 1) {
     b.active = true;
     b.t = 0;
     b.origin = [x, y, z];
+    b.count = Math.min(PER_BURST, count);
+    const base0 = bursts.indexOf(b) * PER_BURST;
+    for (let i = b.count; i < PER_BURST; i++) {
+      sparkCol.fill(0, (base0 + i) * 3, (base0 + i) * 3 + 3);
+    }
     b.sparks = [];
-    for (let i = 0; i < PER_BURST; i++) {
+    for (let i = 0; i < b.count; i++) {
       const a = rng.range(0, Math.PI * 2);
       const rr = rng.range(0.15, 1);
       b.sparks.push({
@@ -154,7 +160,7 @@ export function createLogs(scene, grate, rng, maxAnisotropy = 1) {
       }
       b.t += dt;
       let alive = false;
-      for (let i = 0; i < PER_BURST; i++) {
+      for (let i = 0; i < b.count; i++) {
         const s = b.sparks[i];
         const k = (base + i) * 3;
         if (b.t >= s.life) {
@@ -181,7 +187,9 @@ export function createLogs(scene, grate, rng, maxAnisotropy = 1) {
   }
 
   // ------------------------------------------------------------------ public
-  function addLog() {
+  // `initial` (preset states): {mass, ignition, settled} — settled logs start
+  // resting in their slot instead of dropping in.
+  function addLog(initial = null) {
     if (logs.length >= CONFIG.fire.maxLogs) return false; // all three slots full
     const slot = logs.length; // bottom slots first, then the top
     const s = slots[slot];
@@ -190,7 +198,8 @@ export function createLogs(scene, grate, rng, maxAnisotropy = 1) {
     const mesh = new THREE.Mesh(
       makeLogGeometry(slot, LEN, R),
       [mats.side, mats.cap, mats.cap]);
-    mesh.position.set(s.x, s.y + DROP_H, s.z);
+    const settled = !!(initial && initial.settled);
+    mesh.position.set(s.x, settled ? s.y : s.y + DROP_H, s.z);
     mesh.rotation.y = s.yaw;
     mesh.castShadow = true;
     mesh.receiveShadow = true;
@@ -199,9 +208,12 @@ export function createLogs(scene, grate, rng, maxAnisotropy = 1) {
     logs.push({
       slot, mesh, mats,
       x: s.x, z: s.z, restY: s.y,
-      y: s.y + DROP_H, vy: 0,
-      dropping: true, landed: false,
-      mass: 1, ignition: 0, char: 0, phase: 'catching',
+      y: settled ? s.y : s.y + DROP_H, vy: 0,
+      dropping: !settled, landed: settled,
+      mass: initial ? initial.mass : 1,
+      ignition: initial ? initial.ignition : 0,
+      char: 0, phase: 'catching',
+      collapse: -1, nudgeT: -1,
       phaseSeed: slot * 2.4 + 0.7,
     });
     return true;
@@ -211,12 +223,20 @@ export function createLogs(scene, grate, rng, maxAnisotropy = 1) {
   const charColor = new THREE.Color(0x2a1d13);
   const tmpColor = new THREE.Color();
 
-  function step(dt) {
+  // Per-log emitter/heat output (shared with H through logOutput).
+  function currentRadius(log) {
+    return R * (CONFIG.fire.radiusShrink
+      + (1 - CONFIG.fire.radiusShrink) * log.mass);
+  }
+
+  // ctx: { H, bedGlow, onSpent(log) } from main.js each substep.
+  function step(dt, ctx = { H: 0.65, bedGlow: 0.3 }) {
     simTime += dt;
+    const burn = CONFIG.fire.burnBase + CONFIG.fire.burnGain * ctx.H;
+    const relight = 1 + CONFIG.fire.relight * ctx.bedGlow;
     for (const log of logs) {
       // Drop in with a small settle. The spark burst flies on first contact:
-      // the bed is always hot here (the t004 grate source runs unconditionally;
-      // t007 gates it on H and the coal bed).
+      // the bed is hot under a burning fire.
       if (log.dropping) {
         log.vy -= GRAVITY * dt;
         log.y += log.vy * dt;
@@ -231,33 +251,110 @@ export function createLogs(scene, grate, rng, maxAnisotropy = 1) {
         }
       }
 
-      // Burn-down at the nominal rate (t007 scales it with H) and ignition.
+      // Burn-down at a rate that rises with H, and ignition (faster onto warm
+      // coals: the bed's warmth pre-heats a fresh log).
+      const prev = log.phase;
       if (log.phase !== 'spent') {
-        log.mass = Math.max(0, log.mass - dt / CONFIG.fire.logDurationSeconds);
-        log.ignition = Math.min(1, log.ignition + dt / CONFIG.fire.ignitionSeconds);
+        log.mass = Math.max(0, log.mass
+          - (dt / CONFIG.fire.logDurationSeconds) * burn);
+        if (log.ignition < 1) {
+          log.ignition = Math.min(1, log.ignition
+            + (dt / CONFIG.fire.ignitionSeconds) * relight);
+        }
       }
       log.char = Math.min(1, (1 - log.mass) * 1.15);
       log.phase = log.mass <= 0 ? 'spent'
         : log.mass < CONFIG.fire.coalMass ? 'coaling'
           : log.ignition < 1 ? 'catching' : 'burning';
 
+      // Spent: the log collapses into the coal bed (visible shift + spark
+      // burst) and stays as a glowing coal remnant in its slot.
+      if (prev !== 'spent' && log.phase === 'spent') {
+        log.collapse = 0;
+        sparkBurst(log.x, log.y + R * 0.8, log.z, 20);
+        if (ctx.onSpent) ctx.onSpent(log);
+      }
+
       // Visuals: radius shrinks with mass (to ~60%), bark darkens to char,
       // the seams glow with char (coals glow hotter) and crawl slowly.
       const s = CONFIG.fire.radiusShrink
         + (1 - CONFIG.fire.radiusShrink) * log.mass;
-      log.mesh.scale.set(1, s, s);
-      log.mesh.position.y = log.y;
+      let yOff = 0, tilt = 0, shrink = 1;
+      if (log.collapse >= 0) {
+        log.collapse = Math.min(1, log.collapse + dt / 0.9);
+        const e = log.collapse * log.collapse * (3 - 2 * log.collapse);
+        yOff = -0.10 * e; tilt = 0.10 * e; shrink = 1 - 0.20 * e;
+      }
+      if (log.nudgeT >= 0) {
+        log.nudgeT += dt;
+        const k = Math.min(1, log.nudgeT / 0.6);
+        const wv = Math.sin(k * Math.PI);
+        yOff -= 0.025 * wv;
+        tilt += 0.09 * wv;
+        if (k >= 1) log.nudgeT = -1;
+      }
+      log.mesh.scale.set(1, s * shrink, s * shrink);
+      log.mesh.position.y = log.y + yOff;
+      log.mesh.rotation.z = tilt;
       tmpColor.copy(freshColor).lerp(charColor, log.char);
       log.mats.side.color.copy(tmpColor);
       log.mats.cap.color.copy(tmpColor);
-      const coalBoost = (log.phase === 'coaling' || log.phase === 'spent') ? 1.7 : 1.0;
+      const bedTerm = log.phase === 'spent' ? 0.9 * ctx.bedGlow : 0;
       const pulse = 0.8 + 0.2 * Math.sin(simTime * 0.9 + log.phaseSeed)
         + 0.1 * Math.sin(simTime * 2.3 + log.phaseSeed * 1.7);
-      log.mats.side.emissiveIntensity = log.char * 1.5 * coalBoost * pulse;
-      log.mats.cap.emissiveIntensity = log.char * 0.9 * coalBoost * pulse;
+      // The char seams carry the log's glow: scaled by char, phase and H
+      // (§5.5), so a burning log reads as glowing cracks over dark char
+      // instead of a silhouette against its own flames. A coaling log is a
+      // glowing coal; a spent remnant is a dim ember in the bed.
+      let sideGlow;
+      if (log.phase === 'spent') sideGlow = 0.30 + 0.45 * ctx.H + bedTerm * 0.5;
+      else if (log.phase === 'coaling') sideGlow = 1.1 + 0.9 * ctx.H;
+      else sideGlow = log.char * (1.6 + 1.8 * ctx.H);
+      log.mats.side.emissiveIntensity = sideGlow * pulse;
+      // Ends and underside glow like embers (§5.5): a uniform floor on the
+      // cut ends so a log's protruding end never reads as a black lump.
+      log.mats.cap.emissiveIntensity = (sideGlow * 0.7
+        + 0.35 * log.char * ctx.H + bedTerm * 0.6) * pulse;
       log.mats.seam.offset.y = log.phaseSeed * 0.31 + simTime * 0.006;
     }
     updateSparks(dt);
+  }
+
+  // Emitter inputs for the sim: world position/size and output per burning
+  // log (main.js maps them into sim uv). Spent logs emit nothing (the coal
+  // bed's own whisper emitter covers them).
+  function emitterData() {
+    const out = [];
+    for (const log of logs) {
+      const o = logOutput(log);
+      if (o <= 0.002) continue;
+      out.push({
+        x: log.x, y: log.y, hl: LEN / 2, r: currentRadius(log),
+        o, seed: log.phaseSeed,
+      });
+    }
+    return out;
+  }
+
+  // A hot point for pops: on a burning log if any, else the coal bed.
+  function hotPoint(bedPoint) {
+    const hot = logs.filter((l) => l.phase !== 'spent' && l.ignition > 0.3);
+    if (hot.length) {
+      const l = hot[Math.floor(rng.next() * hot.length)];
+      return { x: l.x + rng.range(-0.55, 0.55), y: l.y + R * 0.9, z: l.z };
+    }
+    return bedPoint || null;
+  }
+
+  function shiftSlot() {
+    const live = logs.filter((l) => l.phase !== 'spent');
+    if (!live.length) return null;
+    return live[Math.floor(rng.next() * live.length)].slot;
+  }
+
+  function nudge(slot) {
+    const l = logs.find((ll) => ll.slot === slot);
+    if (l && !l.dropping) l.nudgeT = 0;
   }
 
   function state() {
@@ -270,5 +367,8 @@ export function createLogs(scene, grate, rng, maxAnisotropy = 1) {
     }));
   }
 
-  return { addLog, step, state, group };
+  return {
+    addLog, step, state, group, sparkBurst,
+    emitterData, hotPoint, shiftSlot, nudge,
+  };
 }

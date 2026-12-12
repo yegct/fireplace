@@ -61,11 +61,11 @@ function buildBlackbodyLut() {
 // the front of the logs rather than a second full sheet.
 const LAYERS = {
   back: {
-    intensity: 2.6, warpAmp: 0.260, warpFreq: 13.0, seed: 3.1, topFade: 0.92,
+    intensity: 2.9, warpAmp: 0.260, warpFreq: 13.0, seed: 3.1, topFade: 0.92,
     blending: THREE.AdditiveBlending, zOff: -0.21, renderOrder: 10,
   },
   front: {
-    intensity: 1.55, warpAmp: 0.320, warpFreq: 8.5, seed: 17.7, topFade: 0.72,
+    intensity: 1.05, warpAmp: 0.320, warpFreq: 8.5, seed: 17.7, topFade: 0.72,
     blending: THREE.AdditiveBlending, zOff: null, renderOrder: 12, // frontZ - 0.08
   },
   soot: {
@@ -130,6 +130,7 @@ export function createFlames(firebox) {
     uTime: { value: 0 },
     uYScale: { value: yScale },
     uOpacity: { value: LAYERS.soot.opacity },
+    uSootGain: { value: 1.2 }, // sim soot channel -> density
     uSeed: { value: 9.4 },
   }, LAYERS.soot.blending, LAYERS.soot.renderOrder, 'soot');
   const frontMesh = mkMesh(frontZ - 0.08, flameFrag,
