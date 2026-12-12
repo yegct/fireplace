@@ -1,0 +1,83 @@
+{
+  "views": [
+    {
+      "name": "default",
+      "query": "seed=42",
+      "actions": [
+        {"js": "window.__f0 = window.__demo.frame"},
+        {"wait": 250}
+      ],
+      "probes": [
+        {"label": "ready after first frame", "js": "window.__demo.ready", "equals": true},
+        {"label": "frame counter advances", "js": "window.__demo.frame - window.__f0", "min": 1}
+      ],
+      "regions": [
+        {"label": "fireplace placeholder stands out from the wall",
+         "x0": 0.10, "y0": 0.28, "x1": 0.62, "y1": 0.92,
+         "differsFrom": {"x0": 0.005, "y0": 0.005, "x1": 0.10, "y1": 0.10, "by": 5}},
+        {"label": "window placeholder stands out from the wall",
+         "x0": 0.60, "y0": 0.03, "x1": 0.99, "y1": 0.45,
+         "differsFrom": {"x0": 0.005, "y0": 0.005, "x1": 0.10, "y1": 0.10, "by": 3}},
+        {"label": "sign placeholder stands out from the wall",
+         "x0": 0.12, "y0": 0.10, "x1": 0.52, "y1": 0.42,
+         "differsFrom": {"x0": 0.005, "y0": 0.005, "x1": 0.10, "y1": 0.10, "by": 2}}
+      ]
+    },
+    {
+      "name": "clock",
+      "query": "seed=42",
+      "keep": true,
+      "actions": [
+        {"js": "window.__t0 = (window.__demo.state ? window.__demo.state().time : window.__demo.time)"},
+        {"js": "window.__f0 = window.__demo.frame"},
+        {"step": 2},
+        {"wait": 400}
+      ],
+      "probes": [
+        {"label": "ready", "js": "window.__demo.ready", "equals": true},
+        {"label": "clock advances ~2 s via step and stays put in real time",
+         "js": "(window.__demo.state ? window.__demo.state().time : window.__demo.time) - window.__t0",
+         "min": 1.5, "max": 2.3},
+        {"label": "frame counter advances while rendering",
+         "js": "window.__demo.frame - window.__f0", "min": 1}
+      ]
+    },
+    {
+      "name": "letterbox",
+      "query": "seed=42",
+      "frameTime": true,
+      "keep": true,
+      "actions": [
+        {"step": 0.5}
+      ],
+      "probes": [
+        {"label": "ready", "js": "window.__demo.ready", "equals": true},
+        {"label": "letterbox bar above the stage at 1920x1200",
+         "js": "window.__demo.state().letterbox.top", "min": 20},
+        {"label": "letterbox bar below the stage at 1920x1200",
+         "js": "window.__demo.state().letterbox.bottom", "min": 20}
+      ],
+      "regions": [
+        {"label": "top bar is flat and dark",
+         "x0": 0, "y0": 0, "x1": 1, "y1": 0.035,
+         "meanMax": [80, 80, 80], "maxTexture": 5},
+        {"label": "bottom bar is flat and dark",
+         "x0": 0, "y0": 0.965, "x1": 1, "y1": 1,
+         "meanMax": [80, 80, 80], "maxTexture": 5}
+      ]
+    },
+    {
+      "name": "params",
+      "query": "seed=42&warp=15&preset=roaring&quality=low",
+      "actions": [
+        {"wait": 100}
+      ],
+      "probes": [
+        {"label": "seed parsed from URL", "js": "window.__demo.seed", "equals": 42},
+        {"label": "warp recorded", "js": "Number((window.__demo.state().params || {}).warp)", "equals": 15},
+        {"label": "preset recorded", "js": "String((window.__demo.state().params || {}).preset)", "equals": "roaring"},
+        {"label": "quality recorded", "js": "String((window.__demo.state().params || {}).quality)", "equals": "low"}
+      ]
+    }
+  ]
+}

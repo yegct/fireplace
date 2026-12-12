@@ -9,3 +9,6 @@
 2026-12-12T12:06:50.650Z	-	note	001-20261212-060613-continue.md
 2026-12-12T12:06:50.650Z	-	control	continue;file=001-20261212-060613-continue.md
 2026-12-12T12:06:50.859Z	-	resumed	after=planning;by=continue
+2026-12-12T12:06:51.060Z	t001	started	est=1;base=37ab829324c88f3ec0f8c8a5e27acadafaf572ef;title=Minimal page, letterboxed stage and test contract
+2026-12-12T12:28:37.879Z	t001	phase	phase=plan;secs=1307;in=35883;out=34639;exit=0;capped=1;steps=12;tools=13;ctxMax=69472;compactions=0;reasoning=0.92;tps=28.1;longestStep=897;checks=2;ppTps=513;srvTps=28;drafted=37838;accepted=20976
+2026-12-12T12:28:37.898Z	t001	locked	sha256:3f420022d8cf9ac541f574a134ae9839d0cb9b6452dc47ba9dc903c4b05572ee

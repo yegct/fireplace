@@ -1,6 +1,6 @@
 # Run status
 
-**PAUSED (planning is done; review approach.md and worklist.md, then send "continue")** (updated 2026-12-12 05:48 MDT)
+**RUNNING** (updated 2026-12-12 06:06 MDT)
 
 - Models: `aillm/qwen4-35b` (implementation), `aillm/qwen4-35b-brief` (everything else); branch `qwen4-35b/run-1`
 - Tasks: 0 done, 0 skipped, 0 split, 17 pending
