@@ -1,14 +1,5 @@
 # Worklist
 
-## t006: Logs and the fuel model
-
-Estimate: 3 h
-Depends on: t002
-
-Add the logs per DESIGN.md §5.4/§5.5: three fixed grate slots (two bottom, one across the top), each a rough irregular cylinder with vertex noise that shrinks to ~60% radius as it burns, with procedural bark giving way to blocky char with glowing seams as `char` rises. Pressing Space or L places a log in the next free slot (bottom slots first), ignored when all three are full; the log drops in with a small settle and a spark burst when it lands on a hot bed. Each log carries `mass` (1→0), `ignition` (0→1 over ~20-30 s), `phase` (catching→burning→coaling→spent, coaling below mass ~0.25) and burns down at a nominal rate; state is exposed for probes.
-
-Done: probes show a log count that stops at three, mass decreasing and phases progressing across simulated time, and screenshots show logs resting on the grate and shrinking as they burn.
-
 ## t007: Emitters, fire heat level H, events and the initial state
 
 Estimate: 3 h
