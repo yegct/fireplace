@@ -1,14 +1,5 @@
 # Worklist
 
-## t002: Cabin shell blockout and fixed camera framing
-
-Estimate: 2.5 h
-Depends on: t001
-
-Build the real shell geometry with flat dark materials and fix the camera per DESIGN.md §3: horizontal log wall, floor, a stone chimney breast slightly left of centre with a deep firebox opening (roughly 40-45% of frame width, 40-50% of height) and a blackened back wall, stone hearth in front of it, a heavy timber mantel beam over the opening, an iron grate inside the firebox, a window opening upper-right about a quarter of the frame width, and headroom above the firebox for the flue. The camera is fixed, at eye level facing the wall, with the 16:9 design aspect; fireplace, window and sign area stay inside the safe rectangle.
-
-Done: the default view shows the §3 composition — fireplace left of centre, window upper right and unobstructed, mantel above the firebox — with the placeholder quads replaced by real geometry.
-
 ## t003: Procedural cabin materials
 
 Estimate: 3 h
