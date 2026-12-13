@@ -185,3 +185,6 @@
 2026-12-13T15:57:52.973Z	t015	phase	phase=replan;secs=186;in=21698;out=4105;exit=0;steps=12;tools=15;ctxMax=25248;compactions=0;reasoning=0.52;tps=29.1;longestStep=27;checks=0;ppTps=518;srvTps=29.3;drafted=3890;accepted=2250
 2026-12-13T15:57:52.994Z	t018	added	source=replan+notes;after=t015
 2026-12-13T15:57:52.994Z	t015	replanned	added=1;dropped=0;notes=002-20261213-075114-note.md
+2026-12-13T15:57:53.215Z	t016	started	est=2;base=018fc37f70c1bf87eec36ad91356a4256f916fd1;title=Adaptive quality and the frame budget
+2026-12-13T16:17:49.312Z	t016	phase	phase=plan;secs=1196;in=41549;out=17562;exit=0;steps=18;tools=27;ctxMax=71169;compactions=0;reasoning=0.86;tps=16;longestStep=309;checks=3;ppTps=456;srvTps=28.4;drafted=17380;accepted=9980
+2026-12-13T16:17:49.333Z	t016	locked	sha256:a13c10d3b3c25e5e802a02e78a75d230c90e8fff3f85124f37fe377ae2bfaee7

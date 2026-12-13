@@ -1,0 +1,66 @@
+{
+  "views": [
+    {
+      "name": "quality-high",
+      "query": "seed=42&preset=roaring&quality=high",
+      "actions": [
+        {"step": 2}
+      ],
+      "probes": [
+        {"label": "quality=high forces the high tier", "js": "String(window.__demo.state().quality).toLowerCase() === 'high' || window.__demo.state().quality === 0", "truthy": true},
+        {"label": "the high tier is reported as forced", "js": "window.__demo.qualityInfo?.().forced === 'high'", "truthy": true},
+        {"label": "the high tier runs the full sim resolution", "js": "(window.__demo.state().simRes || window.__demo.simInfo().res)[0] === 256 && (window.__demo.state().simRes || window.__demo.simInfo().res)[1] === 192", "truthy": true}
+      ],
+      "regions": [
+        {"label": "the roaring fire is still warm through the high tier", "x0": 0.24, "y0": 0.46, "x1": 0.56, "y1": 0.76, "minDiff": [[0, 2, 30]]}
+      ]
+    },
+    {
+      "name": "quality-medium",
+      "query": "seed=42&quality=medium",
+      "actions": [
+        {"step": 2}
+      ],
+      "probes": [
+        {"label": "quality=medium forces the medium tier", "js": "String(window.__demo.state().quality).toLowerCase() === 'medium' || window.__demo.state().quality === 1", "truthy": true},
+        {"label": "the medium tier is reported as forced", "js": "window.__demo.qualityInfo?.().forced === 'medium'", "truthy": true}
+      ],
+      "regions": [
+        {"label": "the fire is still warm through the medium tier", "x0": 0.24, "y0": 0.46, "x1": 0.56, "y1": 0.76, "minDiff": [[0, 2, 30]]}
+      ]
+    },
+    {
+      "name": "quality-low",
+      "query": "seed=42&preset=roaring&quality=low",
+      "keep": true,
+      "actions": [
+        {"step": 2}
+      ],
+      "probes": [
+        {"label": "quality=low forces the low tier", "js": "String(window.__demo.state().quality).toLowerCase() === 'low' || window.__demo.state().quality === 3", "truthy": true},
+        {"label": "the low tier is reported as forced", "js": "window.__demo.qualityInfo?.().forced === 'low'", "truthy": true},
+        {"label": "the low tier still spawns embers", "js": "window.__demo.state().emberCount > 0", "truthy": true}
+      ],
+      "regions": [
+        {"label": "the low tier never drops the fire: still warm and textured", "x0": 0.24, "y0": 0.46, "x1": 0.56, "y1": 0.76, "minDiff": [[0, 2, 30]], "minTexture": 0.03}
+      ]
+    },
+    {
+      "name": "budget-roaring",
+      "query": "seed=42&preset=roaring",
+      "frameTime": true,
+      "keep": true,
+      "actions": [
+        {"step": 2}
+      ],
+      "probes": [
+        {"label": "the fire is at full strength", "js": "window.__demo.state().H > 0.8", "truthy": true},
+        {"label": "the auto scaler is armed and measuring frame time", "js": "window.__demo.qualityInfo?.().autoScaler === true && window.__demo.qualityInfo?.().medianMs > 0", "truthy": true},
+        {"label": "the measured median frame time sits under the budget", "js": "window.__demo.qualityInfo?.().medianMs < 16.7", "truthy": true}
+      ],
+      "regions": [
+        {"label": "the fire is blazing at full scene budget view", "x0": 0.24, "y0": 0.46, "x1": 0.56, "y1": 0.78, "minDiff": [[0, 2, 30]], "meanMin": [80, 50, 25]}
+      ]
+    }
+  ]
+}
