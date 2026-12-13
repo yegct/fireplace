@@ -225,3 +225,5 @@
 2026-12-13T22:26:16.752Z	t018	phase	phase=verdict-2;secs=252;in=19315;out=5507;exit=0;steps=6;tools=7;ctxMax=24645;compactions=0;reasoning=0.74;tps=26.2;longestStep=150;checks=0;ppTps=511;srvTps=25.3;drafted=5070;accepted=2320
 2026-12-13T22:26:16.752Z	t018	verdict	n=2;result=accept
 2026-12-13T22:26:18.174Z	t018	accepted	attempt=2;secs=7231;est=2
+2026-12-13T22:30:38.507Z	t018	phase	phase=replan;secs=259;in=35175;out=5710;exit=0;steps=11;tools=21;ctxMax=40480;compactions=0;reasoning=0.73;tps=30.2;longestStep=58;checks=0;ppTps=525;srvTps=29.9;drafted=4950;accepted=2990
+2026-12-13T22:30:38.525Z	t018	replanned	added=0;dropped=0;notes=

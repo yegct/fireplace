@@ -52,6 +52,10 @@ audio. This file is the technical plan; `worklist.md` turns it into tasks.
   updated in a shader pass, drawn as Points).
 - `fire/events.js` — the seeded event scheduler: flare-ups, gusts, pops,
   log shifts/collapses; rates scale with H.
+- `fire/auto.js` — auto mode (t018): the seeded scheduler that, while `A`
+  is on, adds logs on randomized delays/counts keyed to the fire's state,
+  through the normal add path; spent logs now collapse and leave the grate,
+  freeing their slots so the fire can burn indefinitely.
 - `fire/heat.js` — the whole-fire heat level H (target map + rise/fall easing).
 - `fire/light.js` — fire point lights: intensity from a low-frequency
   downsampled readback of the flame target plus multi-octave flicker, scaled
@@ -60,7 +64,8 @@ audio. This file is the technical plan; `worklist.md` turns it into tasks.
   present (tone mapping, vignette, grain, letterbox, dither).
 - `ui/overlays.js` — the keyboard help overlay and the debug overlay (DOM).
 - `ui/controls.js` — the one keydown router (help dismiss/show, debug toggle,
-  timescale, fullscreen, mute flag); owns timescale and muted, read via getters.
+  timescale, fullscreen, mute flag, auto-mode toggle `A`); owns timescale and
+  muted, read via getters.
 - `audio/audio.js` — the procedural Web Audio graph.
 - `src/index.html` — page template with `<!-- HARNESS:BUNDLE -->`.
 
@@ -258,7 +263,9 @@ happen in the present pass because everything into a render target is linear
 - `ready` (bool), `frame` (int), `step(seconds)` — the test contract.
 - `state()` — `{ time, H, logs: [{slot, phase, mass, ignition, char}],
   snow: {coverage, sill, runnels}, emberCount, simRes: [w,h], quality, timescale,
-  fps, helpShown, debugShown, muted }` — everything checks probe.
+  fps, helpShown, debugShown, muted, auto, autoNextAddIn, autoAdds }` —
+  everything checks probe (`auto`/`autoNextAddIn`/`autoAdds` are t018's auto
+  mode; `autoNextAddIn` is null while off).
 - `fireBrightness()` — mean brightness read back from the downsampled flame
   target (what drives the lights).
 - `simInfo()` — `{ res, meanTemp, meanSpeed, meanDivergence }` plus
