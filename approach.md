@@ -233,7 +233,8 @@ happen in the present pass because everything into a render target is linear
 - `cam=<name>` — check-only camera presets (the design camera never moves):
   `wall` (t003) close to the log wall, `hearth` (t008) low in front of the
   hearth looking into the firebox, where the log shadows on the hearth top
-  are reviewable.
+  are reviewable, `window` (t009) facing the window so the frame and glass
+  fill most of the view.
 
 ## window.__demo surface
 
@@ -256,6 +257,8 @@ happen in the present pass because everything into a render target is linear
   `logsCastShadow`, `surfacesReceiveShadow`, plus tuning extras.
 - `shadowDebug()` — raycasts the deep fire light's shadow rays; debugging
   aid for what the shadow map sees.
+- `windowInfo()` — window state (t009): `glass`, `sill`, `panes: [2, 3]`,
+  `glassShowsOutdoors`, `outdoors: {rendered, targetSize, renders, fireLit}`.
 - `addLog()` — same effect as the Space/L key (returns whether it landed).
 - `setTimescale(x)` — 1–32, same as `[`/`]`.
 - `audio()` — `{ running, muted }`.
