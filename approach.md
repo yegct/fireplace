@@ -280,7 +280,8 @@ happen in the present pass because everything into a render target is linear
   size, materialType, castShadow, sway `{theta, amp}`.
 - `addLog()` — same effect as the Space/L key (returns whether it landed).
 - `setTimescale(x)` — 1–32, same as `[`/`]`.
-- `audio()` — `{ running, muted }`.
+- `audio()` — `{ running, muted, roar, pan, counts }` (roar = 0..1 level
+  from H updated per substep; counts = sounds triggered since start).
 - `seed` — the active seed.
 
 ## Key choices and reasons

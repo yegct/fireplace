@@ -205,3 +205,5 @@
 2026-12-13T18:22:19.304Z	t017	phase	phase=verdict-1;secs=152;in=25151;out=2501;exit=0;steps=5;tools=7;ctxMax=27574;compactions=0;reasoning=0.69;tps=25.8;longestStep=54;checks=0;ppTps=494;srvTps=25.7;drafted=3010;accepted=1420
 2026-12-13T18:22:19.305Z	t017	verdict	n=1;result=accept
 2026-12-13T18:22:21.524Z	t017	accepted	attempt=1;secs=2291;est=2.5
+2026-12-13T18:27:58.588Z	t017	phase	phase=replan;secs=335;in=27242;out=9141;exit=0;steps=8;tools=14;ctxMax=35788;compactions=0;reasoning=0.77;tps=32.4;longestStep=167;checks=0;ppTps=531;srvTps=32.4;drafted=8370;accepted=5750
+2026-12-13T18:27:58.616Z	t017	replanned	added=0;dropped=0;notes=
