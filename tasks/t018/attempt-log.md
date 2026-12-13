@@ -67,3 +67,31 @@
   passes and the panel now shows all six rows + hint unclipped.
 - Useful scratch files: scratch/t018-dispute.json and scratch/t018-collapse.json
   (draft checks with state timelines; both reuse the locked views' actions).
+
+## Attempt 2
+
+- Session start. Found why attempt 1 "failed" despite a correct build: the
+  dispute WAS judged in favour ("Decision: correct the check", dispute-1.md;
+  correction = retirement of t007-grows' count probe in tasks/t018/retire.json),
+  but the runner rejected the correction as malformed — retire.json[0]'s
+  "reason" is 755 chars against the 10-400 limit (logs/runner.log 14:44:35:
+  "the corrected check is invalid ... the check stands"). So no retirement is
+  registered and the probe still runs; state.tsv records dispute=rejected.
+- Re-applied attempt-1.patch to src/ (the saved patch is truncated mid-line;
+  scratch/t018-replay.patch = patch + trailing newline applies cleanly).
+  `harness check`: RESULT PASS on t018's views + sample. `harness check --all`:
+  the ONLY failure is again t007-grows probe "three logs end up in the
+  firebox"; all 3 t018 views and the other 31 regression views pass.
+- Screenshots looked at: auto-burn (8 simulated min of auto mode, seed=7)
+  shows a vigorous fed fire, hearth region green; auto-toggle/auto-off show a
+  healthy firebox (region green); t007-grows shows the bright textured fed
+  fire with two logs on the grate, growth regions green (mean rgb(247,215,102),
+  texture ~2.0, 207.6 above wall), help panel with the new "A" row unclipped.
+- No design-faithful fuel model can make `logs.length === 3` hold at t=90 on
+  ?preset=dying once spent logs leave the grate (§9/§5.4), and keeping dead
+  entries in state().logs would make t018's own ember-floor probes vacuous —
+  dispute-1.md (the judge's own ruling) says exactly this. Path taken per the
+  dispute rule: wrote tasks/t018/check-dispute.md asking the judge to apply
+  the retirement with a compliant (<=400 char) reason (exact retire.json
+  content included), then stopped. t013 is the precedent: upheld dispute ->
+  runner applies retire.json -> re-check of the implementer's state -> PASS.

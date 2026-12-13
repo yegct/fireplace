@@ -4,8 +4,9 @@
 // §5.8) — and the other controls take effect only once it is hidden. H/Enter
 // bring the overlay back at any time. [ and ] step the timescale (1x-32x,
 // doubling/halving); D toggles the debug overlay; F toggles fullscreen; M
-// toggles the mute flag and tells the audio graph. Browser-level combos
-// (ctrl/meta/alt) are left alone.
+// toggles the mute flag and tells the audio graph; A toggles auto mode (t018:
+// the fire feeds itself indefinitely). Browser-level combos (ctrl/meta/alt)
+// are left alone.
 
 import { CONFIG } from '../config.js';
 
@@ -24,7 +25,8 @@ function toggleFullscreen() {
   } catch { /* headless or disallowed: stay windowed */ }
 }
 
-export function createControls({ overlays, onAddLog, onDismissOverlay, onMute }) {
+export function createControls({ overlays, onAddLog, onDismissOverlay, onMute,
+  onToggleAuto }) {
   let timescale = 1;
   let muted = CONFIG.audio.mutedByDefault;
 
@@ -58,6 +60,11 @@ export function createControls({ overlays, onAddLog, onDismissOverlay, onMute })
       case 'KeyM':
         muted = !muted;
         if (onMute) onMute(muted);
+        break;
+      case 'KeyA':
+        // Auto mode (t018): toggle the indefinite-burning scheduler. The
+        // toggle itself adds nothing; the schedule runs on the sim clock.
+        if (onToggleAuto) onToggleAuto();
         break;
       case 'KeyD':
         overlays.toggleDebug();

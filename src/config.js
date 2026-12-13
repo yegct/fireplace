@@ -101,6 +101,18 @@ export const CONFIG = {
       cold: { logs: 0, mass: 0, ignition: 0, heat: 0.05, bed: 0.12, prewarm: 2 },
     },
     initial: { logs: 2, mass: 0.8, heat: 0.65 }, // §10 opening state
+    // t018 auto mode: the scheduler that keeps the fire burning indefinitely
+    // (key A). The next add is drawn from a randomized delay keyed to the
+    // fire's state at scheduling time; once no live log is left the timer is
+    // capped so the ember state never lasts long (§5.4's "couple of minutes").
+    auto: {
+      refuelDelay: [15, 75],    // no live log (or nearly spent): feed again
+      maintainDelay: [50, 140], // one or two live logs: top up
+      fullDelay: [110, 260],    // three live logs: wait for the burn-down
+      retryDelay: [15, 45],     // an add attempt found all slots occupied
+      emberCapSeconds: 70,      // ... never further than this to the next add
+      maxPerAdd: 3,             // logs per scheduling event (three-slot cap)
+    },
     events: {
       flarePerMinute: 6, flareBoost: 1.6, flareSeconds: 1.5,
       gustPerMinute: 1.5,

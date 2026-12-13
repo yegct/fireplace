@@ -7,9 +7,10 @@
 
 const FADE_MS = 300;
 
-// The key list from DESIGN.md §9, in table order.
+// The key list from DESIGN.md §9 (plus t018's auto-mode key), in table order.
 const HELP_ROWS = [
   ['Space / L', 'add a log'],
+  ['A', 'auto feed fire'],
   ['F', 'fullscreen'],
   ['M', 'mute / unmute'],
   ['D', 'debug overlay'],
@@ -51,12 +52,12 @@ export function createOverlays() {
 }
 /* The help panel: translucent dark wood (warm grain stripes) with warm
    cream text, low in the bottom-left corner of the stage (x .02-.20,
-   y .70-.96) so it never covers the fire, the window or the sign. */
+   y .70-.97) so it never covers the fire, the window or the sign. */
 #help-overlay {
   left: 2%;
   top: 70%;
   width: 18%;
-  height: 26%;
+  height: 27%;
   padding: 0.5em 0.75em;
   color: #f0d6a8;
   background:
@@ -78,7 +79,7 @@ export function createOverlays() {
   align-items: baseline;
   gap: 0.5em;
   font-size: 0.9em;
-  margin-top: 0.3em;
+  margin-top: 0.18em;
 }
 #help-overlay .key {
   flex: 0 0 auto;
@@ -92,7 +93,7 @@ export function createOverlays() {
 }
 #help-overlay .act { color: #e6cda0; }
 #help-overlay .hint {
-  margin-top: 0.4em;
+  margin-top: 0.25em;
   font-size: 0.74em;
   font-style: italic;
   color: #c9a273;

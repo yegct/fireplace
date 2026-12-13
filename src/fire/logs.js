@@ -13,8 +13,10 @@ import { noise3, buildBarkTexture, buildSeamTexture, buildEndGrainTexture } from
 // mass 1->0, ignition 0->1 over ~25 s, phase catching->burning->coaling->
 // spent (coaling below mass ~0.25). Space/L or addLog() drops a log into the
 // next free slot (bottom first, ignored when full); it falls, settles with a
-// small bounce and throws a spark burst when it lands on the hot bed. Every
-// animation runs off the fixed substep clock, so harness screenshots repeat.
+// small bounce and throws a spark burst when it lands on the hot bed. A spent
+// log collapses into the coal bed and leaves the grate, freeing its slot
+// (§9: logs leave by burning). Every animation runs off the fixed substep
+// clock, so harness screenshots repeat.
 // ---------------------------------------------------------------------------
 
 // A rough cylinder: axis along +x, radius noise-displaced by fixed-seed 3D
@@ -195,7 +197,12 @@ export function createLogs(scene, grate, rng, maxAnisotropy = 1) {
   // resting in their slot instead of dropping in.
   function addLog(initial = null) {
     if (logs.length >= CONFIG.fire.maxLogs) return false; // all three slots full
-    const slot = logs.length; // bottom slots first, then the top
+    // The lowest free slot (bottom slots first, then the top): a spent log
+    // leaves its slot when it collapses into the bed, so a lower slot can be
+    // free again while higher ones still hold logs.
+    const used = new Set(logs.map((l) => l.slot));
+    let slot = 0;
+    while (used.has(slot)) slot++;
     const s = slots[slot];
     const mats = freshMaterials(slot);
     // CylinderGeometry groups: 0 side, 1 top cap, 2 bottom cap.
@@ -274,9 +281,15 @@ export function createLogs(scene, grate, rng, maxAnisotropy = 1) {
           : log.ignition < 1 ? 'catching' : 'burning';
 
       // Spent: the log collapses into the coal bed (visible shift + spark
-      // burst) and stays as a glowing coal remnant in its slot.
+      // burst), then crumbles away and leaves the grate — its slot frees for
+      // the next log (§9: logs leave by burning; t018 needs the slots to
+      // cycle). The materials turn transparent so the collapse can fade out.
       if (prev !== 'spent' && log.phase === 'spent') {
         log.collapse = 0;
+        log.mats.side.transparent = true;
+        log.mats.cap.transparent = true;
+        log.mats.side.needsUpdate = true;
+        log.mats.cap.needsUpdate = true;
         sparkBurst(log.x, log.y + R * 0.8, log.z, 20);
         if (ctx.onSpent) ctx.onSpent(log);
       }
@@ -287,9 +300,15 @@ export function createLogs(scene, grate, rng, maxAnisotropy = 1) {
         + (1 - CONFIG.fire.radiusShrink) * log.mass;
       let yOff = 0, tilt = 0, shrink = 1;
       if (log.collapse >= 0) {
-        log.collapse = Math.min(1, log.collapse + dt / 0.9);
+        // Collapse into the bed: sink, tilt and crumble over ~1.3 s, fading
+        // out over the last stretch so the log is gone when the collapse ends.
+        log.collapse = Math.min(1, log.collapse + dt / 1.3);
         const e = log.collapse * log.collapse * (3 - 2 * log.collapse);
-        yOff = -0.10 * e; tilt = 0.10 * e; shrink = 1 - 0.20 * e;
+        yOff = -0.16 * e; tilt = 0.10 * e; shrink = 1 - 0.40 * e;
+        const fade = log.collapse < 0.55 ? 1
+          : Math.max(0, 1 - (log.collapse - 0.55) / 0.45);
+        log.mats.side.opacity = fade;
+        log.mats.cap.opacity = fade;
       }
       if (log.nudgeT >= 0) {
         log.nudgeT += dt;
@@ -311,7 +330,7 @@ export function createLogs(scene, grate, rng, maxAnisotropy = 1) {
       // The char seams carry the log's glow: scaled by char, phase and H
       // (§5.5), so a burning log reads as glowing cracks over dark char
       // instead of a silhouette against its own flames. A coaling log is a
-      // glowing coal; a spent remnant is a dim ember in the bed.
+      // glowing coal; a spent log is a dim ember as it collapses into the bed.
       let sideGlow;
       if (log.phase === 'spent') sideGlow = 0.30 + 0.45 * ctx.H + bedTerm * 0.5;
       else if (log.phase === 'coaling') sideGlow = 1.1 + 0.9 * ctx.H;
@@ -322,6 +341,19 @@ export function createLogs(scene, grate, rng, maxAnisotropy = 1) {
       log.mats.cap.emissiveIntensity = (sideGlow * 0.7
         + 0.35 * log.char * ctx.H + bedTerm * 0.6) * pulse;
       log.mats.seam.offset.y = log.phaseSeed * 0.31 + simTime * 0.006;
+    }
+    // Spent logs that have finished collapsing into the bed leave the grate:
+    // their slot frees for the next log (DESIGN.md §9: logs leave by burning;
+    // t018's auto mode cycles the slots indefinitely).
+    for (let i = logs.length - 1; i >= 0; i--) {
+      const l = logs[i];
+      if (l.collapse >= 1) {
+        group.remove(l.mesh);
+        l.mesh.geometry.dispose();
+        l.mats.side.dispose();
+        l.mats.cap.dispose();
+        logs.splice(i, 1);
+      }
     }
     updateSparks(dt);
   }

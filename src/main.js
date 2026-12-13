@@ -8,6 +8,7 @@ import { createLogs } from './fire/logs.js';
 import { createHeat } from './fire/heat.js';
 import { createCoalBed } from './fire/coalbed.js';
 import { createEvents } from './fire/events.js';
+import { createAutoFeeder } from './fire/auto.js';
 import { createEmbers } from './fire/embers.js';
 import { createFireLight } from './fire/light.js';
 import { createSign } from './world/sign.js';
@@ -99,6 +100,27 @@ const events = createEvents(rng, {
   // panned to the burst's world x (§5.4/§5.8).
   onPop: (p, n) => { logs.sparkBurst(p.x, p.y, p.z, n); audio.pop(p.x); },
   onShift: (slot) => logs.nudge(slot),
+});
+
+// Auto mode (t018): the scheduler that keeps the fire burning indefinitely —
+// logs on randomized delays and counts within the three-slot cap, so the fire
+// cycles roaring / maintained / burned-down but never sits at the ember state
+// for long. It rides the shared seeded PRNG and the normal add path (hiss +
+// landing thud included); manual Space/L keeps working alongside. Toggling it
+// (key A) ends the scheduling; the sim continues from exactly that state.
+const auto = createAutoFeeder(rng, {
+  // The fire's state at scheduling time: how many logs are on the grate, how
+  // many are still live (not spent) and their combined mass.
+  fuelState: () => {
+    const ls = logs.state();
+    let live = 0;
+    let mass = 0;
+    for (const l of ls) {
+      if (l.phase !== 'spent') { live++; mass += l.mass; }
+    }
+    return { count: ls.length, live, mass };
+  },
+  addLog: () => addLogWithSound(),
 });
 
 // The GPU ember particle system (t015, DESIGN.md §5.5): a few hundred to two
@@ -279,6 +301,7 @@ const controls = createControls({
   onAddLog: addLogWithSound,
   onDismissOverlay: () => audio.start(),
   onMute: (m) => audio.setMuted(m),
+  onToggleAuto: () => auto.toggle(),
 });
 let fpsEma = 0;
 
@@ -331,6 +354,10 @@ function substepAll(dt) {
   });
   heat.step(dt, logs.state(), bed.glow);
   bed.step(dt, heat.H, simTime);
+  // Auto mode (t018): while enabled, the scheduler spends its countdown and
+  // adds logs through the normal path when it expires; manual adds are
+  // unaffected. Runs on the sim clock, so it advances only with the sim.
+  auto.step(dt);
   // The embers (t015): born from the hot surfaces/bed/bursts, riding the
   // sim's fresh velocity field; their state pass runs once per substep.
   embers.update(dt, {
@@ -532,6 +559,12 @@ window.__demo = {
       // the sim grid it runs at.
       quality: qualityMgr.name,
       simRes: [fireSim.width, fireSim.height],
+      // Auto mode (t018): the flag, the seconds until the next scheduled add
+      // (null while auto is off) and the logs the scheduler has added since
+      // auto was last turned on.
+      auto: auto.enabled,
+      autoNextAddIn: auto.nextAddIn,
+      autoAdds: auto.adds,
       params: { seed, warp, preset, quality: qualityParam },
       letterbox: { ...letterbox },
     };
