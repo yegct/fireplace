@@ -1,16 +1,15 @@
 # Run status
 
-**RUNNING** (updated 2026-12-12 21:06 MDT)
+**RUNNING** (updated 2026-12-12 22:07 MDT)
 
 - Models: `aillm/qwen4-35b` (implementation), `aillm/qwen4-35b-brief` (everything else); branch `qwen4-35b/run-1`
-- Tasks: 9 done, 0 skipped, 0 split, 8 pending
-- Time used: 15.2 h of a 82.0 h budget
+- Tasks: 10 done, 0 skipped, 0 split, 7 pending
+- Time used: 16.1 h of a 82.0 h budget
 - Growth: 17 tasks planned in all, against 17 initially (pause above 34: 2x, and at least 6 more)
 - Open questions: none
 
 Next pending tasks:
 
-- t010: Falling snow (2 h)
 - t011: Snow accumulation and melting (3 h)
 - t012: The "Merry Christmas" sign (2 h)
 - t013: Post-processing: bloom, tone mapping, heat haze, letterbox present (2.5 h)

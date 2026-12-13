@@ -1,0 +1,94 @@
+{
+  "views": [
+    {
+      "name": "snow-grows",
+      "query": "seed=42&cam=window",
+      "keep": true,
+      "frameTime": true,
+      "actions": [
+        {"js": "window.__c0 = window.__demo.state().snow?.coverage ?? -1; window.__s0 = window.__demo.state().snow?.sill ?? -1;"},
+        {"step": 120}
+      ],
+      "probes": [
+        {"label": "coverage grows over two minutes with no melting",
+         "js": "window.__demo.state().snow?.coverage > window.__c0",
+         "truthy": true},
+        {"label": "the sill heap rises over the same two minutes",
+         "js": "window.__demo.state().snow?.sill > window.__s0",
+         "truthy": true},
+        {"label": "below the melt threshold the glass stays dry (no runnels)",
+         "js": "window.__demo.state().snow?.runnels === 0",
+         "truthy": true},
+        {"label": "the fire stayed below the melt threshold (no confounder)",
+         "js": "window.__demo.state().H < 0.85",
+         "truthy": true}
+      ],
+      "regions": [
+        {"label": "the glass is still drawn through the frost",
+         "x0": 0.35, "y0": 0.35, "x1": 0.65, "y1": 0.65,
+         "meanMin": [6, 8, 12]}
+      ]
+    },
+    {
+      "name": "snow-melts",
+      "query": "seed=42&preset=snowy&cam=window",
+      "keep": true,
+      "actions": [
+        {"js": "window.__c0 = window.__demo.state().snow?.coverage ?? -1; window.__s0 = window.__demo.state().snow?.sill ?? -1;"},
+        {"js": "window.__demo.addLog(); window.__demo.addLog(); window.__demo.addLog();"},
+        {"step": 120}
+      ],
+      "probes": [
+        {"label": "the snowy preset loads with heavy coverage",
+         "js": "window.__c0 > 0",
+         "truthy": true},
+        {"label": "a roaring fire melts the coverage back",
+         "js": "window.__demo.state().snow?.coverage < window.__c0",
+         "truthy": true},
+        {"label": "the sill heap shrinks while melting",
+         "js": "window.__demo.state().snow?.sill < window.__s0",
+         "truthy": true},
+        {"label": "runnels streak the glass while melting",
+         "js": "window.__demo.state().snow?.runnels > 0",
+         "truthy": true},
+        {"label": "the fire is above the melt threshold",
+         "js": "window.__demo.state().H > 0.85",
+         "truthy": true}
+      ],
+      "regions": [
+        {"label": "the melted pane centre shows the night through",
+         "x0": 0.33, "y0": 0.42, "x1": 0.46, "y1": 0.53,
+         "minDiff": [[2, 0, 8]]},
+        {"label": "the glass carries melt texture while melting",
+         "x0": 0.30, "y0": 0.20, "x1": 0.70, "y1": 0.75,
+         "minTexture": 0.05}
+      ]
+    },
+    {
+      "name": "snow-white",
+      "query": "seed=42&preset=snowy",
+      "actions": [
+        {"step": 30}
+      ],
+      "probes": [
+        {"label": "the snowy preset carries heavy coverage",
+         "js": "window.__demo.state().snow?.coverage > 0",
+         "truthy": true},
+        {"label": "the sill heap is built up",
+         "js": "window.__demo.state().snow?.sill > 0",
+         "truthy": true},
+        {"label": "with no fire nothing melts, so no runnels",
+         "js": "window.__demo.state().snow?.runnels === 0",
+         "truthy": true}
+      ],
+      "regions": [
+        {"label": "the snowed window reads as a pale bright presence in the dark room",
+         "x0": 0.72, "y0": 0.10, "x1": 0.90, "y1": 0.36,
+         "brighterThan": {"x0": 0.01, "y0": 0.35, "x1": 0.11, "y1": 0.75, "by": 10}},
+        {"label": "the snowed glass is drawn, not a black hole",
+         "x0": 0.72, "y0": 0.10, "x1": 0.90, "y1": 0.36,
+         "meanMin": [10, 12, 16]}
+      ]
+    }
+  ]
+}
