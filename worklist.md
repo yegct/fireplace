@@ -1,14 +1,5 @@
 # Worklist
 
-## t016: Adaptive quality and the frame budget
-
-Estimate: 2 h
-Depends on: t013, t015
-
-Complete the adaptive-quality ladder of DESIGN.md §10 / discussion.md: with the full scene in place, an auto-scaler measures median frame time and steps quality down in order — lower bloom resolution, fewer Jacobi iterations, lower sim resolution (256x192 → 192x144 → 128x96), fewer ember particles, then smaller/off shadows — never dropping the fire; `?quality=low|medium|high` forces a tier. Defaults are set conservatively with margin (frame time varies several ms on this machine) so the steady state sits well under 16.7 ms at 1920x1200.
-
-Done: probes report the active tier and it reacts to forced levels; a full-scene `frameTime` view at 1920x1200 passes with the fire at full strength.
-
 ## t017: Procedural audio
 
 Estimate: 2.5 h
