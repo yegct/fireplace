@@ -130,3 +130,5 @@
 2026-12-13T06:50:08.639Z	t011	phase	phase=verdict-1;secs=380;in=20451;out=9138;exit=0;steps=5;tools=6;ctxMax=29418;compactions=0;reasoning=0.85;tps=27.2;longestStep=255;checks=0;ppTps=514;srvTps=26.7;drafted=8300;accepted=4224
 2026-12-13T06:50:08.639Z	t011	verdict	n=1;result=accept
 2026-12-13T06:50:10.178Z	t011	accepted	attempt=1;secs=7206;est=3
+2026-12-13T06:53:25.850Z	t011	phase	phase=replan;secs=195;in=26339;out=4298;exit=0;steps=7;tools=12;ctxMax=30315;compactions=0;reasoning=0.79;tps=30.1;longestStep=99;checks=0;ppTps=539;srvTps=29.6;drafted=3800;accepted=2251
+2026-12-13T06:53:25.872Z	t011	replanned	added=0;dropped=0;notes=

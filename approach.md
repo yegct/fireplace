@@ -158,7 +158,9 @@ happen in the present pass because everything into a render target is linear
   Snow: three parallax instanced flake layers (far smaller/slower/blurrier),
   positions integrated in a vertex shader from the sim clock + a shared wind
   uniform (wandering + gusts) + per-flake wobble — no per-flake CPU work.
-- Snow coverage: a 512x512 half-float ping-pong texture updated each substep
+- Snow coverage: a 512x512 float ping-pong texture updated each substep
+  (FloatType, not half-float: half's ulp at these thicknesses freezes the
+  tiny per-substep increments — see LESSONS.md)
   (cheap): growth on the sill (heap scalar → mesh height), lower pane corners
   and frame edges spreading inward, thin patchy noise-driven glass layer;
   "substantial coverage" after ~5–10 min, numbers in config. Melt =
@@ -242,7 +244,7 @@ happen in the present pass because everything into a render target is linear
 
 - `ready` (bool), `frame` (int), `step(seconds)` — the test contract.
 - `state()` — `{ time, H, logs: [{slot, phase, mass, ignition, char}],
-  snow: {coverage, sill}, emberCount, simRes: [w,h], quality, timescale,
+  snow: {coverage, sill, runnels}, emberCount, simRes: [w,h], quality, timescale,
   fps, helpShown, debugShown, muted }` — everything checks probe.
 - `fireBrightness()` — mean brightness read back from the downsampled flame
   target (what drives the lights).
