@@ -1,0 +1,56 @@
+{
+  "views": [
+    {
+      "name": "snow-close",
+      "query": "seed=42&cam=window",
+      "keep": true,
+      "actions": [
+        {"js": "window.__c0 = window.__demo.windowInfo().snow?.clock ?? -1; window.__w0 = JSON.stringify(window.__demo.windowInfo().snow?.wind ?? null);"},
+        {"step": 4}
+      ],
+      "probes": [
+        {"label": "three parallax snow layers exist",
+         "js": "window.__demo.windowInfo().snow?.layers === 3",
+         "truthy": true},
+        {"label": "every layer carries flakes",
+         "js": "(window.__demo.windowInfo().snow?.flakes || []).length === 3 && (window.__demo.windowInfo().snow?.flakes || []).every((n) => n >= 10)",
+         "truthy": true},
+        {"label": "the far layer falls slower than the near one (parallax)",
+         "js": "(() => { const s = window.__demo.windowInfo().snow?.speeds; return !!s && s[0] < s[1] && s[1] < s[2]; })()",
+         "truthy": true},
+        {"label": "the flake clock advances with simulated time",
+         "js": "window.__demo.windowInfo().snow?.clock > window.__c0",
+         "truthy": true},
+        {"label": "the shared wind field wanders over time",
+         "js": "JSON.stringify(window.__demo.windowInfo().snow?.wind ?? null) !== window.__w0",
+         "truthy": true}
+      ],
+      "regions": [
+        {"label": "snow textures the lower-left pane against the clear night",
+         "x0": 0.315, "y0": 0.60, "x1": 0.47, "y1": 0.76,
+         "minTexture": 0.06},
+        {"label": "the night stays night, not a white-out",
+         "x0": 0.25, "y0": 0.15, "x1": 0.75, "y1": 0.80,
+         "meanMax": [235, 235, 240]}
+      ]
+    },
+    {
+      "name": "snow-room",
+      "query": "seed=42",
+      "keep": true,
+      "actions": [
+        {"step": 2}
+      ],
+      "probes": [
+        {"label": "the outdoors layer reports three snow layers",
+         "js": "window.__demo.windowInfo().snow?.layers === 3",
+         "truthy": true}
+      ],
+      "regions": [
+        {"label": "snow is visible through the window from the design camera",
+         "x0": 0.72, "y0": 0.315, "x1": 0.805, "y1": 0.38,
+         "minTexture": 0.08}
+      ]
+    }
+  ]
+}
