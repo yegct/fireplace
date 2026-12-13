@@ -1,0 +1,106 @@
+{
+  "views": [
+    {
+      "name": "audio-start",
+      "query": "seed=42",
+      "actions": [
+        {"js": "window.__pre = { help: window.__demo.state().helpShown, running: window.__demo.audio().running };"},
+        {"press": "KeyP"},
+        {"step": 5}
+      ],
+      "probes": [
+        {"label": "the keypress dismissed the overlay", "js": "window.__demo.state().helpShown === false", "truthy": true},
+        {"label": "the demo was silent before the keypress", "js": "window.__pre.running === false", "truthy": true},
+        {"label": "the audio graph runs after the keypress", "js": "window.__demo.audio().running === true", "truthy": true},
+        {"label": "sound is on by default", "js": "window.__demo.audio().muted === false", "truthy": true},
+        {"label": "the fire bus sits slightly left of centre", "js": "window.__demo.audio().pan < 0", "truthy": true}
+      ],
+      "regions": [
+        {"label": "the fire is still drawn where the audio starts", "x0": 0.24, "y0": 0.46, "x1": 0.56, "y1": 0.76, "minDiff": [[0, 2, 30]]}
+      ],
+      "keep": true
+    },
+    {
+      "name": "audio-mute",
+      "query": "seed=42",
+      "actions": [
+        {"press": "KeyP"},
+        {"press": "KeyM"},
+        {"js": "window.__m1 = window.__demo.audio().muted;"},
+        {"press": "KeyM"},
+        {"js": "window.__m2 = window.__demo.audio().muted;"}
+      ],
+      "probes": [
+        {"label": "M mutes the sound", "js": "window.__m1 === true", "truthy": true},
+        {"label": "M unmutes it again", "js": "window.__m2 === false", "truthy": true},
+        {"label": "the audio state agrees with the controls' mute flag", "js": "window.__demo.state().muted === window.__demo.audio().muted", "truthy": true}
+      ]
+    },
+    {
+      "name": "audio-roar",
+      "query": "seed=42",
+      "actions": [
+        {"press": "KeyP"},
+        {"wait": 2200},
+        {"step": 3},
+        {"js": "window.__r0 = { roar: window.__demo.audio().roar, H: window.__demo.state().H };"},
+        {"js": "window.__demo.addLog();"},
+        {"step": 100},
+        {"js": "window.__r1 = { roar: window.__demo.audio().roar, H: window.__demo.state().H };"}
+      ],
+      "probes": [
+        {"label": "H rises after the third log lands", "js": "window.__r1.H > window.__r0.H + 0.1", "truthy": true},
+        {"label": "the roar level tracks H", "js": "window.__r1.roar > window.__r0.roar + 0.02", "truthy": true},
+        {"label": "crackles fire while the fire burns", "js": "window.__demo.audio().counts.crackle > 0", "truthy": true}
+      ],
+      "regions": [
+        {"label": "the three-log fire is warm and textured", "x0": 0.24, "y0": 0.46, "x1": 0.56, "y1": 0.78, "minDiff": [[0, 2, 30]], "minTexture": 0.03}
+      ],
+      "keep": true
+    },
+    {
+      "name": "audio-log-sounds",
+      "query": "seed=42",
+      "actions": [
+        {"press": "KeyP"},
+        {"js": "window.__c0 = { hiss: window.__demo.audio().counts.hiss, thud: window.__demo.audio().counts.thud };"},
+        {"js": "window.__demo.addLog();"},
+        {"step": 3}
+      ],
+      "probes": [
+        {"label": "the log actually landed (three logs now)", "js": "window.__demo.state().logs.length === 3", "truthy": true},
+        {"label": "a hiss fired with the fresh log", "js": "window.__demo.audio().counts.hiss > window.__c0.hiss", "truthy": true},
+        {"label": "a thud fired as it landed", "js": "window.__demo.audio().counts.thud > window.__c0.thud", "truthy": true}
+      ]
+    },
+    {
+      "name": "audio-pops",
+      "query": "seed=42",
+      "actions": [
+        {"press": "KeyP"},
+        {"js": "window.__e0 = { ev: window.__demo.state().eventCount, pop: window.__demo.audio().counts.pop };"},
+        {"step": 120}
+      ],
+      "probes": [
+        {"label": "the event scheduler kept firing", "js": "window.__demo.state().eventCount > window.__e0.ev", "truthy": true},
+        {"label": "pop sounds fired with the visual spark bursts", "js": "window.__demo.audio().counts.pop > window.__e0.pop", "truthy": true}
+      ]
+    },
+    {
+      "name": "audio-embers",
+      "query": "seed=42&preset=empty",
+      "actions": [
+        {"press": "KeyP"},
+        {"step": 5}
+      ],
+      "probes": [
+        {"label": "the graph still runs with no fire", "js": "window.__demo.audio().running === true", "truthy": true},
+        {"label": "the roar has thinned to the embers", "js": "window.__demo.audio().roar < 0.3", "truthy": true},
+        {"label": "no logs are burning", "js": "window.__demo.state().logs.length === 0", "truthy": true}
+      ],
+      "regions": [
+        {"label": "the cold hearth is still drawn, not crushed to black", "x0": 0.20, "y0": 0.78, "x1": 0.60, "y1": 0.87, "meanMin": [1, 1, 1]}
+      ]
+    }
+  ]
+}
