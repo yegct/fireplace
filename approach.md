@@ -54,6 +54,8 @@ audio. This file is the technical plan; `worklist.md` turns it into tasks.
 - `post/pipeline.js` — hand-rolled post chain: scene → heat haze → bloom →
   present (tone mapping, vignette, grain, letterbox, dither).
 - `ui/overlays.js` — the keyboard help overlay and the debug overlay (DOM).
+- `ui/controls.js` — the one keydown router (help dismiss/show, debug toggle,
+  timescale, fullscreen, mute flag); owns timescale and muted, read via getters.
 - `audio/audio.js` — the procedural Web Audio graph.
 - `src/index.html` — page template with `<!-- HARNESS:BUNDLE -->`.
 
