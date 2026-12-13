@@ -48,7 +48,7 @@ camera.lookAt(0, 1.1, 0);
 // floor, chimney breast with firebox, hearth, mantel, grate and window.
 // Its layout unprojects through the default camera, so any check-only camera
 // preset must be applied after the cabin is built.
-const cabin = buildCabin(scene, camera, renderer);
+const cabin = buildCabin(scene, camera, renderer, seed);
 
 // The fire fluid sim (t004) and its flame rendering (t005): back/front flame
 // planes plus a soot plane in the firebox, sampling the sim through an animated
@@ -273,8 +273,9 @@ function frameLoop(now) {
   flames.setTime(simTime);
   fireLight.update(simTime, heat.H);
   // The outdoors target re-renders only when simulated time moved (it is
-  // frozen between step() calls under harness=1).
-  cabin.window.update(simTime);
+  // frozen between step() calls under harness=1). The fire's gust vector
+  // rides along so the snow drift shares the gust events (t010).
+  cabin.window.update(simTime, events.gustVec.x);
   renderer.render(scene, camera);
   frameCount++;
   firstFrameDrawn = true;
@@ -292,7 +293,7 @@ window.__demo = {
     flames.setSimTextures(fireSim.scalarTexture, fireSim.velocityTexture);
     flames.setTime(simTime);
     fireLight.update(simTime, heat.H);
-    cabin.window.update(simTime);
+    cabin.window.update(simTime, events.gustVec.x);
     renderer.render(scene, camera);
     frameCount++;
   },

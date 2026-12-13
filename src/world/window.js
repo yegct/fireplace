@@ -1,4 +1,7 @@
 import * as THREE from 'three';
+import { CONFIG } from '../config.js';
+import { makeRng } from '../prng.js';
+import { createSnowfall } from './snowfall.js';
 
 // ---------------------------------------------------------------------------
 // The window (task t009, DESIGN.md §7): a timber frame with mullions dividing
@@ -15,6 +18,12 @@ import * as THREE from 'three';
 //
 // The frame boards, mullions and sill are boxes with the cabin's timber
 // texture, world-scale tiling baked into their UVs like the rest of the shell.
+//
+// The falling snow of §7 (task t010) lives in the outdoors scene as well:
+// three parallax flake layers (src/world/snowfall.js) integrated from the sim
+// clock plus the shared wind field below — a slow seeded wander plus the fire
+// event scheduler's gusts, smoothed — so the drift is coupled to the fire's
+// gust events while every flake stays GPU-side.
 // ---------------------------------------------------------------------------
 
 const COLS = 2, ROWS = 3;      // pane grid (design §4/§7: "e.g. 2x3 panes")
@@ -176,7 +185,8 @@ function scaleBoxUVs(g, w, h, d, tileM) {
   uv.needsUpdate = true;
 }
 
-export function buildWindow({ root, win, renderer, frameMaterial, tileM = 0.9 }) {
+export function buildWindow({ root, win, renderer, frameMaterial,
+                              tileM = 0.9, seed = 0 }) {
   const winW = win.x1 - win.x0;
   const winH = win.y1 - win.y0;
   const cx = (win.x0 + win.x1) / 2;
@@ -265,12 +275,46 @@ export function buildWindow({ root, win, renderer, frameMaterial, tileM = 0.9 })
   const outQuad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), skyMat);
   outScene.add(outQuad);
 
+  // ------------------------------------------------------------- snowfall
+  // Three parallax flake layers in this scene (t010, DESIGN.md §7): their
+  // positions are integrated in the vertex shader from the clock set here and
+  // the shared wind field below; no per-flake CPU work.
+  const snowfall = createSnowfall({ seed });
+  outScene.add(snowfall.group);
+
+  // The shared wind field the flakes drift with, in outdoors-uv per second:
+  // a slow seeded wander (sines at CONFIG.snow.wind.wanderHz and fractions
+  // of it) plus the fire event scheduler's gust vector (events.gustVec, in
+  // sim cells/s), smoothed with an exponential follower so the drift swells
+  // and dies instead of snapping. The phases come from a stream derived from
+  // the run seed; the shared main PRNG is never touched.
+  const windRng = makeRng((seed ^ 0x2545F491) >>> 0);
+  const windPhases = [0, 1, 2, 3]
+    .map(() => windRng.next() * Math.PI * 2);
+  const wind = { x: 0, y: 0, gust: 0, lastT: null };
+  const gustScale = 0.0075 * CONFIG.snow.wind.gustShare;
+
+  function updateWind(t, gustX) {
+    const f = Math.PI * 2 * CONFIG.snow.wind.wanderHz;
+    const wander =
+      0.0110 * Math.sin(t * f * 0.45 + windPhases[0]) +
+      0.0070 * Math.sin(t * f + windPhases[1]) +
+      0.0035 * Math.sin(t * f * 2.1 + windPhases[2]);
+    const dt = wind.lastT === null ? 0 : Math.max(0, t - wind.lastT);
+    wind.lastT = t;
+    const k = 1 - Math.exp(-dt / 0.3); // ~0.3 s gust response
+    wind.gust += ((gustX || 0) - wind.gust) * k;
+    wind.x = wander + wind.gust * gustScale;
+    wind.y = 0.0025 * Math.sin(t * f * 0.7 + windPhases[3]);
+  }
+
   let renders = 0;
   let lastTime = -1;
   let rendered = false;
 
   function renderOutdoors(t) {
     skyMat.uniforms.uTime.value = t;
+    snowfall.advance(t, wind.x, wind.y);
     renderer.setRenderTarget(target);
     renderer.render(outScene, outCam);
     renderer.setRenderTarget(null);
@@ -280,8 +324,11 @@ export function buildWindow({ root, win, renderer, frameMaterial, tileM = 0.9 })
 
   // Re-render only when simulated time actually moved: under harness=1 the
   // rAF loop keeps drawing but simTime is frozen, so the target (and the
-  // probeable render count) advances exactly with step().
-  function update(simTime) {
+  // probeable render count) advances exactly with step(). The wind field is
+  // refreshed on every call; the gust vector comes from the fire's event
+  // scheduler (shared with the fire's own gust push, DESIGN.md §5.4/§7).
+  function update(simTime, gustX = 0) {
+    updateWind(simTime, gustX);
     if (rendered && simTime === lastTime) return;
     lastTime = simTime;
     renderOutdoors(simTime);
@@ -311,6 +358,13 @@ export function buildWindow({ root, win, renderer, frameMaterial, tileM = 0.9 })
         // fire lights live only in the main scene (lights are collected per
         // scene), so nothing the fire does can light the outdoors.
         fireLit: false,
+      },
+      // The falling snow (t010): layer count, per-layer flake counts and
+      // base fall speeds (far → near), the clock the flakes are integrated
+      // from, the shared wind field and its current gust share (uv/s).
+      snow: {
+        ...snowfall.info(),
+        gust: wind.gust * gustScale,
       },
     };
   }

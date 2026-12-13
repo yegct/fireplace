@@ -150,6 +150,9 @@ export const CONFIG = {
     meltRate: 0.08,
     layers: 3,                   // parallax flake depths (far, middle, near)
     flakesPerLayer: [200, 150, 100],
+    // Base fall speeds far → middle → near, in outdoors-uv units per second
+    // (the parallax: the far layer visibly falls slower than the near one).
+    fallSpeeds: [0.030, 0.055, 0.090],
     wind: { wanderHz: 0.07, gustShare: 0.6 },
   },
 

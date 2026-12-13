@@ -57,7 +57,7 @@ function stageRect(camera, f, planeZ) {
            y0: Math.min(...ys), y1: Math.max(...ys) };
 }
 
-export function buildCabin(scene, camera, renderer) {
+export function buildCabin(scene, camera, renderer, seed = 0) {
   camera.updateMatrixWorld(true);
   const maxAnisotropy = renderer.capabilities.getMaxAnisotropy();
 
@@ -316,7 +316,7 @@ export function buildCabin(scene, camera, renderer) {
   // join the shell's named-part list so shellInfo() still reports the
   // 'window-frame'.
   const winHandle = buildWindow({
-    root, win, renderer, frameMaterial: timberFor(),
+    root, win, renderer, frameMaterial: timberFor(), seed,
   });
   for (const m of winHandle.frameMeshes) {
     boxCorners.push({ name: 'window-frame', mesh: m });

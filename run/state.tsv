@@ -113,3 +113,6 @@
 2026-12-13T03:06:18.001Z	t010	started	est=2;base=4355fd1c34f37f7010f5fc481bf693b897c45052;title=Falling snow
 2026-12-13T03:29:55.236Z	t010	phase	phase=plan;secs=1417;in=43606;out=23011;exit=0;steps=21;tools=26;ctxMax=78621;compactions=0;reasoning=0.89;tps=17.5;longestStep=245;checks=3;ppTps=449;srvTps=27.4;drafted=25530;accepted=14021
 2026-12-13T03:29:55.255Z	t010	locked	sha256:c9e55587ffe732a93485b961c45cde70b8b87c2310c4c8224ec271487a8ae66b
+2026-12-13T03:29:55.471Z	t010	attempt	n=1;base=838a1beb4e0d23cbb60aefd701f932430fa4cee4
+2026-12-13T03:58:09.180Z	t010	phase	phase=implement-1;secs=1694;in=64888;out=33300;exit=0;steps=28;tools=41;ctxMax=97446;compactions=0;reasoning=0.78;tps=21.5;longestStep=723;firstEdit=934;checks=3;ppTps=464;srvTps=28.5;drafted=35240;accepted=20811
+2026-12-13T04:01:54.375Z	t010	attempt-ended	n=1;result=pass;secs=1694;banked=0;out=scratch/checks/t010/verify-1
