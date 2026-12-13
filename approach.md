@@ -25,7 +25,9 @@ audio. This file is the technical plan; `worklist.md` turns it into tasks.
   startup; small CPU noise/fbm utilities shared with events.
 - `world/window.js` — timber frame, mullions, sill, glass material, the
   outdoors offscreen scene (night sky, moonlight, pine silhouettes, horizon
-  glow) rendered to a small target, and the three parallax snow layers.
+  glow) rendered to a small target.
+- `world/snowfall.js` — the three parallax falling-snow layers (t010),
+  driven by the window's sim clock and wind uniform.
 - `world/snow.js` — the snow coverage map sim (GPU ping-pong texture over the
   glass/sill), accumulation, melting, droplets/runnels.
 - `world/sign.js` — plank, rope hangers, canvas text texture, damped-pendulum
