@@ -157,6 +157,10 @@ export function buildCabin(scene, camera, maxAnisotropy = 1) {
     const m = new THREE.Mesh(g, material);
     m.position.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2);
     m.name = name || '';
+    // The shell receives the fire's shadows (t008); only the logs and the
+    // grate cast, so the chimney breast never blocks the firebox lights
+    // from reaching the walls beside it.
+    m.receiveShadow = true;
     root.add(m);
     if (name) boxCorners.push({ name, mesh: m });
     return m;
@@ -194,11 +198,13 @@ export function buildCabin(scene, camera, maxAnisotropy = 1) {
   const back = new THREE.Mesh(backGeo, sootMatUsed);
   back.position.set((open.x0 + open.x1) / 2, fbMidY, FIREBOX_BACK_Z);
   back.name = 'firebox-back';
+  back.receiveShadow = true;
   root.add(back);
 
   function innerPlane(w, h, material, name) {
     const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), material);
     m.name = name;
+    m.receiveShadow = true; // the firebox interior catches the log shadows
     root.add(m);
     return m;
   }
@@ -245,12 +251,17 @@ export function buildCabin(scene, camera, maxAnisotropy = 1) {
     box(gx - 0.025, gx + 0.025, gy, gy + 0.05, grateZ0 + 0.06, grateZ1 - 0.06,
         grateMatUsed, 'grate', IRON_TILE);
   }
+  // The grate casts the fire light's shadows alongside the logs (t008).
+  for (const c of boxCorners) {
+    if (c.name === 'grate') c.mesh.castShadow = true;
+  }
 
   // Log wall: rows of horizontal cylinders behind everything, split around
   // the window opening; a dark backing plane shows between the logs.
   const backing = new THREE.Mesh(new THREE.PlaneGeometry(16, 5.6), chinkMat);
   backing.position.set(0, 2.0, -0.34);
   backing.name = 'wall-backing';
+  backing.receiveShadow = true;
   root.add(backing);
 
   // One log tile covers LOG_TILE_M metres along the length; u always wraps
@@ -272,6 +283,7 @@ export function buildCabin(scene, camera, maxAnisotropy = 1) {
     const mesh = new THREE.Mesh(g, m);
     mesh.position.set((x0 + x1) / 2, yCenter, 0);
     mesh.name = 'wall';
+    mesh.receiveShadow = true;
     root.add(mesh);
   }
   let rowIndex = 0;
@@ -297,6 +309,7 @@ export function buildCabin(scene, camera, maxAnisotropy = 1) {
   floor.rotation.x = -Math.PI / 2;
   floor.position.set(0, 0, 4.3);
   floor.name = 'floor';
+  floor.receiveShadow = true;
   root.add(floor);
 
   // Window: timber frame around the hole (overlapping its edges), sill board
@@ -318,15 +331,10 @@ export function buildCabin(scene, camera, maxAnisotropy = 1) {
   root.add(glass);
 
   // ------------------------------------------------------------- lighting
-  // Warm placeholder point in front of the hearth (the fire light replaces it
-  // in t008), strong enough for the normal-mapped grooves to shade (t003);
-  // cool hemisphere fill and a faint cool directional from the window side.
-  const hemi = new THREE.HemisphereLight(0x3a4860, 0x201509, 3.5);
-  const firePlaceholder = new THREE.PointLight(0xff9a55, 26, 18, 2);
-  firePlaceholder.position.set(0.1, 1.45, 2.8);
-  const moonFill = new THREE.DirectionalLight(0x91b1d6, 0.7);
-  moonFill.position.set(5, 3.5, 3);
-  root.add(hemi, firePlaceholder, moonFill);
+  // The placeholder rig (warm front-of-hearth point, hemisphere, moon
+  // directional) is replaced by the fire light of t008: src/fire/light.js
+  // adds the two firebox point lights (the deep one casts shadows), the
+  // cool ambient and the moonlight fill, all driven by the sim.
 
   // ------------------------------------------------------------- shellInfo
   // Project built geometry back to stage fractions (cy from the top).

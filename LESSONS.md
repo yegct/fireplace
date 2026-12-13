@@ -13,9 +13,9 @@ Facts about the platform learnt during this run, one or two lines each.
 - (machine) Exactly coplanar surfaces (an inset plane flush with a box face)
   z-fight into striped moire at grazing angles under ANGLE here; offset them
   ~1 cm.
-- (three) A fullscreen-triangle BufferGeometry with a 2-component `position`
-  makes computeBoundingSphere() read an out-of-range z -> NaN-radius console
-  error; give it a 3-component position (z unused) even if the shader reads xy.
+- (three) A fullscreen-triangle geometry with a 2-component `position`
+  makes computeBoundingSphere() read an out-of-range z (NaN radius); give it
+  a 3-component position even if the shader reads xy.
 - (three) `readRenderTargetPixels` on an RGBA32F (FloatType) target fills a
   Float32Array directly; a HalfFloatType target would need manual half-float
   decode, so use FloatType for stats/readback targets.
@@ -44,3 +44,7 @@ Facts about the platform learnt during this run, one or two lines each.
 - (three) An AdditiveBlending plane adds over opaque meshes behind it: a front
   "licking" layer washes lit objects into a flat bright slab; keep its
   intensity low relative to what it covers.
+- (three) Light layers are matched against the camera's layers only (lights
+  are collected per scene); layers cannot exclude one object from a light.
+- (harness) check probe values are truncated to ~150 characters in the
+  output and in result.json; dump long state across several short probes.

@@ -91,3 +91,6 @@
 2026-12-12T23:01:59.913Z	t008	started	est=2.5;base=1ccf0b9ba54568eac1faf1a540e88cc129853e52;title=The fire as a light source
 2026-12-12T23:30:24.439Z	t008	phase	phase=plan;secs=1705;in=64734;out=35382;exit=0;steps=28;tools=34;ctxMax=91736;compactions=0;reasoning=0.88;tps=22.8;longestStep=384;checks=3;ppTps=440;srvTps=28;drafted=37280;accepted=21588
 2026-12-12T23:30:24.456Z	t008	locked	sha256:7a0d2489d4a4899d0f831b96029dc9a744431f77a64d30ac42a30dbfff4a741d
+2026-12-12T23:30:24.724Z	t008	attempt	n=1;base=6d5ac9b359f0742acb24d8074aa9d77f7d588afd
+2026-12-13T01:28:25.181Z	t008	phase	phase=implement-1;secs=7080;in=127795;out=139044;exit=0;steps=73;tools=90;ctxMax=229398;compactions=0;reasoning=0.88;tps=20.8;longestStep=961;firstEdit=2860;checks=13;ppTps=400;srvTps=23.8;drafted=155950;accepted=92728
+2026-12-13T01:31:50.539Z	t008	attempt-ended	n=1;result=pass;secs=7080;banked=0;out=scratch/checks/t008/verify-1

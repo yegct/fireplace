@@ -115,13 +115,30 @@ export const CONFIG = {
   },
 
   light: {
-    fireIntensity: 2.2,          // firebox point light, scaled by H (§5.6)
-    fireColorHot: 0xffd9a0,      // yellower when hotter
-    fireColorCool: 0xff8a3c,
-    flickerOctaves: 3,
-    ambientIntensity: 0.12,      // cool fill so the room never goes black
+    // Fire lights (t008, DESIGN §5.6). Physical candela, decay 2. Two warm
+    // point lights: the deep one (shadow caster) sits low in the firebox
+    // behind the logs; the mouth one sits at the opening so its light
+    // reaches the mantel front, the surround and the room. Both are driven
+    // by the downsampled flame-target readback x multi-octave flicker,
+    // scaled by H.
+    deepCandela: 6.0,
+    mouthCandela: 2.8,
+    shadowMapSize: 1024,      // PCF cube map for the deep light (quality
+                              // tier 0; the ladder scales it down later)
+    readbackRef: 0.10,        // mean flame brightness that means "full output"
+    readbackEverySeconds: 0.2, // low-frequency readback cadence (sim time)
+    heatFloor: 0.12,          // intensity share that remains at H = 0
+    flameFloor: 0.12,         // readback clamp: a dead fire still glows faint
+    flameCeiling: 2.4,
+    // Pale amber when dying -> deep gold when roaring (yellower when
+    // hotter: the gold carries more green and less blue than the amber).
+    fireColorCool: 0xff9e4d,
+    fireColorHot: 0xffc71a,
+    // Weak cool fill so the room never goes black; with no fire the window
+    // (emissive, cool) reads brighter than the room.
+    ambientIntensity: 0.12,
     ambientColor: 0x2a3a55,
-    moonlightIntensity: 0.35,
+    moonlightIntensity: 0.45,
   },
 
   snow: {

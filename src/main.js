@@ -8,6 +8,7 @@ import { createLogs } from './fire/logs.js';
 import { createHeat } from './fire/heat.js';
 import { createCoalBed } from './fire/coalbed.js';
 import { createEvents } from './fire/events.js';
+import { createFireLight } from './fire/light.js';
 
 // ---------------------------------------------------------------- URL params
 
@@ -78,13 +79,31 @@ const events = createEvents(rng, {
   onShift: (slot) => logs.nudge(slot),
 });
 
+// The fire light (t008, DESIGN.md §5.6): two warm point lights in the
+// firebox — a shadow-casting deep light behind the logs and a mouth light
+// at the opening — driven by a low-frequency readback of the downsampled
+// flame target times multi-octave flicker, scaled by H; plus the weak cool
+// ambient/moonlight fill. The cabin's placeholder rig is gone.
+const fireLight = createFireLight(scene, renderer, {
+  firebox: cabin.fireboxWorld,
+  grate: cabin.grateWorld,
+  fireSim,
+});
+
 // Check-only camera presets (t003): ?cam=wall places the camera close to the
 // log wall right of the breast, on the lit side of the room, for a close read
-// of the log profiles and grooves.
+// of the log profiles and grooves. ?cam=hearth (t008) puts the camera low in
+// front of the hearth looking into the firebox, where the log shadows the
+// fire light throws are reviewable up close.
 const camPreset = query.get('cam');
 if (camPreset === 'wall') {
   camera.position.set(1.8, 0.75, 2.4);
   camera.lookAt(1.8, 0.8, 0);
+  camera.updateMatrixWorld(true);
+} else if (camPreset === 'hearth') {
+  const fb = cabin.fireboxWorld;
+  camera.position.set((fb.x0 + fb.x1) / 2, 1.0, 3.2);
+  camera.lookAt((fb.x0 + fb.x1) / 2, 0.45, 0.3);
   camera.updateMatrixWorld(true);
 }
 
@@ -215,6 +234,9 @@ bed.set(presetCfg.bed);
 advanceSimulation(presetCfg.prewarm);
 if (warp > 0) runWarp(warp);
 flames.setSimTextures(fireSim.scalarTexture, fireSim.velocityTexture);
+// First light update before the first frame: the opening frame already
+// shows the fire lighting the room at this preset's state.
+fireLight.update(simTime, heat.H);
 
 // ---------------------------------------------------------------- frame loop
 
@@ -238,6 +260,7 @@ function frameLoop(now) {
   }
   flames.setSimTextures(fireSim.scalarTexture, fireSim.velocityTexture);
   flames.setTime(simTime);
+  fireLight.update(simTime, heat.H);
   renderer.render(scene, camera);
   frameCount++;
   firstFrameDrawn = true;
@@ -254,6 +277,7 @@ window.__demo = {
     advanceSimulation(seconds);
     flames.setSimTextures(fireSim.scalarTexture, fireSim.velocityTexture);
     flames.setTime(simTime);
+    fireLight.update(simTime, heat.H);
     renderer.render(scene, camera);
     frameCount++;
   },
@@ -287,6 +311,36 @@ window.__demo = {
     };
   },
   // Mean brightness of the flame field: the downsampled readback of the sim's
-  // temperature (what the fire light will follow in t008).
+  // temperature (what the fire light follows; see tasks/t008).
   fireBrightness: () => fireSim.info().meanTemp,
+  // Fire light rig facts (t008, DESIGN §5.6): intensity/color of the firebox
+  // lights, the cool fill, and the shadow setup. See tasks/t008/plan.md.
+  lightInfo: () => fireLight.info(),
+  // Debug (t008): what the deep fire light's shadow rays hit on the way to
+  // points on the hearth top — confirms which logs/grate can shadow it.
+  shadowDebug() {
+    const rc = new THREE.Raycaster();
+    rc.far = 12;
+    const from = fireLight.deep.position.clone();
+    const targets = [];
+    logs.group.traverse((o) => { if (o.isMesh) targets.push(o); });
+    scene.traverse((o) => {
+      if (o.name === 'coal-bed' || o.name === 'grate') targets.push(o);
+    });
+    const cx = (fb.x0 + fb.x1) / 2;
+    const pts = [
+      [cx, 0.14, 0.45], [cx, 0.14, 0.55], [cx, 0.14, 0.65], [cx, 0.14, 0.75],
+      [cx - 0.35, 0.14, 0.55], [cx + 0.35, 0.14, 0.55],
+    ];
+    return pts.map((p) => {
+      const to = new THREE.Vector3(p[0], p[1], p[2]);
+      rc.set(from, to.clone().sub(from).normalize());
+      const hits = rc.intersectObjects(targets, false);
+      return {
+        p,
+        hit: hits.length ? hits[0].object.name : null,
+        d: hits.length ? Math.round(hits[0].distance * 100) / 100 : -1,
+      };
+    });
+  },
 };
