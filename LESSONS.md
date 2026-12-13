@@ -52,3 +52,10 @@ Facts about the platform learnt during this run, one or two lines each.
   (whose texture is NoColorSpace), sampled by a MeshBasicMaterial, round-trips
   on the sRGB canvas: colours given as THREE.Color hex uniforms appear as
   authored, so an offscreen "picture" target needs no colour-space fixups.
+- (machine) A ping-pong sim texture that accumulates tiny per-substep
+  increments needs FloatType, not HalfFloatType: at values ~0.1 the half-float
+  ulp is ~1e-4, so a ~2e-5 increment rounds back to the same value and the
+  map silently freezes (the failure looks like a dead shader, not a precision
+  loss).
+- (three) `patch` is a reserved word in GLSL ES 3.0: a fragment-shader local
+  named `patch` fails to compile ("Illegal use of reserved word").

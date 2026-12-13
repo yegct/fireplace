@@ -93,6 +93,7 @@ export function createFireLight(scene, renderer, { firebox, grate, fireSim }) {
   let H = 0;
   let intensityDeep = 0;
   let intensityMouth = 0;
+  let glowLevel = 0;         // intensity envelope, for the snow's fire glow
 
   // One update per rendered frame. The readback is a GPU sync, so it runs
   // at most every `readbackEverySeconds` of *simulated* time: under
@@ -112,6 +113,7 @@ export function createFireLight(scene, renderer, { firebox, grate, fireSim }) {
     // Scaled by H: one log leaves the corners dark, three flood the room.
     const heatScale = L.heatFloor + (1 - L.heatFloor) * H;
     const env = heatScale * flameNorm;
+    glowLevel = env;
 
     const fDeep = flickerAt(simTime, 0.0);
     const fMouth = flickerAt(simTime, 2.1);
@@ -168,5 +170,8 @@ export function createFireLight(scene, renderer, { firebox, grate, fireSim }) {
     };
   }
 
-  return { deep, mouth, ambient, moon, update, info };
+  return { deep, mouth, ambient, moon, update, info,
+           // The fire's light envelope (readback x flicker-free heat scale,
+           // 0..~2.4): what the snow's faint firelight glow follows (t011).
+           get glow() { return glowLevel; } };
 }

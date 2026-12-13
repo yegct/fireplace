@@ -200,6 +200,9 @@ function substepAll(dt) {
   logs.step(dt, { H: heat.H, bedGlow: bed.glow, onSpent: () => bed.feed(0.3) });
   heat.step(dt, logs.state(), bed.glow);
   bed.step(dt, heat.H, simTime);
+  // Snow accumulation/melting (t011, DESIGN.md §7): the coverage map grows
+  // every substep and melts only above the melt threshold, weighted to H.
+  cabin.window.snow.update(dt, heat.H);
   simTime += dt;
 }
 
@@ -241,6 +244,10 @@ for (let i = 0; i < presetCfg.logs; i++) {
 }
 heat.set(presetCfg.heat);
 bed.set(presetCfg.bed);
+// The snow coverage starts at the preset's level (the snowy preset loads with
+// heavy accumulation; everything else is lightly dusted), then the prewarm
+// and any warp grow/melt it on top through the same substep code.
+cabin.window.snow.applyPreset(presetCfg.snow || 'dusted');
 
 advanceSimulation(presetCfg.prewarm);
 if (warp > 0) runWarp(warp);
@@ -274,8 +281,9 @@ function frameLoop(now) {
   fireLight.update(simTime, heat.H);
   // The outdoors target re-renders only when simulated time moved (it is
   // frozen between step() calls under harness=1). The fire's gust vector
-  // rides along so the snow drift shares the gust events (t010).
-  cabin.window.update(simTime, events.gustVec.x);
+  // rides along so the snow drift shares the gust events (t010), and the
+  // fire-glow envelope tints the snow on the glass (t011).
+  cabin.window.update(simTime, events.gustVec.x, fireLight.glow);
   renderer.render(scene, camera);
   frameCount++;
   firstFrameDrawn = true;
@@ -293,7 +301,7 @@ window.__demo = {
     flames.setSimTextures(fireSim.scalarTexture, fireSim.velocityTexture);
     flames.setTime(simTime);
     fireLight.update(simTime, heat.H);
-    cabin.window.update(simTime, events.gustVec.x);
+    cabin.window.update(simTime, events.gustVec.x, fireLight.glow);
     renderer.render(scene, camera);
     frameCount++;
   },
@@ -325,6 +333,10 @@ window.__demo = {
       logs: logs.state(),
       eventCount: events.count,
       coalBed: bed.glow,
+      // Snow accumulation state (t011, DESIGN.md §7): mean glass coverage
+      // (thickness 0..1), the sill heap level, and the melt runnel activity
+      // (0..1, exactly 0 when dry).
+      snow: cabin.window.snow.state(),
       params: { seed, warp, preset, quality },
       letterbox: { ...letterbox },
     };

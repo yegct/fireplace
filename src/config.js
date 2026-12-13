@@ -96,7 +96,8 @@ export const CONFIG = {
       roaring: { logs: 3, mass: 1.0, ignition: 1, heat: 0.92, bed: 0.5, prewarm: 15 },
       dying: { logs: 1, mass: 0.2, ignition: 1, heat: 0.14, bed: 0.5, prewarm: 8 },
       empty: { logs: 0, mass: 0, ignition: 0, heat: 0.12, bed: 0.35, prewarm: 2 },
-      snowy: { logs: 0, mass: 0, ignition: 0, heat: 0.12, bed: 0.35, prewarm: 2 },
+      snowy: { logs: 0, mass: 0, ignition: 0, heat: 0.12, bed: 0.35, prewarm: 2,
+               snow: 'heavy' },
       cold: { logs: 0, mass: 0, ignition: 0, heat: 0.05, bed: 0.12, prewarm: 2 },
     },
     initial: { logs: 2, mass: 0.8, heat: 0.65 }, // §10 opening state
@@ -142,12 +143,39 @@ export const CONFIG = {
   },
 
   snow: {
-    coverageResolution: 512,     // snow coverage map over glass/sill (§7)
-    accumulateRate: 0.02,        // coverage units per second, no melting
-    sillHeapRate: 0.015,
-    frostSpreadRate: 0.01,       // inward spread from pane corners/edges
+    coverageResolution: 512,     // snow coverage map over the glass (§7)
+    // Accumulation: substantial coverage after ~5-10 min with no melting
+    // (mean growth ~0.0011/s over the patchy growth mask). The frost creeps
+    // inward from the frame edges and lower pane corners at frostSpreadRate.
+    accumulateRate: 0.0015,      // thickness per second at full growth mask
+    sillHeapRate: 0.0028,        // sill heap level per second (towards 1)
+    frostSpreadRate: 0.15,       // inward diffusion of the coverage map (1/s)
+    maxThickness: 1.0,
+    // Melting (§7): melt = meltRate * max(0, H - meltThreshold), per second,
+    // weighted to recede from each pane centre outward. A roaring fire
+    // (H~0.95) melts ~0.015/s — well above accumulation; the default fire
+    // (H~0.65) melts nothing. The sill heap shrinks at sillMeltGain * melt.
     meltThreshold: 0.85,         // H_melt: only a roaring fire melts (§7)
-    meltRate: 0.08,
+    meltRate: 0.25,              // k
+    sillMeltGain: 0.4,           // sill heap melt per unit of melt level
+    // Wetness/runnels: rise while melting, dry out afterwards.
+    wetRiseSeconds: 3,
+    wetDrySeconds: 25,
+    runnelRiseSeconds: 4,
+    runnelDrySeconds: 30,
+    readbackEverySeconds: 0.5,   // coverage downsample readback cadence
+    noiseScale: 4.0,             // patchiness scale of the coverage noise
+    // Glass look: pale cool snow / frosty veil / firelight glow (sRGB hex;
+    // THREE.Color converts to the linear working space).
+    snowColor: 0xcfdcea,
+    frostColor: 0xbcc9de,
+    glowColor: 0xff9e4d,
+    // Initial coverage levels for ?preset= (base thickness + patchy noise +
+    // frame-edge and lower-corner boosts + sill heap level).
+    levels: {
+      dusted: { base: 0.012, patch: 0.045, edge: 0.10, corner: 0.16, sill: 0.06 },
+      heavy: { base: 0.30, patch: 0.50, edge: 0.62, corner: 0.85, sill: 0.68 },
+    },
     layers: 3,                   // parallax flake depths (far, middle, near)
     flakesPerLayer: [200, 150, 100],
     // Base fall speeds far → middle → near, in outdoors-uv units per second

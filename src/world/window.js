@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { CONFIG } from '../config.js';
 import { makeRng } from '../prng.js';
 import { createSnowfall } from './snowfall.js';
+import { createSnowCoverage, createSnowGlassMaterial, createSillHeap } from './snow.js';
 
 // ---------------------------------------------------------------------------
 // The window (task t009, DESIGN.md §7): a timber frame with mullions dividing
@@ -327,8 +328,15 @@ export function buildWindow({ root, win, renderer, frameMaterial,
   // probeable render count) advances exactly with step(). The wind field is
   // refreshed on every call; the gust vector comes from the fire's event
   // scheduler (shared with the fire's own gust push, DESIGN.md §5.4/§7).
-  function update(simTime, gustX = 0) {
+  // The snow glass uniforms and the sill heap follow on every call too (the
+  // coverage map swaps targets inside the sim substeps, so the glass must be
+  // re-pointed at the current one before each render).
+  function update(simTime, gustX = 0, fireGlow = 0) {
     updateWind(simTime, gustX);
+    glassMat.uniforms.uTime.value = simTime;
+    glassMat.uniforms.uFire.value = fireGlow;
+    glassMat.uniforms.uCover.value = snow.texture;
+    heap.setLevel(snow.sill);
     if (rendered && simTime === lastTime) return;
     lastTime = simTime;
     renderOutdoors(simTime);
@@ -337,11 +345,30 @@ export function buildWindow({ root, win, renderer, frameMaterial,
   renderOutdoors(0); // the first frame already shows the outdoors
 
   // ------------------------------------------------------------- glass
-  const glassMat = new THREE.MeshBasicMaterial({ map: target.texture });
+  // The glass carries the snow coverage of DESIGN.md §7 (task t011): the
+  // outdoors shows through the snow, refracted by melt runnels while a roaring
+  // fire melts the map back. The coverage map is a 512x512 ping-pong texture
+  // (src/world/snow.js); its pane grid matches the mullions: the transoms sit
+  // at win.y0 + winH*r/3, which in glass uv (the glass spans winH + 0.05) are:
+  const paneRows = [
+    (winH / 3 + 0.025) / glassH,
+    (2 * winH / 3 + 0.025) / glassH,
+  ];
+  const snow = createSnowCoverage({ renderer, seed, paneRows });
+  const glassMat = createSnowGlassMaterial({ outdoors: target.texture, snow });
   const glass = new THREE.Mesh(new THREE.PlaneGeometry(glassW, glassH), glassMat);
   glass.position.set(cx, cy, GLASS_Z);
   glass.name = 'window-glass';
   root.add(glass);
+
+  // The sill heap (t011): a snow slab on the sill top whose height and
+  // room-facing edge recede with the heap scalar (it shrinks from the room
+  // side while melting). The sill top is at win.y0 - 0.05, z -0.02..0.30.
+  const heap = createSillHeap({
+    x0: win.x0 - 0.15, x1: win.x1 + 0.15,
+    y: win.y0 - 0.05, z0: -0.02, z1: 0.30,
+  });
+  root.add(heap.mesh);
 
   // ------------------------------------------------------------- info
   function info() {
@@ -349,7 +376,7 @@ export function buildWindow({ root, win, renderer, frameMaterial,
       glass: !!glass,
       sill: frameMeshes.some((m) => m.name === 'window-sill'),
       panes: [COLS, ROWS],
-      glassShowsOutdoors: glassMat.map === target.texture,
+      glassShowsOutdoors: glassMat.uniforms.uOut.value === target.texture,
       outdoors: {
         rendered,
         targetSize: [target.width, target.height],
@@ -369,6 +396,6 @@ export function buildWindow({ root, win, renderer, frameMaterial,
     };
   }
 
-  return { update, info, frameMeshes, glass, glassMat, bounds,
+  return { update, info, frameMeshes, glass, glassMat, bounds, snow,
            outdoors: { scene: outScene, target, material: skyMat } };
 }
