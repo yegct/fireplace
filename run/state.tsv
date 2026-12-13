@@ -207,3 +207,6 @@
 2026-12-13T18:22:21.524Z	t017	accepted	attempt=1;secs=2291;est=2.5
 2026-12-13T18:27:58.588Z	t017	phase	phase=replan;secs=335;in=27242;out=9141;exit=0;steps=8;tools=14;ctxMax=35788;compactions=0;reasoning=0.77;tps=32.4;longestStep=167;checks=0;ppTps=531;srvTps=32.4;drafted=8370;accepted=5750
 2026-12-13T18:27:58.616Z	t017	replanned	added=0;dropped=0;notes=
+2026-12-13T18:27:58.884Z	t018	started	est=2;base=1730bd98ecc596f1146b12b3f92eddf4d432deb8;title=Auto mode for indefinite burning
+2026-12-13T18:54:15.068Z	t018	phase	phase=plan;secs=1576;in=36325;out=35656;exit=0;capped=1;steps=19;tools=24;ctxMax=79083;compactions=0;reasoning=0.9;tps=28.9;longestStep=818;checks=1;ppTps=459;srvTps=29.3;drafted=34960;accepted=21200
+2026-12-13T18:54:15.088Z	t018	locked	sha256:be56f892be1e26114f7dfe4a5cf023b0aaae3b0cc69636e4aabd052ef019c463

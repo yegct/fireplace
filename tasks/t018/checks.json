@@ -1,0 +1,89 @@
+{
+  "views": [
+    {
+      "name": "auto-toggle",
+      "query": "seed=42",
+      "actions": [
+        {"press": "KeyP"},
+        {"js": "window.__t0 = { auto: window.__demo.state().auto, logs: window.__demo.state().logs.length, next: window.__demo.state().autoNextAddIn };"},
+        {"press": "KeyA"},
+        {"js": "window.__t1 = { auto: window.__demo.state().auto, logs: window.__demo.state().logs.length, next: window.__demo.state().autoNextAddIn };"},
+        {"press": "Space"},
+        {"js": "window.__t2 = { logs: window.__demo.state().logs.length };"},
+        {"press": "KeyA"},
+        {"js": "window.__t3 = { auto: window.__demo.state().auto, logs: window.__demo.state().logs.length, next: window.__demo.state().autoNextAddIn };"},
+        {"step": 2}
+      ],
+      "probes": [
+        {"label": "auto is off by default", "js": "window.__t0.auto === false", "truthy": true},
+        {"label": "A toggles auto on", "js": "window.__t1.auto === true", "truthy": true},
+        {"label": "A does not add a log itself", "js": "window.__t0.logs === window.__t1.logs", "truthy": true},
+        {"label": "with auto on the next add is scheduled", "js": "typeof window.__t1.next === 'number' && window.__t1.next > 0", "truthy": true},
+        {"label": "manual Space still adds a log while auto is on", "js": "window.__t2.logs === window.__t1.logs + 1", "truthy": true},
+        {"label": "A toggles auto off", "js": "window.__t3.auto === false", "truthy": true},
+        {"label": "with auto off nothing is scheduled", "js": "window.__t3.next === null", "truthy": true}
+      ],
+      "regions": [
+        {"label": "the fire is drawn in the firebox", "x0": 0.24, "y0": 0.46, "x1": 0.56, "y1": 0.78, "minDiff": [[0, 2, 30]]}
+      ],
+      "keep": true
+    },
+    {
+      "name": "auto-burn",
+      "query": "seed=7",
+      "actions": [
+        {"press": "KeyP"},
+        {"press": "KeyA"},
+        {"js": "window.__tl = [];"},
+        {"step": 60},
+        {"js": "window.__tl.push({ t: window.__demo.state().time, H: window.__demo.state().H, n: window.__demo.state().logs.length });"},
+        {"step": 60},
+        {"js": "window.__tl.push({ t: window.__demo.state().time, H: window.__demo.state().H, n: window.__demo.state().logs.length });"},
+        {"step": 60},
+        {"js": "window.__tl.push({ t: window.__demo.state().time, H: window.__demo.state().H, n: window.__demo.state().logs.length });"},
+        {"step": 60},
+        {"js": "window.__tl.push({ t: window.__demo.state().time, H: window.__demo.state().H, n: window.__demo.state().logs.length });"},
+        {"step": 60},
+        {"js": "window.__tl.push({ t: window.__demo.state().time, H: window.__demo.state().H, n: window.__demo.state().logs.length });"},
+        {"step": 60},
+        {"js": "window.__tl.push({ t: window.__demo.state().time, H: window.__demo.state().H, n: window.__demo.state().logs.length });"},
+        {"step": 60},
+        {"js": "window.__tl.push({ t: window.__demo.state().time, H: window.__demo.state().H, n: window.__demo.state().logs.length });"},
+        {"step": 60},
+        {"js": "window.__tl.push({ t: window.__demo.state().time, H: window.__demo.state().H, n: window.__demo.state().logs.length });"}
+      ],
+      "probes": [
+        {"label": "auto is still on at the end of the run", "js": "window.__demo.state().auto === true", "truthy": true},
+        {"label": "the scheduler never exceeded the three-log cap", "js": "window.__tl.every(s => s.n <= 3)", "truthy": true},
+        {"label": "the scheduler added logs during the run", "js": "window.__demo.state().autoAdds >= 1", "truthy": true},
+        {"label": "the fire was clearly burning at some point", "js": "Math.max(...window.__tl.map(s => s.H)) > 0.6", "truthy": true},
+        {"label": "the fire stayed off the ember floor most of the time", "js": "window.__tl.filter(s => s.H > 0.08).length >= 0.6 * window.__tl.length", "truthy": true},
+        {"label": "no long spell without logs (the ember state stays brief)", "js": "!window.__tl.some((s, i) => i >= 3 && s.n === 0 && window.__tl[i - 1].n === 0 && window.__tl[i - 2].n === 0 && window.__tl[i - 3].n === 0)", "truthy": true}
+      ],
+      "regions": [
+        {"label": "the hearth is still drawn after the long run", "x0": 0.2, "y0": 0.78, "x1": 0.6, "y1": 0.87, "meanMin": [1, 1, 1]}
+      ],
+      "keep": true
+    },
+    {
+      "name": "auto-off",
+      "query": "seed=99",
+      "actions": [
+        {"press": "KeyP"},
+        {"press": "KeyA"},
+        {"step": 45},
+        {"js": "if (window.__demo.state().logs.length < 2) window.__demo.addLog();"},
+        {"press": "KeyA"},
+        {"js": "window.__f0 = { auto: window.__demo.state().auto, n: window.__demo.state().logs.length, mass: window.__demo.state().logs.reduce((a, l) => a + l.mass, 0) };"},
+        {"step": 120},
+        {"js": "window.__f1 = { auto: window.__demo.state().auto, n: window.__demo.state().logs.length, mass: window.__demo.state().logs.reduce((a, l) => a + l.mass, 0), next: window.__demo.state().autoNextAddIn };"}
+      ],
+      "probes": [
+        {"label": "A turned auto off", "js": "window.__f0.auto === false", "truthy": true},
+        {"label": "the scheduler added no logs after the toggle off", "js": "window.__f1.n <= window.__f0.n", "truthy": true},
+        {"label": "the fire keeps burning down naturally", "js": "window.__f1.mass < window.__f0.mass - 0.05", "truthy": true},
+        {"label": "nothing is scheduled after the toggle off", "js": "window.__f1.next === null", "truthy": true}
+      ]
+    }
+  ]
+}
