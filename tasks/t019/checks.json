@@ -1,0 +1,49 @@
+{
+  "views": [
+    {
+      "name": "base-default",
+      "query": "seed=42",
+      "actions": [
+        {"step": 2}
+      ],
+      "probes": [
+        {"label": "two flame layers remain, front dimmer than back, both additive",
+         "js": "(() => { const f = window.__demo.flameInfo(); const fr = f.layers.find(l => l.name === 'front'); const bk = f.layers.find(l => l.name === 'back'); return !!fr && !!bk && f.additive && fr.intensity < bk.intensity; })()",
+         "truthy": true},
+        {"label": "two logs are burning and charred at the base",
+         "js": "window.__demo.state().logs.filter(l => l.char > 0.15).length >= 2",
+         "truthy": true}
+      ],
+      "regions": [
+        {"label": "firebox base is orange flame and char, not a pale desaturated sheet",
+         "x0": 0.29, "y0": 0.66, "x1": 0.55, "y1": 0.77,
+         "minDiff": [[0, 1, 40]]},
+        {"label": "base shows organic warped detail, not a flat slab",
+         "x0": 0.29, "y0": 0.66, "x1": 0.55, "y1": 0.77,
+         "minTexture": 2.5}
+      ],
+      "keep": true
+    },
+    {
+      "name": "base-hearth",
+      "query": "seed=42&cam=hearth",
+      "actions": [
+        {"step": 3}
+      ],
+      "probes": [
+        {"label": "logs are present in the close view",
+         "js": "window.__demo.state().logs.length >= 2",
+         "truthy": true}
+      ],
+      "regions": [
+        {"label": "logs read as charred cylinders with glowing seams in warm flame, not a pale sheet",
+         "x0": 0.22, "y0": 0.48, "x1": 0.72, "y1": 0.66,
+         "minDiff": [[0, 1, 40]]},
+        {"label": "log band is textured (char, seams, tongues), not washed flat",
+         "x0": 0.22, "y0": 0.48, "x1": 0.72, "y1": 0.66,
+         "minTexture": 2.5}
+      ],
+      "keep": true
+    }
+  ]
+}

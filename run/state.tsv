@@ -231,3 +231,6 @@
 2026-12-13T23:07:02.905Z	t019	added	source=final-review-1
 2026-12-13T23:07:02.905Z	t020	added	source=final-review-1
 2026-12-13T23:07:02.905Z	-	final-review	round=1;result=more:2
+2026-12-13T23:07:03.164Z	t019	started	est=2;base=5ec3c24365695e73c7425b2a6fed753bac249db9;title=Fix the flat, washed-out sheet at the firebox base
+2026-12-13T23:31:31.331Z	t019	phase	phase=plan;secs=1468;in=47529;out=21463;exit=0;steps=28;tools=32;ctxMax=80215;compactions=0;reasoning=0.85;tps=15.9;longestStep=313;checks=2;ppTps=442;srvTps=26.9;drafted=23520;accepted=12360
+2026-12-13T23:31:31.349Z	t019	locked	sha256:32ea87ca58b721781375c5a6385c1504d1c9b2e727d4737a9771d2b8a83914f7
