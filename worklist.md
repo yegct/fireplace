@@ -1,14 +1,5 @@
 # Worklist
 
-## t015: Ember particle system
-
-Estimate: 2 h
-Depends on: t007
-
-Add the ember system of DESIGN.md §5.5 as a true GPU particle system (stretch feature, simplified if it threatens frame time): a few hundred to two thousand additive point sprites whose state lives in a small float texture updated by a shader pass — born from hot log surfaces, pop bursts and the coal bed, rising on the sim's velocity field so they follow the draft, drifting, twinkling and cooling from orange to dark red to nothing, with a very few escaping up the chimney. The glowing coal bed itself is already in the build (t007); embers may rise from it.
-
-Done: probes show ember count responding to H and to pop bursts; screenshots show twinkling sparks rising from the fire; the frame-time view still passes.
-
 ## t016: Adaptive quality and the frame budget
 
 Estimate: 2 h
