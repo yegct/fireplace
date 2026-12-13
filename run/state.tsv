@@ -210,3 +210,8 @@
 2026-12-13T18:27:58.884Z	t018	started	est=2;base=1730bd98ecc596f1146b12b3f92eddf4d432deb8;title=Auto mode for indefinite burning
 2026-12-13T18:54:15.068Z	t018	phase	phase=plan;secs=1576;in=36325;out=35656;exit=0;capped=1;steps=19;tools=24;ctxMax=79083;compactions=0;reasoning=0.9;tps=28.9;longestStep=818;checks=1;ppTps=459;srvTps=29.3;drafted=34960;accepted=21200
 2026-12-13T18:54:15.088Z	t018	locked	sha256:be56f892be1e26114f7dfe4a5cf023b0aaae3b0cc69636e4aabd052ef019c463
+2026-12-13T18:54:15.370Z	t018	attempt	n=1;base=d117f4a7a24f155b1b7e529ec3ea8d103852751e
+2026-12-13T20:13:59.237Z	t018	phase	phase=implement-1;secs=4784;in=99521;out=73849;exit=0;steps=56;tools=81;ctxMax=172741;compactions=0;reasoning=0.83;tps=16.3;longestStep=637;firstEdit=1788;checks=7;ppTps=414;srvTps=27.2;drafted=78700;accepted=46990
+2026-12-13T20:44:35.371Z	t018	phase	phase=dispute;secs=1206;in=43751;out=24537;exit=0;steps=17;tools=25;ctxMax=67857;compactions=0;reasoning=0.9;tps=22.1;longestStep=254;checks=3;ppTps=491;srvTps=28.5;drafted=26310;accepted=15340
+2026-12-13T20:44:35.404Z	t018	dispute	n=1;decision=rejected
+2026-12-13T21:05:46.608Z	t018	attempt-ended	n=1;result=fail;secs=4784;banked=0;out=scratch/checks/t018/verify-1-banked

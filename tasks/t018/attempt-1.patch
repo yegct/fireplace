@@ -1,0 +1,360 @@
+diff --git a/src/config.js b/src/config.js
+index 1f2a5ce..64d6c87 100644
+--- a/src/config.js
++++ b/src/config.js
+@@ -101,6 +101,18 @@ export const CONFIG = {
+       cold: { logs: 0, mass: 0, ignition: 0, heat: 0.05, bed: 0.12, prewarm: 2 },
+     },
+     initial: { logs: 2, mass: 0.8, heat: 0.65 }, // §10 opening state
++    // t018 auto mode: the scheduler that keeps the fire burning indefinitely
++    // (key A). The next add is drawn from a randomized delay keyed to the
++    // fire's state at scheduling time; once no live log is left the timer is
++    // capped so the ember state never lasts long (§5.4's "couple of minutes").
++    auto: {
++      refuelDelay: [15, 75],    // no live log (or nearly spent): feed again
++      maintainDelay: [50, 140], // one or two live logs: top up
++      fullDelay: [110, 260],    // three live logs: wait for the burn-down
++      retryDelay: [15, 45],     // an add attempt found all slots occupied
++      emberCapSeconds: 70,      // ... never further than this to the next add
++      maxPerAdd: 3,             // logs per scheduling event (three-slot cap)
++    },
+     events: {
+       flarePerMinute: 6, flareBoost: 1.6, flareSeconds: 1.5,
+       gustPerMinute: 1.5,
+diff --git a/src/fire/auto.js b/src/fire/auto.js
+new file mode 100644
+index 0000000..d791c11
+--- /dev/null
++++ b/src/fire/auto.js
+@@ -0,0 +1,76 @@
++import { CONFIG } from '../config.js';
++
++// ---------------------------------------------------------------------------
++// Auto mode (task t018): the scheduler that keeps the fire burning
++// indefinitely. While enabled it adds logs on randomized delays — and
++// randomized counts within the three-slot cap — so the fire cycles roaring /
++// maintained / burned-down, but never sits at the ember state for long: once
++// no live log is left, the next add is scheduled within
++// CONFIG.fire.auto.emberCapSeconds. Manual Space/L adds keep working
++// alongside; the scheduler only ever uses the normal add path. Randomness
++// comes from the seeded PRNG stream. Toggling off ends the scheduling and the
++// sim continues from exactly that state (nothing is cancelled or reset).
++// ---------------------------------------------------------------------------
++
++export function createAutoFeeder(rng, hooks) {
++  const A = CONFIG.fire.auto;
++  let enabled = false;
++  let adds = 0;     // logs the scheduler has added since it was last enabled
++  let timer = null; // seconds until the next add attempt; null while off
++
++  function pick(range) { return rng.range(range[0], range[1]); }
++
++  // The delay for the next add, keyed to the fire's state right now: a fire
++  // down to embers is fed again quickly, a full fire waits for burn-down.
++  function nextDelay(st) {
++    if (st.live === 0 || st.mass < 0.3) return pick(A.refuelDelay);
++    if (st.live <= 2) return pick(A.maintainDelay);
++    return pick(A.fullDelay);
++  }
++
++  // One scheduling event: add up to maxPerAdd logs through the normal add
++  // path (hiss + landing thud included), or try again soon if every slot is
++  // still occupied (burning, or a spent log still collapsing into the bed).
++  function attemptAdd() {
++    const st = hooks.fuelState();
++    const free = Math.max(0, CONFIG.fire.maxLogs - st.count);
++    if (free === 0) {
++      timer = pick(A.retryDelay);
++      return;
++    }
++    const k = Math.min(A.maxPerAdd, free, rng.int(1, A.maxPerAdd));
++    let landed = 0;
++    for (let i = 0; i < k; i++) if (hooks.addLog()) landed++;
++    adds += landed;
++    timer = nextDelay(hooks.fuelState());
++  }
++
++  function step(dt) {
++    if (!enabled) return;
++    timer -= dt;
++    // The ember state stays brief: with no live log the next add is never
++    // more than the cap away, whatever the state-based delay drew.
++    if (hooks.fuelState().live === 0 && timer > A.emberCapSeconds) {
++      timer = A.emberCapSeconds;
++    }
++    if (timer <= 0) attemptAdd();
++  }
++
++  return {
++    step,
++    get enabled() { return enabled; },
++    get adds() { return adds; },
++    // Seconds until the next scheduled add; null while auto is off.
++    get nextAddIn() { return enabled ? Math.max(0, timer) : null; },
++    toggle() {
++      enabled = !enabled;
++      if (enabled) {
++        adds = 0; // counted since the last time auto was turned on
++        timer = nextDelay(hooks.fuelState());
++      } else {
++        timer = null; // scheduling ends; the sim continues from this state
++      }
++      return enabled;
++    },
++  };
++}
+\ No newline at end of file
+diff --git a/src/fire/logs.js b/src/fire/logs.js
+index d50d66e..f527ab5 100644
+--- a/src/fire/logs.js
++++ b/src/fire/logs.js
+@@ -13,8 +13,10 @@ import { noise3, buildBarkTexture, buildSeamTexture, buildEndGrainTexture } from
+ // mass 1->0, ignition 0->1 over ~25 s, phase catching->burning->coaling->
+ // spent (coaling below mass ~0.25). Space/L or addLog() drops a log into the
+ // next free slot (bottom first, ignored when full); it falls, settles with a
+-// small bounce and throws a spark burst when it lands on the hot bed. Every
+-// animation runs off the fixed substep clock, so harness screenshots repeat.
++// small bounce and throws a spark burst when it lands on the hot bed. A spent
++// log collapses into the coal bed and leaves the grate, freeing its slot
++// (§9: logs leave by burning). Every animation runs off the fixed substep
++// clock, so harness screenshots repeat.
+ // ---------------------------------------------------------------------------
+ 
+ // A rough cylinder: axis along +x, radius noise-displaced by fixed-seed 3D
+@@ -195,7 +197,12 @@ export function createLogs(scene, grate, rng, maxAnisotropy = 1) {
+   // resting in their slot instead of dropping in.
+   function addLog(initial = null) {
+     if (logs.length >= CONFIG.fire.maxLogs) return false; // all three slots full
+-    const slot = logs.length; // bottom slots first, then the top
++    // The lowest free slot (bottom slots first, then the top): a spent log
++    // leaves its slot when it collapses into the bed, so a lower slot can be
++    // free again while higher ones still hold logs.
++    const used = new Set(logs.map((l) => l.slot));
++    let slot = 0;
++    while (used.has(slot)) slot++;
+     const s = slots[slot];
+     const mats = freshMaterials(slot);
+     // CylinderGeometry groups: 0 side, 1 top cap, 2 bottom cap.
+@@ -274,9 +281,15 @@ export function createLogs(scene, grate, rng, maxAnisotropy = 1) {
+           : log.ignition < 1 ? 'catching' : 'burning';
+ 
+       // Spent: the log collapses into the coal bed (visible shift + spark
+-      // burst) and stays as a glowing coal remnant in its slot.
++      // burst), then crumbles away and leaves the grate — its slot frees for
++      // the next log (§9: logs leave by burning; t018 needs the slots to
++      // cycle). The materials turn transparent so the collapse can fade out.
+       if (prev !== 'spent' && log.phase === 'spent') {
+         log.collapse = 0;
++        log.mats.side.transparent = true;
++        log.mats.cap.transparent = true;
++        log.mats.side.needsUpdate = true;
++        log.mats.cap.needsUpdate = true;
+         sparkBurst(log.x, log.y + R * 0.8, log.z, 20);
+         if (ctx.onSpent) ctx.onSpent(log);
+       }
+@@ -287,9 +300,15 @@ export function createLogs(scene, grate, rng, maxAnisotropy = 1) {
+         + (1 - CONFIG.fire.radiusShrink) * log.mass;
+       let yOff = 0, tilt = 0, shrink = 1;
+       if (log.collapse >= 0) {
+-        log.collapse = Math.min(1, log.collapse + dt / 0.9);
++        // Collapse into the bed: sink, tilt and crumble over ~1.3 s, fading
++        // out over the last stretch so the log is gone when the collapse ends.
++        log.collapse = Math.min(1, log.collapse + dt / 1.3);
+         const e = log.collapse * log.collapse * (3 - 2 * log.collapse);
+-        yOff = -0.10 * e; tilt = 0.10 * e; shrink = 1 - 0.20 * e;
++        yOff = -0.16 * e; tilt = 0.10 * e; shrink = 1 - 0.40 * e;
++        const fade = log.collapse < 0.55 ? 1
++          : Math.max(0, 1 - (log.collapse - 0.55) / 0.45);
++        log.mats.side.opacity = fade;
++        log.mats.cap.opacity = fade;
+       }
+       if (log.nudgeT >= 0) {
+         log.nudgeT += dt;
+@@ -311,7 +330,7 @@ export function createLogs(scene, grate, rng, maxAnisotropy = 1) {
+       // The char seams carry the log's glow: scaled by char, phase and H
+       // (§5.5), so a burning log reads as glowing cracks over dark char
+       // instead of a silhouette against its own flames. A coaling log is a
+-      // glowing coal; a spent remnant is a dim ember in the bed.
++      // glowing coal; a spent log is a dim ember as it collapses into the bed.
+       let sideGlow;
+       if (log.phase === 'spent') sideGlow = 0.30 + 0.45 * ctx.H + bedTerm * 0.5;
+       else if (log.phase === 'coaling') sideGlow = 1.1 + 0.9 * ctx.H;
+@@ -323,6 +342,19 @@ export function createLogs(scene, grate, rng, maxAnisotropy = 1) {
+         + 0.35 * log.char * ctx.H + bedTerm * 0.6) * pulse;
+       log.mats.seam.offset.y = log.phaseSeed * 0.31 + simTime * 0.006;
+     }
++    // Spent logs that have finished collapsing into the bed leave the grate:
++    // their slot frees for the next log (DESIGN.md §9: logs leave by burning;
++    // t018's auto mode cycles the slots indefinitely).
++    for (let i = logs.length - 1; i >= 0; i--) {
++      const l = logs[i];
++      if (l.collapse >= 1) {
++        group.remove(l.mesh);
++        l.mesh.geometry.dispose();
++        l.mats.side.dispose();
++        l.mats.cap.dispose();
++        logs.splice(i, 1);
++      }
++    }
+     updateSparks(dt);
+   }
+ 
+diff --git a/src/main.js b/src/main.js
+index e0619c4..4e67aa9 100644
+--- a/src/main.js
++++ b/src/main.js
+@@ -8,6 +8,7 @@ import { createLogs } from './fire/logs.js';
+ import { createHeat } from './fire/heat.js';
+ import { createCoalBed } from './fire/coalbed.js';
+ import { createEvents } from './fire/events.js';
++import { createAutoFeeder } from './fire/auto.js';
+ import { createEmbers } from './fire/embers.js';
+ import { createFireLight } from './fire/light.js';
+ import { createSign } from './world/sign.js';
+@@ -101,6 +102,27 @@ const events = createEvents(rng, {
+   onShift: (slot) => logs.nudge(slot),
+ });
+ 
++// Auto mode (t018): the scheduler that keeps the fire burning indefinitely —
++// logs on randomized delays and counts within the three-slot cap, so the fire
++// cycles roaring / maintained / burned-down but never sits at the ember state
++// for long. It rides the shared seeded PRNG and the normal add path (hiss +
++// landing thud included); manual Space/L keeps working alongside. Toggling it
++// (key A) ends the scheduling; the sim continues from exactly that state.
++const auto = createAutoFeeder(rng, {
++  // The fire's state at scheduling time: how many logs are on the grate, how
++  // many are still live (not spent) and their combined mass.
++  fuelState: () => {
++    const ls = logs.state();
++    let live = 0;
++    let mass = 0;
++    for (const l of ls) {
++      if (l.phase !== 'spent') { live++; mass += l.mass; }
++    }
++    return { count: ls.length, live, mass };
++  },
++  addLog: () => addLogWithSound(),
++});
++
+ // The GPU ember particle system (t015, DESIGN.md §5.5): a few hundred to two
+ // thousand additive point sprites whose state lives in a small float ping-
+ // pong texture updated by a shader pass. Embers are born from the hot log
+@@ -279,6 +301,7 @@ const controls = createControls({
+   onAddLog: addLogWithSound,
+   onDismissOverlay: () => audio.start(),
+   onMute: (m) => audio.setMuted(m),
++  onToggleAuto: () => auto.toggle(),
+ });
+ let fpsEma = 0;
+ 
+@@ -331,6 +354,10 @@ function substepAll(dt) {
+   });
+   heat.step(dt, logs.state(), bed.glow);
+   bed.step(dt, heat.H, simTime);
++  // Auto mode (t018): while enabled, the scheduler spends its countdown and
++  // adds logs through the normal path when it expires; manual adds are
++  // unaffected. Runs on the sim clock, so it advances only with the sim.
++  auto.step(dt);
+   // The embers (t015): born from the hot surfaces/bed/bursts, riding the
+   // sim's fresh velocity field; their state pass runs once per substep.
+   embers.update(dt, {
+@@ -532,6 +559,12 @@ window.__demo = {
+       // the sim grid it runs at.
+       quality: qualityMgr.name,
+       simRes: [fireSim.width, fireSim.height],
++      // Auto mode (t018): the flag, the seconds until the next scheduled add
++      // (null while auto is off) and the logs the scheduler has added since
++      // auto was last turned on.
++      auto: auto.enabled,
++      autoNextAddIn: auto.nextAddIn,
++      autoAdds: auto.adds,
+       params: { seed, warp, preset, quality: qualityParam },
+       letterbox: { ...letterbox },
+     };
+diff --git a/src/ui/controls.js b/src/ui/controls.js
+index 9dabc99..e8e7948 100644
+--- a/src/ui/controls.js
++++ b/src/ui/controls.js
+@@ -4,8 +4,9 @@
+ // §5.8) — and the other controls take effect only once it is hidden. H/Enter
+ // bring the overlay back at any time. [ and ] step the timescale (1x-32x,
+ // doubling/halving); D toggles the debug overlay; F toggles fullscreen; M
+-// toggles the mute flag and tells the audio graph. Browser-level combos
+-// (ctrl/meta/alt) are left alone.
++// toggles the mute flag and tells the audio graph; A toggles auto mode (t018:
++// the fire feeds itself indefinitely). Browser-level combos (ctrl/meta/alt)
++// are left alone.
+ 
+ import { CONFIG } from '../config.js';
+ 
+@@ -24,7 +25,8 @@ function toggleFullscreen() {
+   } catch { /* headless or disallowed: stay windowed */ }
+ }
+ 
+-export function createControls({ overlays, onAddLog, onDismissOverlay, onMute }) {
++export function createControls({ overlays, onAddLog, onDismissOverlay, onMute,
++  onToggleAuto }) {
+   let timescale = 1;
+   let muted = CONFIG.audio.mutedByDefault;
+ 
+@@ -59,6 +61,11 @@ export function createControls({ overlays, onAddLog, onDismissOverlay, onMute })
+         muted = !muted;
+         if (onMute) onMute(muted);
+         break;
++      case 'KeyA':
++        // Auto mode (t018): toggle the indefinite-burning scheduler. The
++        // toggle itself adds nothing; the schedule runs on the sim clock.
++        if (onToggleAuto) onToggleAuto();
++        break;
+       case 'KeyD':
+         overlays.toggleDebug();
+         break;
+diff --git a/src/ui/overlays.js b/src/ui/overlays.js
+index 8a1aea2..d820bb5 100644
+--- a/src/ui/overlays.js
++++ b/src/ui/overlays.js
+@@ -7,9 +7,10 @@
+ 
+ const FADE_MS = 300;
+ 
+-// The key list from DESIGN.md §9, in table order.
++// The key list from DESIGN.md §9 (plus t018's auto-mode key), in table order.
+ const HELP_ROWS = [
+   ['Space / L', 'add a log'],
++  ['A', 'auto feed fire'],
+   ['F', 'fullscreen'],
+   ['M', 'mute / unmute'],
+   ['D', 'debug overlay'],
+@@ -51,12 +52,12 @@ export function createOverlays() {
+ }
+ /* The help panel: translucent dark wood (warm grain stripes) with warm
+    cream text, low in the bottom-left corner of the stage (x .02-.20,
+-   y .70-.96) so it never covers the fire, the window or the sign. */
++   y .70-.97) so it never covers the fire, the window or the sign. */
+ #help-overlay {
+   left: 2%;
+   top: 70%;
+   width: 18%;
+-  height: 26%;
++  height: 27%;
+   padding: 0.5em 0.75em;
+   color: #f0d6a8;
+   background:
+@@ -78,7 +79,7 @@ export function createOverlays() {
+   align-items: baseline;
+   gap: 0.5em;
+   font-size: 0.9em;
+-  margin-top: 0.3em;
++  margin-top: 0.18em;
+ }
+ #help-overlay .key {
+   flex: 0 0 auto;
+@@ -92,7 +93,7 @@ export function createOverlays() {
+ }
+ #help-overlay .act { color: #e6cda0; }
+ #help-overlay .hint {
+-  margin-top: 0.4em;
++  margin-top: 0.25em;
+   font-size: 0.74em;
+   font-style: italic;
+   color: #c9a273;
