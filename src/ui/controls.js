@@ -1,10 +1,11 @@
 // The keyboard controls (t014, DESIGN.md §9): the demo's one key listener.
 // While the help overlay is showing, ANY key only dismisses it — that
-// keypress does nothing else — and the other controls take effect only once
-// it is hidden. H/Enter bring the overlay back at any time. [ and ] step the
-// timescale (1x-32x, doubling/halving); D toggles the debug overlay; F
-// toggles fullscreen; M toggles the mute flag (the sound graph itself
-// arrives with t017). Browser-level combos (ctrl/meta/alt) are left alone.
+// keypress does nothing else (it is the user gesture that starts the audio,
+// §5.8) — and the other controls take effect only once it is hidden. H/Enter
+// bring the overlay back at any time. [ and ] step the timescale (1x-32x,
+// doubling/halving); D toggles the debug overlay; F toggles fullscreen; M
+// toggles the mute flag and tells the audio graph. Browser-level combos
+// (ctrl/meta/alt) are left alone.
 
 import { CONFIG } from '../config.js';
 
@@ -23,7 +24,7 @@ function toggleFullscreen() {
   } catch { /* headless or disallowed: stay windowed */ }
 }
 
-export function createControls({ overlays, onAddLog }) {
+export function createControls({ overlays, onAddLog, onDismissOverlay, onMute }) {
   let timescale = 1;
   let muted = CONFIG.audio.mutedByDefault;
 
@@ -38,9 +39,11 @@ export function createControls({ overlays, onAddLog }) {
     if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
     const code = e.code;
     if (overlays.helpShown) {
-      // Any keypress only dismisses the overlay; it does nothing else.
+      // Any keypress only dismisses the overlay; it does nothing else. The
+      // dismissal is the user gesture that starts the audio (§5.8).
       if (code === 'Space' || code === 'Enter') e.preventDefault();
       overlays.hideHelp();
+      if (onDismissOverlay) onDismissOverlay();
       return;
     }
     switch (code) {
@@ -54,6 +57,7 @@ export function createControls({ overlays, onAddLog }) {
         break;
       case 'KeyM':
         muted = !muted;
+        if (onMute) onMute(muted);
         break;
       case 'KeyD':
         overlays.toggleDebug();

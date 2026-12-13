@@ -82,3 +82,6 @@ Facts about the platform learnt during this run, one or two lines each.
 - (three) r187: changing `light.shadow.mapSize` at runtime needs
   `shadow.map.dispose(); shadow.map = null` — WebGLShadowMap only recreates
   the map when it is null, and copies mapSize when it does.
+- (harness) Headless Chromium creates a Web Audio AudioContext after a
+  synthetic keypress with no console error, and node scheduling works with
+  nothing audible; audio probe state must not depend on ctx.state.

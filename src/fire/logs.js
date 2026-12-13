@@ -249,6 +249,8 @@ export function createLogs(scene, grate, rng, maxAnisotropy = 1) {
           if (!log.landed) {
             log.landed = true;
             sparkBurst(log.x, log.y + R * 0.6, log.z);
+            // The landing thud (t017, DESIGN.md §5.8), same substep.
+            if (ctx.onLand) ctx.onLand(log);
           }
           log.vy = -log.vy * 0.3;
           if (log.vy < 0.3) { log.vy = 0; log.dropping = false; }
@@ -361,6 +363,23 @@ export function createLogs(scene, grate, rng, maxAnisotropy = 1) {
     if (l && !l.dropping) l.nudgeT = 0;
   }
 
+  // Per-log fuel summary for the audio graph (t017): total output (what H
+  // measures), how many logs are still unspent, and how many are still
+  // catching (ignition < 1) — the sustained-hiss driver.
+  function fuelInfo() {
+    let output = 0;
+    let alive = 0;
+    let catching = 0;
+    for (const l of logs) {
+      output += logOutput(l);
+      if (l.phase !== 'spent') {
+        alive++;
+        if (l.ignition < 1) catching++;
+      }
+    }
+    return { output, alive, catching };
+  }
+
   function state() {
     return logs.map((l) => ({
       slot: l.slot,
@@ -372,7 +391,7 @@ export function createLogs(scene, grate, rng, maxAnisotropy = 1) {
   }
 
   return {
-    addLog, step, state, group, sparkBurst,
+    addLog, step, state, fuelInfo, group, sparkBurst,
     emitterData, hotPoint, shiftSlot, nudge,
     // Route every spark burst (landing, pops, collapses) to the GPU embers.
     setBurstHook(fn) { burstHook = fn; },

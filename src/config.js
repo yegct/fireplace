@@ -265,7 +265,20 @@ export const CONFIG = {
     masterFadeSeconds: 2,  // gain fade-in on start (§5.8)
     mutedByDefault: false,
     firePan: -0.15,        // fire sits slightly left of centre
-    roarCutoffHz: 400,
-    roarLevel: 0.5,
+    roarCutoffHz: 400,     // roar low-pass at full H (scales down as it dies)
+    roarLevel: 0.5,        // roar gain ceiling at full H
+    // t017 (DESIGN.md §5.8): roar tracking, crackle/pops, hiss, thuds, wind,
+    // ember ticks. Rates are per minute at H = 1 and scale with H.
+    roarTauSeconds: 1.5,        // roar level eases toward its H target
+    brightnessRef: 1.2,         // fire-light envelope that means "full" mod
+    brightnessTauSeconds: 0.8,  // slow modulation of the flame brightness
+    cracklePerMinute: 55,       // base crackle rate (scales with H)
+    hissCatchLevel: 0.03,       // sustained sizzle while a log catches
+    tickMinSeconds: 3,          // ember ticks: gap range with no log burning
+    tickMaxSeconds: 9,
+    windBase: 0.03,             // faint muffled wind floor
+    windGustGain: 0.22,         // ... plus this much per unit gust level
+    gustRef: 12,                // |gustVec.x| that means a full swell
+    panSpread: 1.6,             // world metres of burst-x per unit pop pan
   },
 };

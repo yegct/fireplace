@@ -199,3 +199,6 @@
 2026-12-13T17:12:25.581Z	t017	started	est=2.5;base=961e783813575329c6a1c59721ea96fa96ec973a;title=Procedural audio
 2026-12-13T17:33:03.998Z	t017	phase	phase=plan;secs=1238;in=43089;out=28563;exit=0;steps=21;tools=28;ctxMax=83145;compactions=0;reasoning=0.86;tps=25.1;longestStep=325;checks=1;ppTps=454;srvTps=27.2;drafted=31300;accepted=17140
 2026-12-13T17:33:04.018Z	t017	locked	sha256:824392a4e726a5d970cea80e6f17a2b10062d8326b94d446879f1fd9ac1e54f1
+2026-12-13T17:33:04.273Z	t017	attempt	n=1;base=ce83dba14ec4f00890772d1438e890a49524e880
+2026-12-13T18:11:15.124Z	t017	phase	phase=implement-1;secs=2291;in=80138;out=47477;exit=0;steps=42;tools=54;ctxMax=122512;compactions=0;reasoning=0.75;tps=29;longestStep=400;firstEdit=1292;checks=3;ppTps=442;srvTps=28.9;drafted=49450;accepted=30450
+2026-12-13T18:19:44.677Z	t017	attempt-ended	n=1;result=pass;secs=2291;banked=0;out=scratch/checks/t017/verify-1

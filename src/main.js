@@ -15,6 +15,7 @@ import { createPostPipeline } from './post/pipeline.js';
 import { createOverlays } from './ui/overlays.js';
 import { createControls } from './ui/controls.js';
 import { createQualityManager } from './quality.js';
+import { createAudio } from './audio/audio.js';
 
 // ---------------------------------------------------------------- URL params
 
@@ -87,8 +88,16 @@ const logs = createLogs(scene, cabin.grateWorld, rng,
 // pops and log shifts fire on a seeded schedule whose rates scale with H.
 const heat = createHeat();
 const bed = createCoalBed(scene, cabin.fireboxWorld, cabin.grateWorld);
+// The procedural audio graph (t017, DESIGN.md §5.8): built on the
+// overlay-dismissing keypress (the user gesture), driven by the same state
+// and events as the visuals. It draws from its own rng stream derived from
+// the seed, so the shared stream below stays untouched.
+const audio = createAudio({ seed: (seed ^ 0x9e3779b9) >>> 0,
+  firebox: cabin.fireboxWorld });
 const events = createEvents(rng, {
-  onPop: (p, n) => logs.sparkBurst(p.x, p.y, p.z, n),
+  // A pop sound fires in the same substep as the visual spark burst,
+  // panned to the burst's world x (§5.4/§5.8).
+  onPop: (p, n) => { logs.sparkBurst(p.x, p.y, p.z, n); audio.pop(p.x); },
   onShift: (slot) => logs.nudge(slot),
 });
 
@@ -256,12 +265,20 @@ let firstFrameDrawn = false;
 let stepCalls = 0;
 
 // Controls (t014, DESIGN.md §9): the key router lives in ui/controls.js —
-// it owns the timescale (1x-32x, scaled by [ and ]) and the mute flag (the
-// sound itself arrives with t017). The fps is an EMA over real frame
-// deltas, shown in the debug overlay and probeable through state().
+// it owns the timescale (1x-32x, scaled by [ and ]) and the mute flag. The
+// overlay-dismissing keypress is the audio-starting user gesture (§5.8).
+// The fps is an EMA over real frame deltas, shown in the debug overlay and
+// probeable through state().
+function addLogWithSound() {
+  const ok = logs.addLog();
+  if (ok) audio.hiss(); // the fresh log sizzles on the hot bed
+  return ok;
+}
 const controls = createControls({
   overlays,
-  onAddLog: () => logs.addLog(),
+  onAddLog: addLogWithSound,
+  onDismissOverlay: () => audio.start(),
+  onMute: (m) => audio.setMuted(m),
 });
 let fpsEma = 0;
 
@@ -304,7 +321,14 @@ function substepAll(dt) {
   fireSim.setGust(events.gustVec.x, events.gustVec.y);
   updateEmitters();
   fireSim.advance(dt, dt);
-  logs.step(dt, { H: heat.H, bedGlow: bed.glow, onSpent: () => bed.feed(0.3) });
+  const fuel = logs.fuelInfo();
+  logs.step(dt, {
+    H: heat.H, bedGlow: bed.glow,
+    // A landing log thuds on the grate; a spent log collapses into the bed
+    // with a heavier thud and a crackle (§5.8).
+    onSpent: () => { bed.feed(0.3); audio.collapse(); },
+    onLand: () => audio.thud(),
+  });
   heat.step(dt, logs.state(), bed.glow);
   bed.step(dt, heat.H, simTime);
   // The embers (t015): born from the hot surfaces/bed/bursts, riding the
@@ -322,6 +346,18 @@ function substepAll(dt) {
   // Snow accumulation/melting (t011, DESIGN.md §7): the coverage map grows
   // every substep and melts only above the melt threshold, weighted to H.
   cabin.window.snow.update(dt, heat.H);
+  // The audio graph (t017, DESIGN.md §5.8): the roar tracks H and the flame
+  // brightness, the wind swells with the same gust vector that pushes the
+  // snow, and the crackle/tick schedulers run on this sim clock so their
+  // sounds land in the same substep as the events that trigger them.
+  audio.step(dt, {
+    H: heat.H,
+    output: fuel.output,
+    alive: fuel.alive,
+    catching: fuel.catching,
+    gust: events.gustVec.x,
+    brightness: fireLight.glow,
+  });
   simTime += dt;
 }
 
@@ -461,8 +497,8 @@ window.__demo = {
   // offscreen target state (rendered, size, render count, fireLit).
   windowInfo: () => cabin.window.info(),
   // Place a log in the next free grate slot (bottom first); false when all
-  // three are full. Same effect as the Space/L key.
-  addLog: () => logs.addLog(),
+  // three are full. Same effect as the Space/L key (including its hiss).
+  addLog: addLogWithSound,
   // Fire fluid sim statistics (downsampled readback); see tasks/t004.
   simInfo: () => fireSim.info(),
   // Flame rendering design facts (layer list, blending, LUT, soot); see
@@ -502,9 +538,10 @@ window.__demo = {
   },
   // The timescale control ([ and ]), clamped to 1x-32x.
   setTimescale: (x) => controls.setTimescale(x),
-  // Audio state (the sound graph itself arrives with t017; the muted flag
-  // and the starting gesture rule are §9/§5.8 now).
-  audio: () => ({ running: false, muted: controls.muted }),
+  // The audio graph (t017, DESIGN.md §5.8): running/muted state, the current
+  // roar level 0..1 (from H, updated per substep, independent of the master
+  // fade), the fire bus pan and the per-sound trigger counts since start.
+  audio: () => audio.info(),
   // Mean brightness of the flame field: the downsampled readback of the sim's
   // temperature (what the fire light follows; see tasks/t008).
   fireBrightness: () => fireSim.info().meanTemp,
