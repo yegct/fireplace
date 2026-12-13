@@ -102,3 +102,6 @@
 2026-12-13T01:41:00.407Z	t009	started	est=2.5;base=e97a42ba1f5814e8815359c4d8a289c7f9bf33e0;title=Window frame, glass and the outdoors
 2026-12-13T01:56:05.609Z	t009	phase	phase=plan;secs=905;in=35350;out=18147;exit=0;steps=16;tools=22;ctxMax=65507;compactions=0;reasoning=0.86;tps=22;longestStep=167;checks=1;ppTps=458;srvTps=27.6;drafted=19950;accepted=11025
 2026-12-13T01:56:05.628Z	t009	locked	sha256:065e1c4263ecc44aa51112eaef28beda0cbcef518fec9daa01a749beffcf3f23
+2026-12-13T01:56:05.981Z	t009	attempt	n=1;base=ebd7c6954288b7762e6c04ae0d861a7413b25363
+2026-12-13T02:57:38.556Z	t009	phase	phase=implement-1;secs=3693;in=82691;out=73812;exit=0;steps=56;tools=77;ctxMax=155785;compactions=0;reasoning=0.79;tps=21.3;longestStep=688;firstEdit=1653;checks=10;ppTps=405;srvTps=28.1;drafted=77940;accepted=47115
+2026-12-13T03:01:19.645Z	t009	attempt-ended	n=1;result=pass;secs=3693;banked=0;out=scratch/checks/t009/verify-1

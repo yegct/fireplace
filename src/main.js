@@ -48,7 +48,7 @@ camera.lookAt(0, 1.1, 0);
 // floor, chimney breast with firebox, hearth, mantel, grate and window.
 // Its layout unprojects through the default camera, so any check-only camera
 // preset must be applied after the cabin is built.
-const cabin = buildCabin(scene, camera, renderer.capabilities.getMaxAnisotropy());
+const cabin = buildCabin(scene, camera, renderer);
 
 // The fire fluid sim (t004) and its flame rendering (t005): back/front flame
 // planes plus a soot plane in the firebox, sampling the sim through an animated
@@ -94,7 +94,8 @@ const fireLight = createFireLight(scene, renderer, {
 // log wall right of the breast, on the lit side of the room, for a close read
 // of the log profiles and grooves. ?cam=hearth (t008) puts the camera low in
 // front of the hearth looking into the firebox, where the log shadows the
-// fire light throws are reviewable up close.
+// fire light throws are reviewable up close. ?cam=window (t009) faces the
+// window straight on, framed so glass + frame fill most of the view.
 const camPreset = query.get('cam');
 if (camPreset === 'wall') {
   camera.position.set(1.8, 0.75, 2.4);
@@ -104,6 +105,16 @@ if (camPreset === 'wall') {
   const fb = cabin.fireboxWorld;
   camera.position.set((fb.x0 + fb.x1) / 2, 1.0, 3.2);
   camera.lookAt((fb.x0 + fb.x1) / 2, 0.45, 0.3);
+  camera.updateMatrixWorld(true);
+} else if (camPreset === 'window') {
+  const wb = cabin.window.bounds;
+  const cx = (wb.x0 + wb.x1) / 2;
+  const cy = (wb.y0 + wb.y1) / 2;
+  // Distance at which the frame + sill span ~80% of the view height.
+  const d = ((wb.y1 - wb.y0) / 0.8)
+    / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)));
+  camera.position.set(cx, cy, Math.max(d, 1.0));
+  camera.lookAt(cx, cy, 0);
   camera.updateMatrixWorld(true);
 }
 
@@ -261,6 +272,9 @@ function frameLoop(now) {
   flames.setSimTextures(fireSim.scalarTexture, fireSim.velocityTexture);
   flames.setTime(simTime);
   fireLight.update(simTime, heat.H);
+  // The outdoors target re-renders only when simulated time moved (it is
+  // frozen between step() calls under harness=1).
+  cabin.window.update(simTime);
   renderer.render(scene, camera);
   frameCount++;
   firstFrameDrawn = true;
@@ -278,6 +292,7 @@ window.__demo = {
     flames.setSimTextures(fireSim.scalarTexture, fireSim.velocityTexture);
     flames.setTime(simTime);
     fireLight.update(simTime, heat.H);
+    cabin.window.update(simTime);
     renderer.render(scene, camera);
     frameCount++;
   },
@@ -288,6 +303,9 @@ window.__demo = {
   }),
   shellInfo: () => cabin.info(),
   materialInfo: () => cabin.materialInfo(),
+  // Window design facts (t009): glass/sill/pane grid, and the outdoors
+  // offscreen target state (rendered, size, render count, fireLit).
+  windowInfo: () => cabin.window.info(),
   // Place a log in the next free grate slot (bottom first); false when all
   // three are full. Same effect as the Space/L key.
   addLog: () => logs.addLog(),

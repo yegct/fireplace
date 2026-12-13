@@ -1,14 +1,16 @@
 import * as THREE from 'three';
 import { buildCabinTextures } from './materials.js';
 import { makePartRects } from './shellinfo.js';
+import { buildWindow } from './window.js';
 
 // ---------------------------------------------------------------------------
 // Cabin shell blockout (task t002), with the procedural materials of t003.
 //
 // The DESIGN.md §3 composition as real geometry: log wall, floor, stone
 // chimney breast with a deep soot-backed firebox, stone hearth, timber
-// mantel, iron grate, window opening upper right (cool placeholder fill
-// until t009). The layout is authored in stage fractions (fx across the
+// mantel, iron grate, window opening upper right (the real timber-framed,
+// mullioned window with its offscreen outdoors view comes from window.js,
+// task t009). The layout is authored in stage fractions (fx across the
 // 16:9 frame, fy from the top) and converted to world units through the
 // fixed camera (stageRect); info() projects it back for window.__demo.
 // ---------------------------------------------------------------------------
@@ -55,8 +57,9 @@ function stageRect(camera, f, planeZ) {
            y0: Math.min(...ys), y1: Math.max(...ys) };
 }
 
-export function buildCabin(scene, camera, maxAnisotropy = 1) {
+export function buildCabin(scene, camera, renderer) {
   camera.updateMatrixWorld(true);
+  const maxAnisotropy = renderer.capabilities.getMaxAnisotropy();
 
   const root = new THREE.Group();
   root.name = 'cabin';
@@ -137,12 +140,7 @@ export function buildCabin(scene, camera, maxAnisotropy = 1) {
       sootMatUsed = null, breastMatUsed = null;
 
   const boxInnerMat = mat(0x0a0705);   // firebox sides/top/floor
-  const frameMat = mat(0x302213);      // window frame
   const floorMat = mat(0x2b1e10);
-  const windowMat = new THREE.MeshStandardMaterial({
-    color: 0x16233a, roughness: 1.0,
-    emissive: 0x0e1a2e, emissiveIntensity: 1.0, // cool night placeholder
-  });
 
   // ------------------------------------------------------------- geometry
   const boxCorners = []; // collected per named part for shellInfo()
@@ -312,23 +310,17 @@ export function buildCabin(scene, camera, maxAnisotropy = 1) {
   floor.receiveShadow = true;
   root.add(floor);
 
-  // Window: timber frame around the hole (overlapping its edges), sill board
-  // below, and the cool placeholder fill recessed behind the wall plane.
-  const fw = 0.10; // frame board width
-  box(win.x0 - fw, win.x0 + 0.07, win.y0 - 0.13, win.y1 + 0.13, 0, 0.18,
-      frameMat, 'window-frame');
-  box(win.x1 - 0.07, win.x1 + fw, win.y0 - 0.13, win.y1 + 0.13, 0, 0.18,
-      frameMat, 'window-frame');
-  box(win.x0 - fw, win.x1 + fw, win.y1 - 0.02, win.y1 + 0.13, 0, 0.18,
-      frameMat, 'window-frame');
-  box(win.x0 - fw, win.x1 + fw, win.y0 - 0.13, win.y0 + 0.02, 0, 0.18,
-      frameMat, 'window-frame'); // sill
-  const glass = new THREE.Mesh(
-    new THREE.PlaneGeometry(win.x1 - win.x0 + 0.2, win.y1 - win.y0 + 0.2),
-    windowMat);
-  glass.position.set((win.x0 + win.x1) / 2, (win.y0 + win.y1) / 2, -0.06);
-  glass.name = 'window-fill';
-  root.add(glass);
+  // Window (t009, DESIGN.md §7): the real timber frame with mullions (2x3
+  // panes) and sill in the opening, and the glass showing the outdoors scene
+  // rendered to its own offscreen target (src/world/window.js). Its boards
+  // join the shell's named-part list so shellInfo() still reports the
+  // 'window-frame'.
+  const winHandle = buildWindow({
+    root, win, renderer, frameMaterial: timberFor(),
+  });
+  for (const m of winHandle.frameMeshes) {
+    boxCorners.push({ name: 'window-frame', mesh: m });
+  }
 
   // ------------------------------------------------------------- lighting
   // The placeholder rig (warm front-of-hearth point, hemisphere, moon
@@ -359,6 +351,11 @@ export function buildCabin(scene, camera, maxAnisotropy = 1) {
       x0: open.x0, x1: open.x1, y0: open.y0, y1: open.y1,
       frontZ: BREAST_FRONT_Z, backZ: FIREBOX_BACK_Z,
     },
+    // World-space window hole (on the wall plane) and the window handle
+    // (frame/glass/outdoors; task t009). windowBounds is the frame+sill
+    // extent for the cam=window check preset.
+    windowWorld: win,
+    window: winHandle,
     // World-space grate rect (rails rest on the firebox floor at gy), so the
     // log slots (t006) can rest logs on the real grate.
     grateWorld: {

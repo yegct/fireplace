@@ -48,3 +48,7 @@ Facts about the platform learnt during this run, one or two lines each.
   are collected per scene); layers cannot exclude one object from a light.
 - (harness) check probe values are truncated to ~150 characters in the
   output and in result.json; dump long state across several short probes.
+- (three) A ShaderMaterial writing linear colour into a WebGLRenderTarget
+  (whose texture is NoColorSpace), sampled by a MeshBasicMaterial, round-trips
+  on the sRGB canvas: colours given as THREE.Color hex uniforms appear as
+  authored, so an offscreen "picture" target needs no colour-space fixups.

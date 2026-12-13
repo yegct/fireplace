@@ -1,0 +1,320 @@
+import * as THREE from 'three';
+
+// ---------------------------------------------------------------------------
+// The window (task t009, DESIGN.md §7): a timber frame with mullions dividing
+// the opening into 2 columns x 3 rows of panes, a sill board, and the glass.
+//
+// What the glass shows is an "outdoors" scene of its own: one shader quad in a
+// separate tiny scene (dark blue-violet night sky, sparse stars, a moon with a
+// soft halo, a faint horizon glow, two rows of soft distant pines over a faint
+// snowfield), re-rendered to a small offscreen target whenever simulated time
+// advances. The outdoors scene carries no lights and shares none with the main
+// scene (lights are collected per scene), so the view through the glass stays
+// cool and blue no matter how the fire rages; the glass itself is an unlit
+// MeshBasicMaterial sampling the target.
+//
+// The frame boards, mullions and sill are boxes with the cabin's timber
+// texture, world-scale tiling baked into their UVs like the rest of the shell.
+// ---------------------------------------------------------------------------
+
+const COLS = 2, ROWS = 3;      // pane grid (design §4/§7: "e.g. 2x3 panes")
+const OVER = 0.11;             // frame board reach past the hole
+const OVER_IN = 0.08;          // frame board overlap onto the hole edge
+const FRAME_Z0 = 0.0, FRAME_Z1 = 0.14;   // outer frame board depth
+const MULL_W = 0.055, MULL_Z0 = 0.035, MULL_Z1 = 0.105; // mullion bar section
+const GLASS_Z = -0.03;         // glass plane, just behind the wall plane
+const OUT_H = 256;             // outdoors target height (small, cheap)
+
+const SKY_VERT = /* glsl */ `
+varying vec2 vUv;
+void main() {
+  vUv = uv;
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+}
+`;
+
+const SKY_FRAG = /* glsl */ `
+varying vec2 vUv;
+uniform float uTime;
+uniform float uAspect;
+uniform vec2 uMoonPos;
+uniform vec3 uZenith;
+uniform vec3 uMidSky;
+uniform vec3 uHorizon;
+uniform vec3 uGlow;
+uniform vec3 uPineFar;
+uniform vec3 uPineNear;
+uniform vec3 uGround;
+uniform vec3 uMoonCol;
+
+float hash11(float p) {
+  p = fract(p * 0.1031);
+  p *= p + 33.33;
+  p *= p + p;
+  return fract(p);
+}
+
+float hash12(vec2 p) {
+  vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+  p3 += dot(p3, p3.yzx + 33.33);
+  return fract((p3.x + p3.y) * p3.z);
+}
+
+float vnoise(vec2 p) {
+  vec2 i = floor(p);
+  vec2 f = fract(p);
+  f = f * f * (3.0 - 2.0 * f);
+  float a = hash12(i);
+  float b = hash12(i + vec2(1.0, 0.0));
+  float c = hash12(i + vec2(0.0, 1.0));
+  float d = hash12(i + vec2(1.0, 1.0));
+  return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
+}
+
+float fbm(vec2 p) {
+  float s = 0.0;
+  float a = 0.5;
+  for (int i = 0; i < 4; i++) {
+    s += a * vnoise(p);
+    p = p * 2.03 + vec2(17.3, 9.1);
+    a *= 0.5;
+  }
+  return s;
+}
+
+// One pine tree line: individual conical trees per cell, each with its own
+// height, touching the base line between them so the silhouettes read as
+// separate distant pines rather than a sawtooth ribbon.
+float treeLine(float x, float freq, float seed, float base,
+               float ampMin, float ampMax) {
+  float t = x * freq + seed;
+  float cell = floor(t);
+  float f = fract(t);
+  float h = mix(ampMin, ampMax, hash11(cell * 7.13 + seed * 1.7));
+  float tri = 1.0 - abs(f * 2.0 - 1.0);      // 1 at the cell centre, 0 at edges
+  float cone = pow(tri, 1.35);               // conical (pine) profile
+  float tier = 0.86 + 0.14 * (1.0 - abs(fract(f * 3.0) * 2.0 - 1.0)); // branches
+  return base + h * cone * tier;
+}
+
+void main() {
+  vec2 uv = vUv;
+  float y = uv.y;
+
+  // Night sky: deep blue-violet at the zenith, paler cool blue at the horizon,
+  // with a faint glow hugging the horizon line (DESIGN.md §7).
+  vec3 col = mix(uHorizon, uMidSky, smoothstep(0.28, 0.52, y));
+  col = mix(col, uZenith, smoothstep(0.52, 0.92, y));
+  col += uGlow * (exp(-abs(y - 0.345) * 12.0) * 0.22 + exp(-abs(y - 0.345) * 4.0) * 0.08);
+
+  // Slow moonlit cloud wisps in the middle sky (they drift with sim time).
+  float cl = fbm(uv * vec2(3.1, 2.3) + vec2(uTime * 0.0045, uTime * 0.001));
+  cl = smoothstep(0.52, 0.78, cl);
+  col += uMidSky * cl * 0.5 * smoothstep(0.33, 0.48, y) * (1.0 - smoothstep(0.62, 0.9, y));
+
+  // Sparse stars in the upper sky, twinkling slowly.
+  vec2 sg = uv * vec2(190.0, 150.0);
+  vec2 sid = floor(sg);
+  vec2 sf = fract(sg) - 0.5;
+  float sr = hash12(sid + 11.0);
+  float star = 0.0;
+  if (sr > 0.984) {
+    vec2 off = (vec2(hash12(sid + 1.3), hash12(sid + 2.7)) - 0.5) * 0.5;
+    float d = length(sf - off);
+    float tw = 0.72 + 0.28 * sin(uTime * (1.2 + sr * 2.5) + sr * 40.0);
+    star = smoothstep(0.16, 0.02, d) * (0.4 + 0.6 * hash12(sid + 5.1)) * tw;
+  }
+  col += vec3(0.72, 0.78, 1.0) * star * 1.6 * smoothstep(0.40, 0.56, y);
+
+  // The moon: a small cool disc with a soft halo, upper right of the view.
+  vec2 mp = (uv - uMoonPos) * vec2(uAspect, 1.0);
+  float md = length(mp);
+  float disc = smoothstep(0.030, 0.026, md);
+  float halo = exp(-md * 10.0) * 0.30 + exp(-md * 34.0) * 0.45;
+  col += uMoonCol * (disc * 2.4 + halo);
+
+  // Faint snowfield below the horizon: dark night ground. The horizon sits
+  // high (0.345) so the sharp sky/ground boundary and the pine bases land
+  // behind the lower mullion bar, not in open pane.
+  float gline = 0.345;
+  float ground = smoothstep(gline + 0.004, gline - 0.004, y);
+  vec3 gcol = uGround * (0.7 + 0.6 * fbm(uv * vec2(7.0, 4.0)));
+  gcol += uGlow * 0.02;
+  col = mix(col, gcol, ground);
+
+  // Two rows of soft distant pines standing on the horizon: the far row
+  // hazier and lighter, the near row darker; edges blurred a few pixels for
+  // distance softness. The band mask keeps the snowfield visible between the
+  // trees (the silhouettes stand on the ground line, they do not replace it).
+  float lineFar = treeLine(uv.x, 14.0, 3.7, 0.347, 0.045, 0.105);
+  float lineNear = treeLine(uv.x, 9.0, 11.2, 0.343, 0.065, 0.165);
+  float standFar = smoothstep(gline - 0.006, gline + 0.004, y);
+  float standNear = smoothstep(gline - 0.008, gline + 0.004, y);
+  float mFar = smoothstep(lineFar + 0.0045, lineFar - 0.0045, y) * standFar;
+  float mNear = smoothstep(lineNear + 0.0035, lineNear - 0.0035, y) * standNear;
+  col = mix(col, mix(uPineFar, uHorizon, 0.25), mFar);
+  col = mix(col, uPineNear, mNear);
+
+  gl_FragColor = vec4(col, 1.0);
+}
+`;
+
+// Bake world-scale tiling into a box's UVs (face order +x, -x, +y, -y, +z, -z),
+// one tile per tileM metres, so the timber grain keeps one tile size across
+// every frame board regardless of its length.
+function scaleBoxUVs(g, w, h, d, tileM) {
+  const dims = [[d, h], [d, h], [w, d], [w, d], [w, h], [w, h]];
+  const uv = g.attributes.uv;
+  const per = uv.count / dims.length;
+  for (let f = 0; f < dims.length; f++) {
+    for (let i = 0; i < per; i++) {
+      const vi = f * per + i;
+      uv.setXY(vi, uv.getX(vi) * dims[f][0] / tileM,
+                   uv.getY(vi) * dims[f][1] / tileM);
+    }
+  }
+  uv.needsUpdate = true;
+}
+
+export function buildWindow({ root, win, renderer, frameMaterial, tileM = 0.9 }) {
+  const winW = win.x1 - win.x0;
+  const winH = win.y1 - win.y0;
+  const cx = (win.x0 + win.x1) / 2;
+  const cy = (win.y0 + win.y1) / 2;
+
+  // ------------------------------------------------------------- frame
+  const frameMeshes = [];
+  const bounds = { x0: Infinity, x1: -Infinity, y0: Infinity, y1: -Infinity };
+
+  function board(x0, x1, y0, y1, z0, z1, name) {
+    const g = new THREE.BoxGeometry(x1 - x0, y1 - y0, z1 - z0);
+    scaleBoxUVs(g, x1 - x0, y1 - y0, z1 - z0, tileM);
+    const m = new THREE.Mesh(g, frameMaterial);
+    m.position.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2);
+    m.name = name;
+    m.receiveShadow = true; // the shell receives the fire's shadows (t008)
+    root.add(m);
+    frameMeshes.push(m);
+    bounds.x0 = Math.min(bounds.x0, x0); bounds.x1 = Math.max(bounds.x1, x1);
+    bounds.y0 = Math.min(bounds.y0, y0); bounds.y1 = Math.max(bounds.y1, y1);
+    return m;
+  }
+
+  const x0 = win.x0 - OVER, x1 = win.x1 + OVER;
+  const y0 = win.y0 - 0.13, y1 = win.y1 + 0.15;
+  // Side boards run the full height; head and sill boards fit between them,
+  // inset 12 mm in z so no two faces are ever coplanar (no z-fighting).
+  board(x0, win.x0 + OVER_IN, y0, y1, FRAME_Z0, FRAME_Z1, 'window-frame');
+  board(win.x1 - OVER_IN, x1, y0, y1, FRAME_Z0, FRAME_Z1, 'window-frame');
+  board(win.x0 + OVER_IN, win.x1 - OVER_IN, win.y1 - 0.03, y1,
+        FRAME_Z0 + 0.012, FRAME_Z1 - 0.012, 'window-frame');
+  board(win.x0 + OVER_IN, win.x1 - OVER_IN, y0, win.y0 + 0.03,
+        FRAME_Z0 + 0.012, FRAME_Z1 - 0.012, 'window-frame');
+
+  // Mullions: one vertical (2 columns) and two horizontal transoms (3 rows),
+  // thin bars set into the reveal, in front of the glass.
+  const mx0 = win.x0 - 0.02, mx1 = win.x1 + 0.02;
+  const my0 = win.y0 - 0.02, my1 = win.y1 + 0.02;
+  board(cx - MULL_W / 2, cx + MULL_W / 2, my0, my1, MULL_Z0, MULL_Z1, 'window-mullion');
+  for (let r = 1; r < ROWS; r++) {
+    const ty = win.y0 + winH * r / ROWS;
+    board(mx0, mx1, ty - MULL_W / 2, ty + MULL_W / 2, MULL_Z0, MULL_Z1, 'window-mullion');
+  }
+
+  // Sill: a board below the opening reaching into the room, with a front lip.
+  board(win.x0 - 0.17, win.x1 + 0.17, win.y0 - 0.20, win.y0 - 0.05, -0.02, 0.30,
+        'window-sill');
+  board(win.x0 - 0.17, win.x1 + 0.17, win.y0 - 0.245, win.y0 - 0.20, 0.16, 0.30,
+        'window-sill');
+
+  // ------------------------------------------------------------- outdoors
+  // Small offscreen target, aspect-matched to the glass so the nightscape is
+  // not stretched. Half-float: the moon core stays above 1.0 for later bloom.
+  const glassW = winW + 0.05, glassH = winH + 0.05;
+  const outW = Math.max(64, Math.round(OUT_H * (glassW / glassH)));
+  const target = new THREE.WebGLRenderTarget(outW, OUT_H, {
+    type: THREE.HalfFloatType,
+    minFilter: THREE.LinearFilter,
+    magFilter: THREE.LinearFilter,
+  });
+
+  const skyMat = new THREE.ShaderMaterial({
+    vertexShader: SKY_VERT,
+    fragmentShader: SKY_FRAG,
+    uniforms: {
+      uTime: { value: 0 },
+      uAspect: { value: outW / OUT_H },
+      uMoonPos: { value: new THREE.Vector2(0.72, 0.74) },
+      // Colours as sRGB hex: THREE.Color converts them to the linear working
+      // space, the shader writes linear values into the target, and the final
+      // canvas output converts back to sRGB (machine profile).
+      uZenith: { value: new THREE.Color(0x151238) },
+      uMidSky: { value: new THREE.Color(0x27315e) },
+      uHorizon: { value: new THREE.Color(0x3a4a7d) },
+      uGlow: { value: new THREE.Color(0x5a6da8) },
+      uPineFar: { value: new THREE.Color(0x1c2348) },
+      uPineNear: { value: new THREE.Color(0x0d1026) },
+      uGround: { value: new THREE.Color(0x171c3c) },
+      uMoonCol: { value: new THREE.Color(0.80, 0.86, 1.05) },
+    },
+  });
+
+  const outScene = new THREE.Scene();
+  const outCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 10);
+  outCam.position.set(0, 0, 5);
+  const outQuad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), skyMat);
+  outScene.add(outQuad);
+
+  let renders = 0;
+  let lastTime = -1;
+  let rendered = false;
+
+  function renderOutdoors(t) {
+    skyMat.uniforms.uTime.value = t;
+    renderer.setRenderTarget(target);
+    renderer.render(outScene, outCam);
+    renderer.setRenderTarget(null);
+    renders++;
+    rendered = true;
+  }
+
+  // Re-render only when simulated time actually moved: under harness=1 the
+  // rAF loop keeps drawing but simTime is frozen, so the target (and the
+  // probeable render count) advances exactly with step().
+  function update(simTime) {
+    if (rendered && simTime === lastTime) return;
+    lastTime = simTime;
+    renderOutdoors(simTime);
+  }
+
+  renderOutdoors(0); // the first frame already shows the outdoors
+
+  // ------------------------------------------------------------- glass
+  const glassMat = new THREE.MeshBasicMaterial({ map: target.texture });
+  const glass = new THREE.Mesh(new THREE.PlaneGeometry(glassW, glassH), glassMat);
+  glass.position.set(cx, cy, GLASS_Z);
+  glass.name = 'window-glass';
+  root.add(glass);
+
+  // ------------------------------------------------------------- info
+  function info() {
+    return {
+      glass: !!glass,
+      sill: frameMeshes.some((m) => m.name === 'window-sill'),
+      panes: [COLS, ROWS],
+      glassShowsOutdoors: glassMat.map === target.texture,
+      outdoors: {
+        rendered,
+        targetSize: [target.width, target.height],
+        renders,
+        // The outdoors scene is its own scene and carries no lights; the
+        // fire lights live only in the main scene (lights are collected per
+        // scene), so nothing the fire does can light the outdoors.
+        fireLit: false,
+      },
+    };
+  }
+
+  return { update, info, frameMeshes, glass, glassMat, bounds,
+           outdoors: { scene: outScene, target, material: skyMat } };
+}
