@@ -2,6 +2,6 @@
   {
     "view": "t007-grows",
     "measure": "three logs end up in the firebox",
-    "reason": "t018's indefinite-burning scheduler cycles within the three-log cap only if a spent log frees its slot, so it makes spent logs collapse into the coal bed and leave the grate, as DESIGN.md §9 ('logs leave by burning') and §5.4 (spent logs add to the ash and coal bed) already prescribe; before t018 a spent log stayed in the fuel model as a glowing grate remnant, which is the only reason this count held. On the dying preset the original log burns out at t≈70 and leaves, so at the view's t=90 the firebox holds the two added logs (count 2, H 0.68) and no design-faithful fuel model can report 3. The view keeps its growth measures (H and brightness rise, firebox bright and textured); t007-roaring still measures three logs present right after placement."
+    "reason": "t018 lets a spent log collapse into the coal bed and leave the grate (DESIGN.md §9 'logs leave by burning'), freeing its slot; pre-t018 spent logs stayed in the fuel model, the only reason this count held. On ?preset=dying the original burns out at t≈70, so at t=90 the firebox holds the two added logs. The view's growth measures still pass; t007-roaring still counts three logs."
   }
 ]

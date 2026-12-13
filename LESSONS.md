@@ -69,3 +69,6 @@ Facts about the platform learnt during this run, one or two lines each.
   synthetic keypress with no console error, and node scheduling runs with
   nothing audible; ctx.state is not a reliable indicator — probe app-side
   state instead.
+- (harness) A dispute's retire.json is validated when the dispute is judged:
+  "reason" must be 10-400 characters; one malformed entry rejects the whole
+  correction and the check stands, even if the ruling itself was upheld.
