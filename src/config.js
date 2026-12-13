@@ -140,6 +140,43 @@ export const CONFIG = {
     ambientIntensity: 0.12,
     ambientColor: 0x2a3a55,
     moonlightIntensity: 0.45,
+    // The mouth light also casts (t012): it is the only fire light in front
+    // of the sign, so it is the one that throws the sign's soft shadow onto
+    // the breast. A smaller map than the deep light's keeps the cube cheap;
+    // the extra log/grate shadows it adds fall inside the dark firebox. The
+    // light is split main + shadowless fill (mouthFillShare of the output)
+    // so the sign's shadow dims the breast warmly instead of cutting it to
+    // the cool room fill; mouthShadowRadius softens the penumbra.
+    mouthShadowMapSize: 512,
+    mouthFillShare: 0.15,
+    mouthShadowRadius: 4,
+  },
+
+  // The hanging sign (t012, DESIGN §8): a little weathered plank on two rope
+  // hangers, hung from hooks on the breast above the mantel, centred over the
+  // firebox. Lettering: two lines ("Merry" / "Christmas") -- the layout that
+  // fits the larger, more legible lettering on a sign this size.
+  sign: {
+    width: 1.12,
+    height: 0.42,
+    thickness: 0.05,
+    textureWidth: 1024,
+    textureHeight: 384,
+    // Damped pendulum sway: theta'' = -(g/L) sin(theta) - c theta' + a(t),
+    // with a(t) = forceScale * (baseForce + hForce * H) * smooth seeded
+    // noise, so the sign sways slightly more when the fire roars. baseForce
+    // is the faint always-on share (the flue draws even when cold).
+    sway: {
+      gravity: 9.82,
+      damping: 0.34,           // 1/s
+      baseForce: 0.06,
+      hForce: 1.0,
+      forceScale: 0.35,        // rad/s^2 at H = 1 with full noise
+      twistShare: 0.35,        // twist about the vertical, vs the main sway
+      ampDecaySeconds: 5,      // memory of the reported amplitude envelope
+      freqs: [0.19, 0.43, 0.87, 1.7],  // Hz, incommensurate
+      weights: [1.0, 0.7, 0.5, 0.3],
+    },
   },
 
   snow: {

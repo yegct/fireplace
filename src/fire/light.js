@@ -27,10 +27,12 @@ import { CONFIG } from '../config.js';
 // fill from the window side. The window's own outdoor fill is emissive and
 // stays cool regardless of the fire (the real outdoors arrives in t009).
 //
-// Shadows: PCF shadow maps, only the logs and the grate cast (the chimney
-// breast deliberately does not — otherwise it would block every ray from
-// the firebox lights to the walls beside it, and the design wants the
-// shell firelit). Everything structural receives.
+// Shadows: PCF shadow maps. The deep light casts the log/grate shadows across
+// the hearth and surround; the mouth light (t012) casts the sign's soft shadow
+// onto the breast above it. The chimney breast itself deliberately does not
+// cast (otherwise it would block every ray from the firebox lights to the
+// walls beside it, and the design wants the shell firelit). Everything
+// structural receives.
 // ---------------------------------------------------------------------------
 
 const TWO_PI = Math.PI * 2;
@@ -66,11 +68,29 @@ export function createFireLight(scene, renderer, { firebox, grate, fireSim }) {
   deep.shadow.normalBias = 0.03; // thin grate bars must not acne
   deep.name = 'fire-light-deep';
 
-  // Mouth light: at the opening, under the mantel; no shadow (the deep
-  // light carries the shadows; one cube map keeps the frame budget).
+  // Mouth light: at the opening, under the mantel. It is split in two so the
+  // sign's shadow reads soft (t012): the shadow-casting main carries
+  // (1 - fillShare) of the fire's mouth output, and a shadowless fill of the
+  // same colour and flicker carries the rest. Elsewhere the two sum to the
+  // one light; inside the sign's shadow only the fill remains, so the breast
+  // dims warmly instead of dropping to the cool room fill. Being the only
+  // fire light in FRONT of the hanging sign, this pair is what throws the
+  // sign's soft shadow onto the breast stone above it; the log/grate shadows
+  // the main adds fall inside the dark firebox.
   const mouth = new THREE.PointLight(0xffffff, 0, 0, 2);
   mouth.position.set(fbCx, firebox.y1 - 0.42, firebox.frontZ + 0.38);
   mouth.name = 'fire-light-mouth';
+  mouth.castShadow = true;
+  mouth.shadow.mapSize.setScalar(L.mouthShadowMapSize);
+  mouth.shadow.camera.near = 0.05;
+  mouth.shadow.camera.far = 8.0;
+  mouth.shadow.bias = -0.003;
+  mouth.shadow.normalBias = 0.02;
+  mouth.shadow.radius = L.mouthShadowRadius;
+
+  const mouthFill = new THREE.PointLight(0xffffff, 0, 0, 2);
+  mouthFill.position.copy(mouth.position);
+  mouthFill.name = 'fire-light-mouth-fill';
 
   // Weak cool fill: ambient floor + moonlight from the window side (upper
   // right), so the room never goes fully black and, with no fire, the
@@ -81,7 +101,7 @@ export function createFireLight(scene, renderer, { firebox, grate, fireSim }) {
   moon.position.set(5, 3.5, 3); // window side, high
   moon.name = 'moonlight-fill';
 
-  scene.add(deep, mouth, ambient, moon);
+  scene.add(deep, mouth, mouthFill, ambient, moon);
 
   const coolColor = new THREE.Color(L.fireColorCool);
   const hotColor = new THREE.Color(L.fireColorHot);
@@ -120,13 +140,18 @@ export function createFireLight(scene, renderer, { firebox, grate, fireSim }) {
     intensityDeep = L.deepCandela * env * fDeep;
     intensityMouth = L.mouthCandela * env * fMouth;
     deep.intensity = intensityDeep;
-    mouth.intensity = intensityMouth;
+    // The mouth's two halves share one flicker and colour (t012): the
+    // shadow-casting main plus the shadowless fill sum to the old single
+    // light everywhere outside the sign's shadow.
+    mouth.intensity = intensityMouth * (1 - L.mouthFillShare);
+    mouthFill.intensity = intensityMouth * L.mouthFillShare;
 
     // Yellower when hotter: pale amber at the dying end, deep gold roaring.
     const ct = Math.min(Math.max((H - 0.08) / 0.85, 0), 1);
     current.copy(coolColor).lerp(hotColor, ct);
     deep.color.copy(current);
     mouth.color.copy(current);
+    mouthFill.color.copy(current);
   }
 
   // ------------------------------------------------------------- info
@@ -151,11 +176,13 @@ export function createFireLight(scene, renderer, { firebox, grate, fireSim }) {
     return {
       fireIntensity: intensityDeep,
       mouthIntensity: intensityMouth,
+      mouthFillIntensity: mouthFill.intensity,
       // Working-space (linear) components of the fire light's colour.
       fireColor: [current.r, current.g, current.b],
       ambientIntensity: ambient.intensity,
       moonlightIntensity: moon.intensity,
       shadowEnabled: renderer.shadowMap.enabled && deep.castShadow,
+      mouthCastShadow: mouth.castShadow,
       logsCastShadow: sceneFlag('log-', 'castShadow'),
       surfacesReceiveShadow:
         sceneFlag('hearth', 'receiveShadow')

@@ -10,15 +10,17 @@ Facts about the platform learnt during this run, one or two lines each.
   the axis; after `rotateZ(PI/2)` a row's top contact line sits at u = 0.25.
 - (three) `Texture.clone()` shares the image `Source`, so per-mesh
   repeat/offset clones of one canvas texture cost no extra GPU upload.
+- (three) A canvas texture wrapping around one axis should sample its noise
+  periodically on that axis (circle, or a hash shared by opposite edges);
+  tiling the perpendicular axis seams at every tile border.
 - (machine) Exactly coplanar surfaces (an inset plane flush with a box face)
   z-fight into striped moire at grazing angles under ANGLE here; offset them
   ~1 cm.
 - (three) A fullscreen-triangle geometry with a 2-component `position`
   makes computeBoundingSphere() read an out-of-range z (NaN radius); give it
   a 3-component position even if the shader reads xy.
-- (three) `readRenderTargetPixels` on an RGBA32F (FloatType) target fills a
-  Float32Array directly; a HalfFloatType target would need manual half-float
-  decode, so use FloatType for stats/readback targets.
+- (three) `readRenderTargetPixels` fills a Float32Array on RGBA32F;
+  HalfFloatType needs manual decode — use FloatType for stats/readback.
 - (three) `RawShaderMaterial` with `glslVersion: THREE.GLSL3` gets
   `#version 300 es` but no precision or auto-uniform injection; the shader and
   any prepended chunk (shared noise) must each declare their own `precision`,
@@ -31,11 +33,8 @@ Facts about the platform learnt during this run, one or two lines each.
 - (three) CylinderGeometry has three material groups (side, top cap, bottom
   cap); pass a material array to give the cut ends their own texture (end
   grain) instead of the side map.
-- (three) A procedural canvas texture that must wrap around one axis should
-  sample its noise on a circle in that coordinate; tiling the perpendicular
-  axis shows a seam at every tile border unless the pattern is periodic there
-  (share the jitter hash between opposite edges), so tile along one axis only
-  or make both periodic.
+- (three) r187 point-light shadow softness: `LightShadow.radius` scales the
+  PCF Vogel-disk tap offsets, widening the penumbra of a point shadow.
 - (three) `emissiveMap` multiplies the emissive colour: a mostly-black map (a
   crack network) reads as a black lump at low intensity; for an even glow use
   a material clone with `emissiveMap` null.
@@ -57,5 +56,5 @@ Facts about the platform learnt during this run, one or two lines each.
   ulp is ~1e-4, so a ~2e-5 increment rounds back to the same value and the
   map silently freezes (the failure looks like a dead shader, not a precision
   loss).
-- (three) `patch` is a reserved word in GLSL ES 3.0: a fragment-shader local
-  named `patch` fails to compile ("Illegal use of reserved word").
+- (harness) draft-check regions need at least one measure field (e.g.
+  meanMin) even for exploratory probes; a label-only region is rejected.

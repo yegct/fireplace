@@ -136,3 +136,6 @@
 2026-12-13T07:18:31.575Z	t012	phase	phase=plan;secs=1505;in=35376;out=30763;exit=0;steps=24;tools=31;ctxMax=77798;compactions=0;reasoning=0.88;tps=21.7;longestStep=281;checks=3;ppTps=439;srvTps=26.2;drafted=35280;accepted=18176
 2026-12-13T07:18:31.598Z	t012	locked	sha256:4c3babc243b7a4ad8b21ab8991c4ef0ed9f16e38c7eadc3a6a9148df1c55dc17
 2026-12-13T07:18:31.598Z	t012	retired	view=t003-materials;measure=stone%20breast%20reads%20as%20fieldstone
+2026-12-13T07:18:31.882Z	t012	attempt	n=1;base=8ba4eb0f0c820c185f3f406f679583e70b82dad1
+2026-12-13T09:04:31.930Z	t012	phase	phase=implement-1;secs=6360;in=102068;out=104408;exit=0;steps=87;tools=109;ctxMax=204843;compactions=0;reasoning=0.78;tps=17.3;longestStep=663;firstEdit=2041;checks=13;ppTps=398;srvTps=23.1;drafted=114580;accepted=69406
+2026-12-13T09:10:07.628Z	t012	attempt-ended	n=1;result=pass;secs=6360;banked=0;out=scratch/checks/t012/verify-1

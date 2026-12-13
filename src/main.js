@@ -9,6 +9,7 @@ import { createHeat } from './fire/heat.js';
 import { createCoalBed } from './fire/coalbed.js';
 import { createEvents } from './fire/events.js';
 import { createFireLight } from './fire/light.js';
+import { createSign } from './world/sign.js';
 
 // ---------------------------------------------------------------- URL params
 
@@ -90,12 +91,21 @@ const fireLight = createFireLight(scene, renderer, {
   fireSim,
 });
 
+// The hanging sign (t012, DESIGN.md §8): plank on two rope hangers over the
+// firebox; firelit, shadow-casting, swaying as a damped pendulum scaled by H.
+const sign = createSign(scene, {
+  firebox: cabin.fireboxWorld,
+  rng,
+  maxAnisotropy: renderer.capabilities.getMaxAnisotropy(),
+});
+
 // Check-only camera presets (t003): ?cam=wall places the camera close to the
 // log wall right of the breast, on the lit side of the room, for a close read
 // of the log profiles and grooves. ?cam=hearth (t008) puts the camera low in
 // front of the hearth looking into the firebox, where the log shadows the
 // fire light throws are reviewable up close. ?cam=window (t009) faces the
 // window straight on, framed so glass + frame fill most of the view.
+// ?cam=sign (t012) frames the sign with the breast above it.
 const camPreset = query.get('cam');
 if (camPreset === 'wall') {
   camera.position.set(1.8, 0.75, 2.4);
@@ -115,6 +125,13 @@ if (camPreset === 'wall') {
     / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)));
   camera.position.set(cx, cy, Math.max(d, 1.0));
   camera.lookAt(cx, cy, 0);
+  camera.updateMatrixWorld(true);
+} else if (camPreset === 'sign') {
+  // Close on the plank, aimed slightly above its centre so the breast above
+  // it (where the sign's shadow falls) stays in frame.
+  const sc = sign.centerWorld;
+  camera.position.set(sc.x, sc.y - 0.03, sc.z + 2.3);
+  camera.lookAt(sc.x, sc.y + 0.08, sc.z - 0.1);
   camera.updateMatrixWorld(true);
 }
 
@@ -200,6 +217,9 @@ function substepAll(dt) {
   logs.step(dt, { H: heat.H, bedGlow: bed.glow, onSpent: () => bed.feed(0.3) });
   heat.step(dt, logs.state(), bed.glow);
   bed.step(dt, heat.H, simTime);
+  // The sign's damped-pendulum sway (t012): noisy forcing scaled by H, so it
+  // sways slightly more as the fire roars.
+  sign.step(dt, heat.H);
   // Snow accumulation/melting (t011, DESIGN.md §7): the coverage map grows
   // every substep and melts only above the melt threshold, weighted to H.
   cabin.window.snow.update(dt, heat.H);
@@ -347,6 +367,8 @@ window.__demo = {
   // Fire light rig facts (t008, DESIGN §5.6): intensity/color of the firebox
   // lights, the cool fill, and the shadow setup. See tasks/t008/plan.md.
   lightInfo: () => fireLight.info(),
+  // The hanging sign (t012, DESIGN §8): see tasks/t012/plan.md.
+  signInfo: () => sign.info(),
   // Debug (t008): what the deep fire light's shadow rays hit on the way to
   // points on the hearth top — confirms which logs/grate can shadow it.
   shadowDebug() {
