@@ -164,3 +164,6 @@
 2026-12-13T11:43:19.331Z	t014	started	est=2;base=2b1818a572a8ce9a937ce2faf383d0199d26feb9;title=Controls, keyboard overlay and debug overlay
 2026-12-13T12:41:37.449Z	t014	phase	phase=plan;secs=3498;in=87406;out=61666;exit=0;steps=33;tools=44;ctxMax=130292;compactions=0;reasoning=0.9;tps=18.8;longestStep=831;checks=4;ppTps=454;srvTps=24.8;drafted=73020;accepted=40020
 2026-12-13T12:41:37.469Z	t014	locked	sha256:368975ef7d2181d92226a917dcfc3c068ddf37faead494a348d0f45540ba7ba3
+2026-12-13T12:41:37.776Z	t014	attempt	n=1;base=2ad602b81f880d7292fc16398b639afba30b6ce3
+2026-12-13T13:13:21.857Z	t014	phase	phase=implement-1;secs=1904;in=44268;out=38237;exit=0;steps=43;tools=54;ctxMax=94072;compactions=0;reasoning=0.7;tps=21.4;longestStep=414;firstEdit=690;checks=4;ppTps=427;srvTps=32.1;drafted=37470;accepted=25050
+2026-12-13T13:20:08.181Z	t014	attempt-ended	n=1;result=pass;secs=1904;banked=0;out=scratch/checks/t014/verify-1

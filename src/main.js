@@ -11,6 +11,8 @@ import { createEvents } from './fire/events.js';
 import { createFireLight } from './fire/light.js';
 import { createSign } from './world/sign.js';
 import { createPostPipeline } from './post/pipeline.js';
+import { createOverlays } from './ui/overlays.js';
+import { createControls } from './ui/controls.js';
 
 // ---------------------------------------------------------------- URL params
 
@@ -152,6 +154,12 @@ const post = createPostPipeline(renderer, {
 
 // ---------------------------------------------------------------- layout
 
+// The DOM overlays (t014, DESIGN.md §9): the keyboard-help panel (shown at
+// load, any key dismisses it, H/Enter bring it back) and the debug panel
+// (D). They live in one container anchored to the 16:9 stage rect below, so
+// the letterbox bars never carry a panel at any viewport aspect.
+const overlays = createOverlays();
+
 // The stage is the largest 16:9 rect that fits the viewport; the canvas is
 // the whole viewport and the present pass draws the stage into the 16:9 rect,
 // barring the rest with the dark cabin-wall colour (discussion.md: classic
@@ -177,6 +185,12 @@ function layout() {
     right: (vw - sw) / 2,
   };
   post.resize(vw, vh);
+  // The overlay container covers exactly the stage rect; its font size
+  // scales the panels with the stage so their fractions stay fixed.
+  overlays.layout(
+    { left: letterbox.left, top: letterbox.top, width: sw, height: sh },
+    Math.max(9, sh / 46),
+  );
 }
 window.addEventListener('resize', layout);
 layout();
@@ -190,6 +204,16 @@ layout();
 let simTime = 0;
 let frameCount = 0;
 let firstFrameDrawn = false;
+
+// Controls (t014, DESIGN.md §9): the key router lives in ui/controls.js —
+// it owns the timescale (1x-32x, scaled by [ and ]) and the mute flag (the
+// sound itself arrives with t017). The fps is an EMA over real frame
+// deltas, shown in the debug overlay and probeable through state().
+const controls = createControls({
+  overlays,
+  onAddLog: () => logs.addLog(),
+});
+let fpsEma = 0;
 
 // The sim domain maps onto the firebox opening plus headroom above it (the
 // flame planes in t005 sample the same mapping): world (x, y) -> sim uv.
@@ -256,16 +280,6 @@ function runWarp(seconds) {
   for (let i = 0; i < steps; i++) substepAll(dt);
 }
 
-// Space / L place a log in the next free grate slot (ignored when all three
-// are full). The keyboard overlay that gates these keys arrives with t014.
-window.addEventListener('keydown', (e) => {
-  if (e.repeat) return;
-  if (e.code === 'Space' || e.code === 'KeyL') {
-    e.preventDefault();
-    logs.addLog();
-  }
-});
-
 // ?preset= chooses the honest initial state (logs, H, coal bed); the prewarm
 // then runs the same coupled model so the first frame already shows an
 // established fire at that state instead of a ramp-up (§10 opening: two
@@ -299,10 +313,18 @@ let accumulator = 0;
 
 function frameLoop(now) {
   requestAnimationFrame(frameLoop);
-  const dtReal = Math.min((now - lastNow) / 1000, CONFIG.time.maxDeltaSeconds);
+  const dtRaw = (now - lastNow) / 1000;
+  const dtReal = Math.min(dtRaw, CONFIG.time.maxDeltaSeconds);
   lastNow = now;
+  // fps EMA over real frame deltas (a measurement only: under harness=1 it
+  // never advances the simulation).
+  if (dtRaw > 1e-4 && dtRaw < 1) {
+    const inst = 1 / dtRaw;
+    fpsEma = fpsEma > 0 ? fpsEma + (inst - fpsEma) * 0.08 : inst;
+  }
   if (!harnessMode) {
-    accumulator += dtReal;
+    // The timescale scales how fast simulated time moves in real time too.
+    accumulator += dtReal * controls.timescale;
     let steps = 0;
     const cap = CONFIG.time.maxSubStepsPerFrame;
     while (accumulator >= CONFIG.time.step && steps < cap) {
@@ -323,10 +345,24 @@ function frameLoop(now) {
   // The whole post chain (t013): scene -> HDR target -> haze -> bloom ->
   // present (tone map, vignette, grain, letterbox).
   post.render({ simTime, H: heat.H, temp: fireSim.scalarTexture });
+  // The debug panel's values (t014): throttled inside, skipped while hidden.
+  overlays.updateDebug({
+    fps: fpsEma,
+    timescale: controls.timescale,
+    H: heat.H,
+    snow: cabin.window.snow.state().coverage,
+    simRes: fireSim.info().res,
+    logs: logs.state(),
+  });
   frameCount++;
   firstFrameDrawn = true;
 }
 requestAnimationFrame(frameLoop);
+
+// §9: the keyboard overlay is shown when the page opens. Adding the class on
+// the first animation frame lets the 300 ms fade run from the panel's
+// initial opacity 0 instead of snapping.
+requestAnimationFrame(() => overlays.showHelp());
 
 // ---------------------------------------------------------------- test contract
 
@@ -334,8 +370,10 @@ window.__demo = {
   get ready() { return firstFrameDrawn; },
   get frame() { return frameCount; },
   // Advance the simulation by `seconds` in fixed 1/60 substeps, then draw.
+  // The timescale ([ and ]) multiplies how much simulated time a step moves:
+  // step(s) advances s*timescale sim seconds (fixed dt, more substeps).
   step(seconds) {
-    advanceSimulation(seconds);
+    advanceSimulation(seconds * controls.timescale);
     flames.setSimTextures(fireSim.scalarTexture, fireSim.velocityTexture);
     flames.setTime(simTime);
     fireLight.update(simTime, heat.H);
@@ -375,10 +413,22 @@ window.__demo = {
       // (thickness 0..1), the sill heap level, and the melt runnel activity
       // (0..1, exactly 0 when dry).
       snow: cabin.window.snow.state(),
+      // Controls (t014, DESIGN.md §9): overlay visibility, the 1x-32x
+      // timescale, the measured fps and the mute flag.
+      helpShown: overlays.helpShown,
+      debugShown: overlays.debugShown,
+      timescale: controls.timescale,
+      fps: Math.round(fpsEma * 10) / 10,
+      muted: controls.muted,
       params: { seed, warp, preset, quality },
       letterbox: { ...letterbox },
     };
   },
+  // The timescale control ([ and ]), clamped to 1x-32x.
+  setTimescale: (x) => controls.setTimescale(x),
+  // Audio state (the sound graph itself arrives with t017; the muted flag
+  // and the starting gesture rule are §9/§5.8 now).
+  audio: () => ({ running: false, muted: controls.muted }),
   // Mean brightness of the flame field: the downsampled readback of the sim's
   // temperature (what the fire light follows; see tasks/t008).
   fireBrightness: () => fireSim.info().meanTemp,

@@ -1,0 +1,81 @@
+// The keyboard controls (t014, DESIGN.md §9): the demo's one key listener.
+// While the help overlay is showing, ANY key only dismisses it — that
+// keypress does nothing else — and the other controls take effect only once
+// it is hidden. H/Enter bring the overlay back at any time. [ and ] step the
+// timescale (1x-32x, doubling/halving); D toggles the debug overlay; F
+// toggles fullscreen; M toggles the mute flag (the sound graph itself
+// arrives with t017). Browser-level combos (ctrl/meta/alt) are left alone.
+
+import { CONFIG } from '../config.js';
+
+const TIMESCALE_MIN = 1;
+const TIMESCALE_MAX = 32;
+
+function toggleFullscreen() {
+  try {
+    if (document.fullscreenElement) {
+      const p = document.exitFullscreen();
+      if (p && p.catch) p.catch(() => {});
+    } else {
+      const p = document.documentElement.requestFullscreen();
+      if (p && p.catch) p.catch(() => {});
+    }
+  } catch { /* headless or disallowed: stay windowed */ }
+}
+
+export function createControls({ overlays, onAddLog }) {
+  let timescale = 1;
+  let muted = CONFIG.audio.mutedByDefault;
+
+  function setTimescale(x) {
+    const v = Number(x);
+    timescale = Math.min(TIMESCALE_MAX,
+      Math.max(TIMESCALE_MIN, Number.isFinite(v) ? v : 1));
+    return timescale;
+  }
+
+  window.addEventListener('keydown', (e) => {
+    if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+    const code = e.code;
+    if (overlays.helpShown) {
+      // Any keypress only dismisses the overlay; it does nothing else.
+      if (code === 'Space' || code === 'Enter') e.preventDefault();
+      overlays.hideHelp();
+      return;
+    }
+    switch (code) {
+      case 'Space':
+      case 'KeyL':
+        e.preventDefault();
+        onAddLog();
+        break;
+      case 'KeyF':
+        toggleFullscreen();
+        break;
+      case 'KeyM':
+        muted = !muted;
+        break;
+      case 'KeyD':
+        overlays.toggleDebug();
+        break;
+      case 'BracketRight':
+        setTimescale(timescale * 2);
+        break;
+      case 'BracketLeft':
+        setTimescale(timescale / 2);
+        break;
+      case 'KeyH':
+      case 'Enter':
+        overlays.showHelp();
+        break;
+      default:
+        break;
+    }
+  });
+
+  return {
+    get timescale() { return timescale; },
+    get muted() { return muted; },
+    setTimescale,
+  };
+}
