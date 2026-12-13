@@ -1,0 +1,74 @@
+{
+  "views": [
+    {
+      "name": "embers-burning",
+      "query": "seed=42",
+      "keep": true,
+      "actions": [
+        {"press": "KeyQ"},
+        {"step": 10},
+        {"js": "window.__c0 = window.__demo.state().emberCount ?? window.__demo.emberInfo?.().count ?? -1"},
+        {"js": "window.__demo.addLog()"},
+        {"step": 2},
+        {"js": "window.__c1 = window.__demo.state().emberCount ?? window.__demo.emberInfo?.().count ?? -1"},
+        {"step": 60},
+        {"js": "window.__c2 = window.__demo.state().emberCount ?? window.__demo.emberInfo?.().count ?? -1"}
+      ],
+      "probes": [
+        {"label": "the burning fire keeps embers alive",
+         "js": "window.__c0 >= 20", "truthy": true},
+        {"label": "the landing spark burst adds embers on top of the steady count",
+         "js": "window.__c1 > window.__c0", "truthy": true},
+        {"label": "the fed fire keeps more embers alive as its H rises",
+         "js": "window.__c2 > window.__c0", "truthy": true},
+        {"label": "the fed fire is hotter than before (H actually rose)",
+         "js": "window.__demo.state().H > 0.7", "truthy": true}
+      ],
+      "regions": [
+        {"label": "the fire is still blazing through the ember run",
+         "x0": 0.24, "y0": 0.46, "x1": 0.56, "y1": 0.76,
+         "minDiff": [[0, 2, 30]], "meanMin": [100, 70, 30]}
+      ]
+    },
+    {
+      "name": "embers-close",
+      "query": "seed=42&cam=hearth",
+      "keep": true,
+      "actions": [
+        {"press": "KeyQ"},
+        {"step": 6}
+      ],
+      "probes": [
+        {"label": "embers are alive in the close view",
+         "js": "(window.__demo.state().emberCount ?? window.__demo.emberInfo?.().count ?? -1) > 0",
+         "truthy": true}
+      ],
+      "regions": [
+        {"label": "the close view shows flames and logs, textured",
+         "x0": 0.10, "y0": 0.30, "x1": 0.90, "y1": 0.95, "minTexture": 0.03},
+        {"label": "the flame core stands out from the dark surround of the close view",
+         "x0": 0.30, "y0": 0.45, "x1": 0.70, "y1": 0.85,
+         "brighterThan": {"x0": 0.02, "y0": 0.02, "x1": 0.10, "y1": 0.10, "by": 20}}
+      ]
+    },
+    {
+      "name": "embers-cold",
+      "query": "seed=42&preset=cold",
+      "actions": [
+        {"press": "KeyQ"},
+        {"step": 10}
+      ],
+      "probes": [
+        {"label": "the room is cold (no logs burning)",
+         "js": "window.__demo.state().H < 0.25", "truthy": true},
+        {"label": "embers stay sparse without a fire",
+         "js": "(window.__demo.state().emberCount ?? window.__demo.emberInfo?.().count ?? -1) < 150",
+         "truthy": true}
+      ],
+      "regions": [
+        {"label": "the cold hearth is still drawn, not crushed to black",
+         "x0": 0.20, "y0": 0.78, "x1": 0.60, "y1": 0.87, "meanMin": [1, 1, 1]}
+      ]
+    }
+  ]
+}

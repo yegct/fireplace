@@ -172,3 +172,6 @@
 2026-12-13T13:25:29.971Z	t014	accepted	attempt=1;secs=1904;est=2
 2026-12-13T13:29:35.614Z	t014	phase	phase=replan;secs=244;in=26256;out=5987;exit=0;steps=9;tools=16;ctxMax=31787;compactions=0;reasoning=0.82;tps=31;longestStep=64;checks=0;ppTps=536;srvTps=30.9;drafted=5930;accepted=3560
 2026-12-13T13:29:35.631Z	t014	replanned	added=0;dropped=0;notes=
+2026-12-13T13:29:35.860Z	t015	started	est=2;base=bcd8205fb4017421599d0a770b307fc358ccdea3;title=Ember particle system
+2026-12-13T13:52:59.445Z	t015	phase	phase=plan;secs=1404;in=43255;out=29831;exit=0;steps=31;tools=40;ctxMax=84476;compactions=0;reasoning=0.86;tps=24;longestStep=261;checks=2;ppTps=445;srvTps=27.4;drafted=33170;accepted=17920
+2026-12-13T13:52:59.463Z	t015	locked	sha256:c98d4d7536f845feeb3bcc4833a07b9175e6e3313288367c70e34c73e06a7c09
