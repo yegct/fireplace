@@ -1,14 +1,5 @@
 # Worklist
 
-## t008: The fire as a light source
-
-Estimate: 2.5 h
-Depends on: t002, t007
-
-Implement DESIGN.md §5.6: one or two warm point lights in the firebox whose intensity comes from a low-frequency readback of a downsampled flame target plus multi-octave flicker, scaled by H and yellower when hotter; that light casts shadows (logs, grate, later the sign) across the hearth, surround and wall so they dance; cabin walls, mantel and glass receive the warm light; the window's outdoor view stays cool; a weak cool ambient/moonlight fill keeps the room from ever going fully black, and with no fire the window reads brighter relative to the room.
-
-Done: probes show light intensity tracking H (roaring floods, one log leaves corners dark); screenshots show warm flickering light on the shell with visible log shadows on the hearth and a cold blue window.
-
 ## t009: Window frame, glass and the outdoors
 
 Estimate: 2.5 h
