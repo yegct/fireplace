@@ -1,14 +1,5 @@
 # Worklist
 
-## t009: Window frame, glass and the outdoors
-
-Estimate: 2.5 h
-Depends on: t002
-
-Build the window per DESIGN.md §7: timber frame with mullions (2x3 panes) and sill in the wall opening, glass, and an "outdoors" scene rendered to its own small offscreen target and shown through the glass: dark blue-violet night sky, a hint of moonlight, soft distant pine silhouettes and a faint horizon glow. The outdoor view stays cool and blue regardless of the fire, giving the warm-inside/cold-outside contrast.
-
-Done: screenshots show a framed window upper-right with a believable night outdoors behind the glass, distinctly cooler than the firelit room; probes confirm the outdoor target renders and updates.
-
 ## t010: Falling snow
 
 Estimate: 2 h
