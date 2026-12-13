@@ -14,6 +14,11 @@ audio. This file is the technical plan; `worklist.md` turns it into tasks.
 - `config.js` — the one CONFIG object: every tunable (burn times, H time
   constants, melt threshold, snow rates, sim params, light intensities,
   quality tiers, prewarm length) plus the active quality tier.
+- `quality.js` — the adaptive-quality ladder: `?quality=` forces a tier; the
+  auto scaler samples real rAF deltas (dropping those spanning a harness
+  `step()`/`?warp=` call), keeps a 90-sample median and steps the tier down
+  (cooldown, fresh window, floor at the lowest tier, never up) when it exceeds
+  the frame budget; applies a tier via `applyQualityTier()` in main.js.
 - `prng.js` — seeded mulberry32 + helpers; seeds sim noise offsets, events,
   snow noise and sway (never layout or textures).
 - `stage.js` — renderer setup, the fixed 16:9 design stage, resize/letterbox
@@ -213,11 +218,13 @@ happen in the present pass because everything into a render target is linear
 
 - Quality tiers 0–3 in config: bloom resolution, Jacobi iterations
   (20→12→8), sim resolution (256x192 → 192x144 → 128x96), ember count,
-  shadow map size/off. The ladder plumbing exists from the start: every
-  heavy task reads its knobs from the active tier (sim passes from t004,
-  bloom from t013), with conservative defaults and margin. An auto-scaler
-  (late task) steps the tier down when median frame time exceeds budget.
-  The fire is never dropped to recover frame time.
+  shadow map size/off. Every module reads its knobs from the active tier and
+  resizes live (sim resamples its fields on `setResolution`, ember pool and
+  bloom chain rebuild, shadow maps dispose + null to resize), so a ladder
+  step never restarts the fire. `quality.js`'s auto scaler steps the tier
+  down when the 90-sample median frame time exceeds the 16.7 ms budget.
+  The fire is never dropped to recover frame time. `state().quality` reports
+  the tier name (high/medium/low); `qualityInfo()` exposes all knobs.
 
 ## URL parameters (documented for checks)
 
