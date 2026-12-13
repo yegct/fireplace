@@ -1,0 +1,65 @@
+{
+  "views": [
+    {
+      "name": "window-night",
+      "query": "seed=42",
+      "keep": true,
+      "frameTime": true,
+      "actions": [
+        {"js": "window.__ow0 = window.__demo.windowInfo?.().outdoors.renders"},
+        {"step": 2}
+      ],
+      "probes": [
+        {"label": "the outdoors scene renders to its own offscreen target",
+         "js": "(() => { const o = window.__demo.windowInfo?.().outdoors; return !!o && o.rendered === true && o.targetSize[0] > 0; })()",
+         "truthy": true},
+        {"label": "the outdoor target keeps rendering as time advances",
+         "js": "window.__demo.windowInfo?.().outdoors.renders > window.__ow0",
+         "truthy": true},
+        {"label": "the outdoors is lit on its own, not by the fire",
+         "js": "window.__demo.windowInfo?.().outdoors.fireLit === false",
+         "truthy": true}
+      ],
+      "regions": [
+        {"label": "the window glass shows a cool blue night",
+         "x0": 0.72, "y0": 0.10, "x1": 0.90, "y1": 0.36,
+         "minDiff": [[2, 0, 10]]},
+        {"label": "frame and mullions give the window structure",
+         "x0": 0.70, "y0": 0.06, "x1": 0.94, "y1": 0.40,
+         "minTexture": 0.03},
+        {"label": "the room beside it stays warm from the fire",
+         "x0": 0.72, "y0": 0.50, "x1": 0.96, "y1": 0.78,
+         "minDiff": [[0, 2, 8]]}
+      ]
+    },
+    {
+      "name": "window-close",
+      "query": "seed=42&cam=window",
+      "keep": true,
+      "actions": [
+        {"js": "window.__ow0 = window.__demo.windowInfo?.().outdoors.renders"},
+        {"step": 2}
+      ],
+      "probes": [
+        {"label": "the window has glass, a sill and mullion bars dividing it into panes",
+         "js": "(() => { const w = window.__demo.windowInfo?.(); return !!w && w.glass === true && w.sill === true && w.panes[0] >= 2 && w.panes[1] >= 2 && w.panes[0] * w.panes[1] >= 6; })()",
+         "truthy": true},
+        {"label": "the glass shows the offscreen outdoors target",
+         "js": "window.__demo.windowInfo?.().glassShowsOutdoors === true",
+         "truthy": true},
+        {"label": "the outdoor target renders and updates",
+         "js": "(() => { const o = window.__demo.windowInfo?.().outdoors; return !!o && o.rendered === true && o.renders > window.__ow0; })()",
+         "truthy": true}
+      ],
+      "regions": [
+        {"label": "the close view shows the night outdoors behind the glass",
+         "x0": 0.25, "y0": 0.25, "x1": 0.75, "y1": 0.75,
+         "minDiff": [[2, 0, 10]],
+         "minTexture": 0.05},
+        {"label": "the close view is not a black hole",
+         "x0": 0.10, "y0": 0.10, "x1": 0.90, "y1": 0.90,
+         "meanMin": [4, 5, 8]}
+      ]
+    }
+  ]
+}

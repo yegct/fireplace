@@ -99,3 +99,6 @@
 2026-12-13T01:37:15.687Z	t008	accepted	attempt=1;secs=7080;est=2.5
 2026-12-13T01:41:00.150Z	t008	phase	phase=replan;secs=224;in=25896;out=5272;exit=0;steps=12;tools=19;ctxMax=30564;compactions=0;reasoning=0.79;tps=30.8;longestStep=56;checks=0;ppTps=522;srvTps=30.5;drafted=5060;accepted=3133
 2026-12-13T01:41:00.173Z	t008	replanned	added=0;dropped=0;notes=
+2026-12-13T01:41:00.407Z	t009	started	est=2.5;base=e97a42ba1f5814e8815359c4d8a289c7f9bf33e0;title=Window frame, glass and the outdoors
+2026-12-13T01:56:05.609Z	t009	phase	phase=plan;secs=905;in=35350;out=18147;exit=0;steps=16;tools=22;ctxMax=65507;compactions=0;reasoning=0.86;tps=22;longestStep=167;checks=1;ppTps=458;srvTps=27.6;drafted=19950;accepted=11025
+2026-12-13T01:56:05.628Z	t009	locked	sha256:065e1c4263ecc44aa51112eaef28beda0cbcef518fec9daa01a749beffcf3f23
