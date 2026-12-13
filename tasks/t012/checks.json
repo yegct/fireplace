@@ -1,0 +1,93 @@
+{
+  "views": [
+    {
+      "name": "sign-room",
+      "query": "seed=42",
+      "keep": true,
+      "actions": [
+        {"step": 2}
+      ],
+      "probes": [
+        {"label": "the sign exists in the scene",
+         "js": "window.__demo.signInfo?.().exists === true",
+         "truthy": true},
+        {"label": "the plank hangs on two hangers",
+         "js": "(window.__demo.signInfo?.().hangers ?? 0) === 2",
+         "truthy": true},
+        {"label": "the lettering reads Merry Christmas",
+         "js": "(() => { const t = window.__demo.signInfo?.().text || ''; return /merry/i.test(t) && /christmas/i.test(t); })()",
+         "truthy": true},
+        {"label": "the lettering is drawn to a canvas texture",
+         "js": "(() => { const s = window.__demo.signInfo?.().texture || []; return s[0] >= 128 && s[1] >= 64; })()",
+         "truthy": true},
+        {"label": "the plank is a lit material, not unlit",
+         "js": "['MeshStandardMaterial', 'MeshLambertMaterial', 'MeshPhongMaterial'].includes(window.__demo.signInfo?.().materialType ?? '')",
+         "truthy": true},
+        {"label": "the plank casts a shadow from the fire light",
+         "js": "window.__demo.signInfo?.().castShadow === true",
+         "truthy": true},
+        {"label": "the fire light's shadow map is on",
+         "js": "window.__demo.lightInfo?.().shadowEnabled === true",
+         "truthy": true}
+      ],
+      "regions": [
+        {"label": "the sign hangs over the breast, drawn and textured",
+         "x0": 0.22, "y0": 0.06, "x1": 0.58, "y1": 0.30,
+         "minTexture": 0.03,
+         "meanMin": [8, 6, 5]}
+      ]
+    },
+    {
+      "name": "sign-close",
+      "query": "seed=42&cam=sign",
+      "keep": true,
+      "actions": [
+        {"step": 2}
+      ],
+      "probes": [
+        {"label": "the lettering is laid out on one or two lines",
+         "js": "(() => { const n = window.__demo.signInfo?.().lines ?? 0; return n >= 1 && n <= 2; })()",
+         "truthy": true}
+      ],
+      "regions": [
+        {"label": "the plank face up close shows lettering and grain, warm-lit and not blown out",
+         "x0": 0.2, "y0": 0.25, "x1": 0.8, "y1": 0.75,
+         "minTexture": 0.05,
+         "minDiff": [[0, 2, 8]],
+         "meanMax": [235, 235, 235]},
+        {"label": "the breast around the plank is still drawn",
+         "x0": 0.05, "y0": 0.05, "x1": 0.95, "y1": 0.95,
+         "meanMin": [6, 5, 4]}
+      ]
+    },
+    {
+      "name": "sign-sway",
+      "query": "seed=42&preset=cold",
+      "actions": [
+        {"js": "window.__t2 = window.__demo.signInfo?.().sway?.theta ?? 0;"},
+        {"step": 40},
+        {"js": "window.__a0 = window.__demo.signInfo?.().sway?.amp ?? 0; window.__t2 = window.__demo.signInfo?.().sway?.theta ?? 0;"},
+        {"js": "window.__demo.addLog(); window.__demo.addLog(); window.__demo.addLog();"},
+        {"step": 100},
+        {"js": "window.__a1 = window.__demo.signInfo?.().sway?.amp ?? 0; window.__t3 = window.__demo.signInfo?.().sway?.theta ?? 0;"}
+      ],
+      "probes": [
+        {"label": "the roaring fire sways the sign further than the quiet one",
+         "js": "window.__a1 > 3 * window.__a0 + 0.001",
+         "truthy": true},
+        {"label": "the pendulum keeps moving while the fire burns",
+         "js": "Math.abs(window.__t3 - window.__t2) > 0.001",
+         "truthy": true},
+        {"label": "the fire actually reached roaring strength",
+         "js": "window.__demo.state().H > 0.8",
+         "truthy": true}
+      ],
+      "regions": [
+        {"label": "the sign is still drawn over the breast at the end",
+         "x0": 0.22, "y0": 0.06, "x1": 0.58, "y1": 0.30,
+         "minTexture": 0.03,
+         "meanMin": [8, 6, 5]}
+      ]
+    }
+  ]
+}
