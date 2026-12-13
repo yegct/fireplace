@@ -97,3 +97,5 @@
 2026-12-13T01:37:14.012Z	t008	phase	phase=verdict-1;secs=321;in=27201;out=6971;exit=0;steps=5;tools=7;ctxMax=30473;compactions=0;reasoning=0.84;tps=26.2;longestStep=144;checks=0;ppTps=515;srvTps=25.5;drafted=4710;accepted=2204
 2026-12-13T01:37:14.013Z	t008	verdict	n=1;result=accept
 2026-12-13T01:37:15.687Z	t008	accepted	attempt=1;secs=7080;est=2.5
+2026-12-13T01:41:00.150Z	t008	phase	phase=replan;secs=224;in=25896;out=5272;exit=0;steps=12;tools=19;ctxMax=30564;compactions=0;reasoning=0.79;tps=30.8;longestStep=56;checks=0;ppTps=522;srvTps=30.5;drafted=5060;accepted=3133
+2026-12-13T01:41:00.173Z	t008	replanned	added=0;dropped=0;notes=

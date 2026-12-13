@@ -230,6 +230,10 @@ happen in the present pass because everything into a render target is linear
   - `snowy` — no logs plus heavy snow coverage (accumulation state).
   - `cold` — no logs, light dusting, faint ember glow only.
 - `quality=<low|medium|high>` — force a quality tier (default auto).
+- `cam=<name>` — check-only camera presets (the design camera never moves):
+  `wall` (t003) close to the log wall, `hearth` (t008) low in front of the
+  hearth looking into the firebox, where the log shadows on the hearth top
+  are reviewable.
 
 ## window.__demo surface
 
@@ -245,7 +249,13 @@ happen in the present pass because everything into a render target is linear
 - `flameInfo()` — flame rendering design facts: layer list, additive flags,
   per-layer intensities, blackbody LUT size, soot blending/opacity and
   `placeholderRemoved` (t004's debug plane is gone).
-- `camera()` — `{ position: [x,y,z] }` (fixed; exposed for completeness).
+- `camera()` — `{ position: [x,y,z] }` (the fixed design camera, or the
+  position of a `?cam=` preset).
+- `lightInfo()` — fire light state (t008): `fireIntensity`, `fireColor`
+  (working components), `ambientIntensity`, `shadowEnabled`,
+  `logsCastShadow`, `surfacesReceiveShadow`, plus tuning extras.
+- `shadowDebug()` — raycasts the deep fire light's shadow rays; debugging
+  aid for what the shadow map sees.
 - `addLog()` — same effect as the Space/L key (returns whether it landed).
 - `setTimescale(x)` — 1–32, same as `[`/`]`.
 - `audio()` — `{ running, muted }`.
