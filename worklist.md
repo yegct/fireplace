@@ -1,14 +1,5 @@
 # Worklist
 
-## t012: The "Merry Christmas" sign
-
-Estimate: 2 h
-Depends on: t002, t007
-
-Add the sign per DESIGN.md §8: a weathered wooden plank on two short rope or chain hangers, hung above the fireplace and centred over it, with "Merry Christmas" lettering drawn to a canvas texture in a generic serif stack (one or two lines — whichever is larger and more legible within the plank — hand-distressed with paint wear and grain showing through; hand-drawn lettering if the fallback font looks wrong). It is a little sign: it receives the fire's warm flickering light and casts a soft shadow on the wall, and it sways as a damped pendulum with small noisy forcing scaled by H, so it sways slightly more when the fire roars.
-
-Done: probes show the sign exists and its sway amplitude grows with H; screenshots show legible lettering, warm firelight on the plank and a soft wall shadow.
-
 ## t013: Post-processing: bloom, tone mapping, heat haze, letterbox present
 
 Estimate: 2.5 h
