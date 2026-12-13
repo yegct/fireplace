@@ -167,3 +167,6 @@
 2026-12-13T12:41:37.776Z	t014	attempt	n=1;base=2ad602b81f880d7292fc16398b639afba30b6ce3
 2026-12-13T13:13:21.857Z	t014	phase	phase=implement-1;secs=1904;in=44268;out=38237;exit=0;steps=43;tools=54;ctxMax=94072;compactions=0;reasoning=0.7;tps=21.4;longestStep=414;firstEdit=690;checks=4;ppTps=427;srvTps=32.1;drafted=37470;accepted=25050
 2026-12-13T13:20:08.181Z	t014	attempt-ended	n=1;result=pass;secs=1904;banked=0;out=scratch/checks/t014/verify-1
+2026-12-13T13:25:27.485Z	t014	phase	phase=verdict-1;secs=316;in=28459;out=7899;exit=0;steps=16;tools=17;ctxMax=36179;compactions=0;reasoning=0.74;tps=32.1;longestStep=108;checks=0;ppTps=466;srvTps=32.1;drafted=7130;accepted=4540
+2026-12-13T13:25:27.485Z	t014	verdict	n=1;result=accept
+2026-12-13T13:25:29.971Z	t014	accepted	attempt=1;secs=1904;est=2

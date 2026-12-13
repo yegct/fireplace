@@ -1,14 +1,5 @@
 # Worklist
 
-## t014: Controls, keyboard overlay and debug overlay
-
-Estimate: 2 h
-Depends on: t007, t011
-
-Implement DESIGN.md §9: a translucent keyboard-help overlay styled to the cabin (warm text on dark wood), shown when the page opens, listing Space/L, F, M, D, H/Enter; pressing any key hides it (300 ms fade) and that keypress does nothing else; H or Enter brings it back any time. It sits low in a corner so it never covers the fire, window or sign more than necessary. The `D` debug overlay shows FPS, per-log slot/phase/mass, H, snow coverage, sim resolution and the timescale, adjusted with `[` and `]` from 1x to 32x. `F` toggles fullscreen; `M` toggles a muted flag (sound itself arrives in t017).
-
-Done: probes show the overlay visible at load, dismissed by a keypress that has no other effect (log count unchanged), back on H; the debug overlay toggles with D and the timescale control changes the simulation speed.
-
 ## t015: Ember particle system
 
 Estimate: 2 h
