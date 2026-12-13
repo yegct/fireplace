@@ -182,3 +182,6 @@
 2026-12-13T15:54:43.283Z	t015	verdict	n=1;result=accept
 2026-12-13T15:54:45.116Z	t015	accepted	attempt=1;secs=5999;est=2
 2026-12-13T15:54:46.258Z	-	note	002-20261213-075114-note.md
+2026-12-13T15:57:52.973Z	t015	phase	phase=replan;secs=186;in=21698;out=4105;exit=0;steps=12;tools=15;ctxMax=25248;compactions=0;reasoning=0.52;tps=29.1;longestStep=27;checks=0;ppTps=518;srvTps=29.3;drafted=3890;accepted=2250
+2026-12-13T15:57:52.994Z	t018	added	source=replan+notes;after=t015
+2026-12-13T15:57:52.994Z	t015	replanned	added=1;dropped=0;notes=002-20261213-075114-note.md
