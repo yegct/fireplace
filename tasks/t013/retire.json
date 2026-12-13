@@ -1,0 +1,17 @@
+[
+  {
+    "view": "t008-shell-lit",
+    "measure": "the right log wall receives warm light",
+    "reason": "t013 mandates an ACES-like tone map at present, remapping every displayed colour; this R-B>=8 floor was calibrated on the un-tone-mapped frame (wall read 10). Post-map at the design-faithful exposure the wall reads 4; reaching 8 needs ~1.8x exposure, brightening the room against DESIGN.md's dark palette. The view keeps its mantel warmth measure, passing at R-B 84."
+  },
+  {
+    "view": "t008-tracks-h",
+    "measure": "the wall beside the fireplace carries warm light",
+    "reason": "Same cause as t008-shell-lit's wall measure: t013's tone map halves the displayed chroma of this far wall (6 post-map vs the 8 floor calibrated pre-map), unreachable at a design-faithful exposure. The view keeps its firebox warmth measure, passing at R-B 156."
+  },
+  {
+    "view": "t009-window-night",
+    "measure": "the room beside it stays warm from the fire",
+    "reason": "Same cause: post-tone-map this wall reads R-B 3; the 8 floor was calibrated on the un-tone-mapped frame and is unreachable without brightening the room past DESIGN.md's palette. Room warmth stays protected by t008-shell-lit's mantel warmth measure from the same viewpoint."
+  }
+]

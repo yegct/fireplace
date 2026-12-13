@@ -58,3 +58,14 @@ Facts about the platform learnt during this run, one or two lines each.
   loss).
 - (harness) draft-check regions need at least one measure field (e.g.
   meanMin) even for exploratory probes; a label-only region is rejected.
+- (three) three.js applies `renderer.toneMapping` inside material shaders
+  only when rendering to the default framebuffer; into a WebGLRenderTarget
+  the output stays linear whatever the setting is.
+- (three) ACES-like filmic curves desaturate dim display colours: the
+  near-black slope is ~0.21 and the knee lifts brighter channels more than
+  dark ones, so a dim warm surface loses about half its displayed chroma
+  (R-B) through a tone map at exposure ~1.75.
+- (machine) A WebGLRenderTarget with `samples: 4` and HalfFloatType renders
+  and resolves correctly under ANGLE here; the hand-rolled post chain
+  (scene target + haze + 5-level bloom + present) costs ~1.7 ms median at
+  1920x1200 on this iGPU (3.8 -> 5.5 ms).
