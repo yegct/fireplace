@@ -155,6 +155,37 @@ export function createFireLight(scene, renderer, { firebox, grate, fireSim }) {
   }
 
   // ------------------------------------------------------------- info
+  // Shadow map sizes are live so the quality ladder (t016) can shrink them
+  // (a ladder step disposes the map; r187's WebGLShadowMap recreates it at
+  // the new size when shadow.map is null) or turn shadows off entirely. The
+  // fire keeps burning at every tier — only the shadows follow the ladder.
+  let deepSize = L.shadowMapSize;
+  let mouthSize = L.mouthShadowMapSize;
+
+  function setShadowMapSize(size) {
+    const s = Math.max(0, Math.round(size));
+    if (s === 0) {
+      deep.castShadow = false;
+      mouth.castShadow = false;
+      deepSize = 0;
+      mouthSize = 0;
+      return;
+    }
+    const dm = Math.max(128, s);
+    const mm = Math.max(128, Math.min(L.mouthShadowMapSize, s >> 1));
+    if (dm !== deepSize) {
+      deep.shadow.mapSize.setScalar(dm);
+      if (deep.shadow.map) { deep.shadow.map.dispose(); deep.shadow.map = null; }
+      deepSize = dm;
+    }
+    if (mm !== mouthSize) {
+      mouth.shadow.mapSize.setScalar(mm);
+      if (mouth.shadow.map) { mouth.shadow.map.dispose(); mouth.shadow.map = null; }
+      mouthSize = mm;
+    }
+    deep.castShadow = true;
+    mouth.castShadow = true;
+  }
   // `name` matches exactly, or as a prefix when it ends in '-' (the logs
   // are named log-0, log-1, log-2; the spark Points share the prefix but
   // are not meshes, so the isMesh test keeps them out).
@@ -197,7 +228,9 @@ export function createFireLight(scene, renderer, { firebox, grate, fireSim }) {
     };
   }
 
-  return { deep, mouth, ambient, moon, update, info,
+  return { deep, mouth, ambient, moon, update, info, setShadowMapSize,
+           // The deep light's current shadow map size (0 = shadows off).
+           get shadowMapSize() { return deepSize; },
            // The fire's light envelope (readback x flicker-free heat scale,
            // 0..~2.4): what the snow's faint firelight glow follows (t011).
            get glow() { return glowLevel; } };

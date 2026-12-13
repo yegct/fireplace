@@ -188,3 +188,6 @@
 2026-12-13T15:57:53.215Z	t016	started	est=2;base=018fc37f70c1bf87eec36ad91356a4256f916fd1;title=Adaptive quality and the frame budget
 2026-12-13T16:17:49.312Z	t016	phase	phase=plan;secs=1196;in=41549;out=17562;exit=0;steps=18;tools=27;ctxMax=71169;compactions=0;reasoning=0.86;tps=16;longestStep=309;checks=3;ppTps=456;srvTps=28.4;drafted=17380;accepted=9980
 2026-12-13T16:17:49.333Z	t016	locked	sha256:a13c10d3b3c25e5e802a02e78a75d230c90e8fff3f85124f37fe377ae2bfaee7
+2026-12-13T16:17:49.582Z	t016	attempt	n=1;base=e52e1b937c3d285f080332a56b81643bc1112f27
+2026-12-13T17:00:29.083Z	t016	phase	phase=implement-1;secs=2559;in=81512;out=47618;exit=0;steps=59;tools=84;ctxMax=127495;compactions=0;reasoning=0.75;tps=20.3;longestStep=443;firstEdit=1189;checks=4;ppTps=420;srvTps=28.8;drafted=49340;accepted=30530
+2026-12-13T17:07:51.454Z	t016	attempt-ended	n=1;result=pass;secs=2559;banked=0;out=scratch/checks/t016/verify-1

@@ -41,6 +41,7 @@ uniform float uBedW;
 uniform vec4  uBurst[4];    // burst (x, y, z, count); count 0 = inactive
 uniform float uCeilY;       // die above this world y (top of the domain)
 uniform vec2  uZRange;      // keep z inside the firebox recess
+uniform float uPool;        // active particle count (quality ladder, t016)
 
 in vec2 vUv;
 layout(location = 0) out vec4 outA;
@@ -56,6 +57,14 @@ void main() {
   vec3 vel = b.xyz;
   float life = b.w;
   bool dead = !(age >= 0.0 && age < life);
+
+  // Quality ladder (t016): particles at or beyond the active pool stay dead
+  // — never spawned, never drawn, never counted.
+  if (float(id) >= uPool) {
+    outA = vec4(pos, -1.0);
+    outB = vec4(vel, 0.0);
+    return;
+  }
 
   // Per-particle rolls, refreshed each substep (inputs kept small so the
   // hash keeps its float precision).

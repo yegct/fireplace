@@ -37,7 +37,8 @@ const BURST_RANGE = 64;       // ids [s*64, s*64+64) belong to burst slot s
 
 export function createEmbers(renderer, scene, { firebox, grate, simRes }) {
   const E = CONFIG.fire.embers;
-  const [simW, simH] = simRes;
+  let [simW, simH] = simRes;
+  let pool = N;              // active particles (quality ladder, t016)
 
   // ------------------------------------------------------- world -> sim map
   // The sim domain covers the firebox opening plus headroom, the same
@@ -97,6 +98,7 @@ export function createEmbers(renderer, scene, { firebox, grate, simRes }) {
       },
       uCeilY: U(firebox.y0 + E.ceiling),
       uZRange: U(new THREE.Vector2(firebox.backZ + 0.04, firebox.frontZ - 0.03)),
+      uPool: U(pool),
     },
     depthTest: false, depthWrite: false,
   });
@@ -189,7 +191,7 @@ export function createEmbers(renderer, scene, { firebox, grate, simRes }) {
     const activity = logSum + bedW + 0.03;
     const rate = E.rate * activity * (0.1 + 0.9 * ctx.H);
     lastRate = rate;
-    const deadEst = Math.max(80, N - aliveEstimate);
+    const deadEst = Math.max(80, pool - aliveEstimate);
     lastProb = Math.min(1, rate * dt / deadEst);
     u.uSpawnProb.value = lastProb;
 
@@ -230,11 +232,13 @@ export function createEmbers(renderer, scene, { firebox, grate, simRes }) {
 
   function count(force = false) {
     if (countDirty && (force || simTime - lastCountT >= 0.15)) {
-      // Attachment 0 (pos.xyz+age); dead particles carry age = -1.
+      // Attachment 0 (pos.xyz+age); dead particles carry age = -1. Only the
+      // active pool counts (ids beyond it are forced dead by the update pass).
       renderer.readRenderTargetPixels(stateA, 0, 0, W, H, countBuf,
         undefined, 0);
       let c = 0;
-      for (let i = 3; i < countBuf.length; i += 4) {
+      const lim = Math.min(N, pool) * 4;
+      for (let i = 3; i < lim; i += 4) {
         if (countBuf[i] >= 0) c++;
       }
       countCache = c;
@@ -245,6 +249,23 @@ export function createEmbers(renderer, scene, { firebox, grate, simRes }) {
     return countCache;
   }
 
+  // ------------------------------------------------------ quality hooks
+  // The ladder (t016) shrinks the pool: ids beyond it stay dead (the update
+  // shader gates them) and are no longer drawn or counted.
+  function setPool(n) {
+    pool = Math.max(1, Math.min(N, Math.round(n)));
+    u.uPool.value = pool;
+    geo.setDrawRange(0, pool);
+  }
+
+  // The sim resolution moved (ladder step): the world<->sim uv mapping is
+  // unchanged (fixed domain aspect), but cells/sec -> m/s rescales.
+  function setSimRes(w, h) {
+    if (w === simW && h === simH) return;
+    simW = w; simH = h;
+    u.uVelScale.value.set(fbW / simW, domH / simH);
+  }
+
   // Mark dirty whenever the state moved (every substep).
   const baseUpdate = update;
 
@@ -252,6 +273,7 @@ export function createEmbers(renderer, scene, { firebox, grate, simRes }) {
     return {
       count: count(true),
       capacity: N,
+      pool,
       res: [W, H],
       spawnRate: Math.round(lastRate * 10) / 10,
       spawnProb: Math.round(lastProb * 1e4) / 1e4,
@@ -272,7 +294,10 @@ export function createEmbers(renderer, scene, { firebox, grate, simRes }) {
     burst,
     count,
     setViewport,
+    setPool,
+    setSimRes,
     info,
+    get poolSize() { return pool; },
     get time() { return simTime; },
   };
 }

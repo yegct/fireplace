@@ -79,3 +79,6 @@ Facts about the platform learnt during this run, one or two lines each.
   correctly under ANGLE here; 1200 additive sprites cost nothing measurable.
 - (harness) r187's three.module.js imports ./three.core.js; a standalone
   test page served over HTTP needs both files next to it.
+- (three) r187: changing `light.shadow.mapSize` at runtime needs
+  `shadow.map.dispose(); shadow.map = null` — WebGLShadowMap only recreates
+  the map when it is null, and copies mapSize when it does.

@@ -77,6 +77,10 @@ export function createPostPipeline(renderer, { scene, camera, firebox }) {
   let sceneRT = null, hazeRT = null;
   let bloomRTs = [];
   let stageRect = new THREE.Vector4(0, 0, 1, 1); // stage rect in canvas uv
+  // The quality tier's bloom resolution scale (t016): live state, so a
+  // ladder step rebuilds the mip chain at the new size.
+  let bloomScale = CONFIG.quality.bloomScale[0];
+  let lastVW = 0, lastVH = 0;
 
   function disposeTargets() {
     if (sceneRT) sceneRT.dispose();
@@ -89,6 +93,7 @@ export function createPostPipeline(renderer, { scene, camera, firebox }) {
   // is the largest 16:9 rect inside the viewport; the canvas is the whole
   // viewport and the present pass bars around the stage.
   function resize(vw, vh) {
+    lastVW = vw; lastVH = vh;
     const pr = renderer.getPixelRatio();
     const aspect = CONFIG.stage.aspect;
     let sw, sh;
@@ -114,10 +119,9 @@ export function createPostPipeline(renderer, { scene, camera, firebox }) {
     hazeRT = new THREE.WebGLRenderTarget(stageW, stageH, {
       ...hdrOpts(), depthBuffer: false, stencilBuffer: false,
     });
-    // Bloom mips: level 0 at half the stage (scaled by the quality tier's
-    // bloomScale — tier 0 while the auto ladder of t016 is not wired yet),
-    // each further level half the previous.
-    const scale = CONFIG.quality.bloomScale[0];
+    // Bloom mips: level 0 at half the stage, scaled by the quality tier's
+    // bloomScale (t016), each further level half the previous.
+    const scale = bloomScale;
     for (let i = 0; i < BLOOM_LEVELS; i++) {
       const w0 = Math.max(2, Math.round(stageW * scale / Math.pow(2, i + 1)));
       const h0 = Math.max(2, Math.round(stageH * scale / Math.pow(2, i + 1)));
@@ -262,6 +266,16 @@ export function createPostPipeline(renderer, { scene, camera, firebox }) {
   }
 
   // ------------------------------------------------------------- info
+  // The ladder hook (t016): rebuild the chain's targets at a new bloom
+  // resolution scale (a no-op while nothing has been laid out yet — the
+  // first resize() picks the scale up).
+  function setBloomScale(s) {
+    s = Math.max(0.1, s);
+    if (s === bloomScale) return;
+    bloomScale = s;
+    if (lastVW > 0) resize(lastVW, lastVH);
+  }
+
   function info() {
     // Honest linear-target check: every target in the chain is a half-float
     // texture in NoColorSpace/linear space (three.js writes linear working
@@ -281,9 +295,9 @@ export function createPostPipeline(renderer, { scene, camera, firebox }) {
       // Tuning extras (not checked).
       exposure: CONFIG.post.exposure,
       stage: [stageW, stageH],
-      bloomScale: CONFIG.quality.bloomScale[0],
+      bloomScale,
     };
   }
 
-  return { render, resize, info };
+  return { render, resize, setBloomScale, info };
 }

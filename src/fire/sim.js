@@ -35,7 +35,10 @@ const STATS_W = 64;
 const STATS_H = 48;
 
 export function createFireSim(renderer, { width = 256, height = 192 } = {}) {
-  const W = width, H = height;
+  // W/H are live: the quality ladder (t016) steps the sim resolution down
+  // through setResolution(), which recreates the targets and resamples the
+  // fields into them.
+  let W = width, H = height;
 
   // ------------------------------------------------------------- targets
   const rtOpts = {
@@ -45,11 +48,11 @@ export function createFireSim(renderer, { width = 256, height = 192 } = {}) {
     depthBuffer: false, stencilBuffer: false,
     generateMipmaps: false,
   };
-  const mkRT = () => new THREE.WebGLRenderTarget(W, H, rtOpts);
+  const mkRT = (w = W, h = H) => new THREE.WebGLRenderTarget(w, h, rtOpts);
   let velA = mkRT(), velB = mkRT();
   let scalA = mkRT(), scalB = mkRT();
   let pressA = mkRT(), pressB = mkRT();
-  const divRT = mkRT(), curlRT = mkRT();
+  let divRT = mkRT(), curlRT = mkRT();
   const statsRT = new THREE.WebGLRenderTarget(STATS_W, STATS_H, {
     type: THREE.FloatType, format: THREE.RGBAFormat,
     minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter,
@@ -116,6 +119,12 @@ export function createFireSim(renderer, { width = 256, height = 192 } = {}) {
   const fallbackMat = mkPass(curlFallbackFrag, {
     uTime: U(0), uTurb: U(40), uTurbScale: U(6), uRise: U(40) });
   const statsMat = mkPass(statsFrag, { uVel: U(null), uScalars: U(null) });
+  // Plain resample pass: used by setResolution() to carry the live fields
+  // (and the warm-started pressure) into the new grid.
+  const copyMat = mkPass(
+    'uniform sampler2D uSrc;\nin vec2 vUv;\nout vec4 outColor;\n'
+    + 'void main(){ outColor = texture(uSrc, vUv); }',
+    { uSrc: U(null) });
   // Second readback: mean fuel and soot of the scalar field (the emitters'
   // vapour and the combustion's smoke), for simInfo().
   const fuelMat = mkPass(
@@ -148,6 +157,9 @@ export function createFireSim(renderer, { width = 256, height = 192 } = {}) {
   let simTime = 0;
   let statsDirty = true;
   let statsCache = null;
+  // Pressure-solve iterations: live so the quality ladder (t016) can reduce
+  // them without recreating anything (the design's second ladder rung).
+  let jacobiIters = CONFIG.sim.jacobiIterations;
   // Per-substep coupling inputs (set from the fuel model / event scheduler).
   let emitters = [];              // up to three {u, v, hu, rv, s, seed, contact}
   let flare = 1;                  // flare-up boost on emitter strength
@@ -232,7 +244,7 @@ export function createFireSim(renderer, { width = 256, height = 192 } = {}) {
       pass(divMat, divRT);
 
       // 7. Jacobi pressure solve (warm-started from the previous pressure).
-      const iters = S.jacobiIterations;
+      const iters = jacobiIters;
       for (let i = 0; i < iters; i++) {
         jacobiMat.uniforms.uPress.value = pressRead.texture;
         jacobiMat.uniforms.uDiv.value = divRT.texture;
@@ -265,6 +277,55 @@ export function createFireSim(renderer, { width = 256, height = 192 } = {}) {
 
   function step(seconds) {
     advance(CONFIG.time.step, seconds);
+  }
+
+  // --------------------------------------------------- quality ladder hook
+  // Recreate every field target at a new resolution and resample the live
+  // fields into it (linear filtering across the uv grid), so a ladder step
+  // never restarts the fire from empty. The domain aspect is fixed (all
+  // tiers are 4:3), so the world<->uv mapping callers use is unchanged;
+  // only the cells-per-world scale moves (embers re-scale themselves).
+  function setResolution(w, h) {
+    w = Math.max(32, Math.round(w));
+    h = Math.max(32, Math.round(h));
+    if (w === W && h === H) return false;
+
+    const oldVel = velRead.texture, oldScal = scalRead.texture;
+    const oldPress = pressRead.texture;
+    const nVelA = mkRT(w, h), nVelB = mkRT(w, h);
+    const nScalA = mkRT(w, h), nScalB = mkRT(w, h);
+    const nPressA = mkRT(w, h), nPressB = mkRT(w, h);
+    const nDiv = mkRT(w, h), nCurl = mkRT(w, h);
+
+    copyMat.uniforms.uSrc.value = oldVel;
+    pass(copyMat, nVelA);
+    copyMat.uniforms.uSrc.value = oldScal;
+    pass(copyMat, nScalA);
+    copyMat.uniforms.uSrc.value = oldPress;
+    pass(copyMat, nPressA);
+    renderer.setRenderTarget(null);
+
+    for (const rt of [velA, velB, scalA, scalB, pressA, pressB, divRT, curlRT]) {
+      rt.dispose();
+    }
+    velA = nVelA; velB = nVelB;
+    scalA = nScalA; scalB = nScalB;
+    pressA = nPressA; pressB = nPressB;
+    divRT = nDiv; curlRT = nCurl;
+    // The copied fields become the read sides; the write sides are fully
+    // overwritten by their passes every substep.
+    velRead = velA; velWrite = velB;
+    scalRead = scalA; scalWrite = scalB;
+    pressRead = pressA; pressWrite = pressB;
+
+    W = w; H = h;
+    texel.set(1 / W, 1 / H); // shared by every pass material
+    statsDirty = true;
+    return true;
+  }
+
+  function setJacobiIterations(n) {
+    jacobiIters = Math.max(1, Math.round(n));
   }
 
   // ------------------------------------------------------------- statistics
@@ -320,10 +381,14 @@ export function createFireSim(renderer, { width = 256, height = 192 } = {}) {
   }
 
   return {
-    width: W, height: H,
+    get width() { return W; },
+    get height() { return H; },
+    get jacobiIterations() { return jacobiIters; },
     step,
     advance,
     info,
+    setResolution,
+    setJacobiIterations,
     prewarm(seconds) { step(seconds); },
     // Coupling inputs from the fuel model and the event scheduler.
     setEmitters(list) { emitters = list; },

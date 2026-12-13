@@ -14,6 +14,7 @@ import { createSign } from './world/sign.js';
 import { createPostPipeline } from './post/pipeline.js';
 import { createOverlays } from './ui/overlays.js';
 import { createControls } from './ui/controls.js';
+import { createQualityManager } from './quality.js';
 
 // ---------------------------------------------------------------- URL params
 
@@ -28,7 +29,12 @@ const rng = makeRng(seed); // the single stochastic stream for the whole demo
 const warpRaw = Number(query.get('warp'));
 const warp = Number.isFinite(warpRaw) ? warpRaw : 0; // fast-forward at load
 const preset = query.get('preset') || 'default';     // honest initial state
-const quality = query.get('quality') || 'auto';      // recorded; inert for now
+const qualityParam = query.get('quality') || 'auto'; // forced tier or auto
+// The adaptive quality ladder (t016, DESIGN.md §10): `?quality=` forces a
+// tier (scaler off); auto starts at the top tier and steps down on median
+// frame time. Every module below is created at the initial tier.
+const qualityMgr = createQualityManager(query);
+const tier0 = qualityMgr.tier;
 
 // ---------------------------------------------------------------- stage
 
@@ -59,11 +65,11 @@ const cabin = buildCabin(scene, camera, renderer, seed);
 
 // The fire fluid sim (t004) and its flame rendering (t005): back/front flame
 // planes plus a soot plane in the firebox, sampling the sim through an animated
-// domain warp. Sim resolution comes from the top quality tier (the auto ladder
-// reads the same table in t016).
+// domain warp. Sim resolution comes from the active quality tier (t016); the
+// ladder's setResolution() resamples the fields when it steps down.
 const fireSim = createFireSim(renderer, {
-  width: CONFIG.quality.simResolution[0][0],
-  height: CONFIG.quality.simResolution[0][1],
+  width: CONFIG.quality.simResolution[tier0][0],
+  height: CONFIG.quality.simResolution[tier0][1],
 });
 const flames = createFlames(cabin.fireboxWorld);
 for (const m of flames.meshes) scene.add(m);
@@ -97,6 +103,7 @@ const embers = createEmbers(renderer, scene, {
   grate: cabin.grateWorld,
   simRes: [fireSim.width, fireSim.height],
 });
+embers.setPool(CONFIG.quality.emberCount[tier0]);
 logs.setBurstHook((x, y, z, n) => embers.burst(x, y, z, n));
 
 // The fire light (t008, DESIGN.md §5.6): two warm point lights in the
@@ -109,6 +116,7 @@ const fireLight = createFireLight(scene, renderer, {
   grate: cabin.grateWorld,
   fireSim,
 });
+fireLight.setShadowMapSize(CONFIG.quality.shadowMapSize[tier0]);
 
 // The hanging sign (t012, DESIGN.md §8): plank on two rope hangers over the
 // firebox; firelit, shadow-casting, swaying as a damped pendulum scaled by H.
@@ -165,6 +173,27 @@ if (camPreset === 'wall') {
 const post = createPostPipeline(renderer, {
   scene, camera, firebox: cabin.fireboxWorld,
 });
+post.setBloomScale(CONFIG.quality.bloomScale[tier0]);
+
+// The quality ladder (t016): one setter applies a whole tier — bloom scale,
+// Jacobi iterations, sim resolution (the fire's fields are resampled into
+// the new grid, never restarted), ember pool and shadow maps. No tier
+// touches the fire itself. The auto scaler calls this when the median frame
+// time stays over budget; a forced `?quality=` tier was applied at creation.
+function applyQualityTier(index) {
+  const Q = CONFIG.quality;
+  post.setBloomScale(Q.bloomScale[index]);
+  fireSim.setJacobiIterations(Q.jacobiIterations[index]);
+  const [sw, sh] = Q.simResolution[index];
+  if (fireSim.setResolution(sw, sh)) embers.setSimRes(sw, sh);
+  embers.setPool(Q.emberCount[index]);
+  fireLight.setShadowMapSize(Q.shadowMapSize[index]);
+}
+qualityMgr.setOnChange(applyQualityTier);
+// Apply the initial tier once (the modules were created with its values;
+// this also covers the knobs that have no creation-time parameter, like the
+// Jacobi iteration count) and hand the ladder its callback.
+applyQualityTier(tier0);
 
 // ---------------------------------------------------------------- layout
 
@@ -221,6 +250,10 @@ layout();
 let simTime = 0;
 let frameCount = 0;
 let firstFrameDrawn = false;
+// External advance calls (window.__demo.step(), ?warp=): a frame delta that
+// spans one carries simulation work, not render cost — the quality scaler
+// (t016) drops those deltas instead of letting hitches move its median.
+let stepCalls = 0;
 
 // Controls (t014, DESIGN.md §9): the key router lives in ui/controls.js —
 // it owns the timescale (1x-32x, scaled by [ and ]) and the mute flag (the
@@ -301,6 +334,7 @@ function advanceSimulation(seconds) {
 // ?warp=: fast-forward the whole model at coarse substeps, so minutes of
 // burn-down cost seconds of load (approach.md).
 function runWarp(seconds) {
+  stepCalls++;
   const dt = CONFIG.time.warpStep;
   const steps = Math.max(0, Math.ceil(seconds / dt - 1e-9));
   for (let i = 0; i < steps; i++) substepAll(dt);
@@ -336,6 +370,7 @@ fireLight.update(simTime, heat.H);
 
 let lastNow = performance.now();
 let accumulator = 0;
+let lastStepCalls = 0;
 
 function frameLoop(now) {
   requestAnimationFrame(frameLoop);
@@ -348,6 +383,13 @@ function frameLoop(now) {
     const inst = 1 / dtRaw;
     fpsEma = fpsEma > 0 ? fpsEma + (inst - fpsEma) * 0.08 : inst;
   }
+  // The quality scaler (t016): real frame deltas only; a delta spanning an
+  // external step()/warp call is dropped so harness hitches stay out of the
+  // median. Under harness=1 nothing else advances, so these deltas are pure
+  // render cost.
+  const hitch = stepCalls !== lastStepCalls;
+  lastStepCalls = stepCalls;
+  qualityMgr.sample(dtRaw * 1000, hitch);
   if (!harnessMode) {
     // The timescale scales how fast simulated time moves in real time too.
     accumulator += dtReal * controls.timescale;
@@ -399,6 +441,7 @@ window.__demo = {
   // The timescale ([ and ]) multiplies how much simulated time a step moves:
   // step(s) advances s*timescale sim seconds (fixed dt, more substeps).
   step(seconds) {
+    stepCalls++;
     advanceSimulation(seconds * controls.timescale);
     flames.setSimTextures(fireSim.scalarTexture, fireSim.velocityTexture);
     flames.setTime(simTime);
@@ -449,7 +492,11 @@ window.__demo = {
       timescale: controls.timescale,
       fps: Math.round(fpsEma * 10) / 10,
       muted: controls.muted,
-      params: { seed, warp, preset, quality },
+      // Adaptive quality (t016, DESIGN.md §10): the active tier name and
+      // the sim grid it runs at.
+      quality: qualityMgr.name,
+      simRes: [fireSim.width, fireSim.height],
+      params: { seed, warp, preset, quality: qualityParam },
       letterbox: { ...letterbox },
     };
   },
@@ -472,6 +519,17 @@ window.__demo = {
   // The post chain (t013, DESIGN §5.7): HDR target, linear targets, the
   // single present-pass tone map, bloom/haze state, vignette and grain.
   postInfo: () => post.info(),
+  // The adaptive quality ladder (t016, DESIGN §10): the active tier, whether
+  // it was forced via ?quality=, the auto scaler's measured median frame
+  // time against the budget, and the live knob values of the active tier.
+  qualityInfo: () => ({
+    ...qualityMgr.info(),
+    bloomScale: post.info().bloomScale,
+    jacobiIterations: fireSim.jacobiIterations,
+    simRes: [fireSim.width, fireSim.height],
+    emberPool: embers.poolSize,
+    shadowMapSize: fireLight.shadowMapSize,
+  }),
   // Debug (t008): what the deep fire light's shadow rays hit on the way to
   // points on the hearth top — confirms which logs/grate can shadow it.
   shadowDebug() {
