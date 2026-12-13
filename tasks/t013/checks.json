@@ -1,0 +1,55 @@
+{
+  "views": [
+    {
+      "name": "post-chain",
+      "query": "seed=42&preset=roaring",
+      "frameTime": true,
+      "keep": true,
+      "actions": [
+        {"step": 2}
+      ],
+      "probes": [
+        {"label": "scene renders into an HDR half-float target", "js": "window.__demo.postInfo?.().hdr === true", "truthy": true},
+        {"label": "everything into targets stays linear", "js": "window.__demo.postInfo?.().linearTargets === true", "truthy": true},
+        {"label": "tone mapping happens once, at the present pass", "js": "window.__demo.postInfo?.().toneMapAtPresent === true", "truthy": true},
+        {"label": "the bloom chain runs", "js": "window.__demo.postInfo?.().bloom.running === true", "truthy": true},
+        {"label": "heat haze is active while the fire roars", "js": "window.__demo.postInfo?.().haze.active === true && window.__demo.postInfo?.().haze.strength > 0", "truthy": true},
+        {"label": "vignette and grain are on", "js": "window.__demo.postInfo?.().vignette === true && window.__demo.postInfo?.().grain === true", "truthy": true}
+      ],
+      "regions": [
+        {"label": "fire is still textured through the post chain", "x0": 0.24, "y0": 0.46, "x1": 0.56, "y1": 0.78, "minTexture": 0.05},
+        {"label": "fire stays warm in colour through the chain", "x0": 0.25, "y0": 0.46, "x1": 0.55, "y1": 0.76, "minDiff": [[0, 2, 30]]}
+      ]
+    },
+    {
+      "name": "haze-cold",
+      "query": "seed=42&preset=cold",
+      "actions": [
+        {"step": 2}
+      ],
+      "probes": [
+        {"label": "the room is cold (no confounder)", "js": "window.__demo.state().H < 0.25", "truthy": true},
+        {"label": "heat haze is off with a cold field", "js": "window.__demo.postInfo?.().haze.active === false", "truthy": true}
+      ],
+      "regions": [
+        {"label": "the cold hearth is still drawn, not crushed to black", "x0": 0.20, "y0": 0.78, "x1": 0.60, "y1": 0.87, "meanMin": [1, 1, 1]},
+        {"label": "the cold window stays cool blue", "x0": 0.72, "y0": 0.10, "x1": 0.92, "y1": 0.38, "minDiff": [[2, 0, 10]]}
+      ]
+    },
+    {
+      "name": "fire-close",
+      "query": "seed=42&cam=hearth",
+      "actions": [
+        {"step": 3}
+      ],
+      "probes": [
+        {"label": "bloom runs in the close view too", "js": "window.__demo.postInfo?.().bloom.running === true", "truthy": true},
+        {"label": "heat haze is active over the hot flames", "js": "window.__demo.postInfo?.().haze.active === true", "truthy": true}
+      ],
+      "regions": [
+        {"label": "the close view shows flames and logs, textured", "x0": 0.10, "y0": 0.30, "x1": 0.90, "y1": 0.95, "minTexture": 0.03},
+        {"label": "the flame core stands out from the dark surround of the close view", "x0": 0.30, "y0": 0.45, "x1": 0.70, "y1": 0.85, "brighterThan": {"x0": 0.02, "y0": 0.02, "x1": 0.10, "y1": 0.10, "by": 20}}
+      ]
+    }
+  ]
+}
