@@ -107,11 +107,27 @@ export const CONFIG = {
       popPerMinute: 20, popSparks: [3, 20],
       logShiftPerMinute: 1,
     },
+    // The GPU ember system (t015, DESIGN §5.5): state lives in a small float
+    // ping-pong texture updated by a shader pass; particles are born from hot
+    // log surfaces, spark/pop bursts and the coal bed, rise on the sim's
+    // velocity field and cool orange -> dark red. `rate` is sparks/second at
+    // activity 1 (log output + bed warmth) and H factor 1; the live count
+    // settles near rate * coolSeconds.
     embers: {
-      count: 1200,
-      coolSeconds: 4,
+      count: 1200,             // pool capacity (CONFIG.quality.emberCount[0])
+      coolSeconds: 4,          // base lifetime (varied per particle)
       twinkleHz: 6,
-      riseSpeed: 0.6,
+      riseSpeed: 0.6,          // buoyant rise floor (m/s)
+      rate: 35,                // spawn rate constant (sparks/s per activity)
+      couple: 0.85,            // how strongly embers follow the sim flow
+      drag: 2.2,               // velocity relaxation toward the flow (1/s)
+      burstGain: 4,            // embers thrown per spark-burst spark
+      burstLife: [2.5, 5.0],   // burst spark lifetime range (s)
+      chimneyShare: 0.06,      // fraction born with a long, fast flue rise
+      ceiling: 4.0,            // kill above grateY + this (the flue; embers
+                               // rise invisibly behind the lintel and cool)
+      size: 0.02,              // world-space point size (m)
+      intensity: 2.4,          // HDR emission scale (bloom threshold is 1.0)
     },
   },
 

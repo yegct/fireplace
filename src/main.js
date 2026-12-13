@@ -8,6 +8,7 @@ import { createLogs } from './fire/logs.js';
 import { createHeat } from './fire/heat.js';
 import { createCoalBed } from './fire/coalbed.js';
 import { createEvents } from './fire/events.js';
+import { createEmbers } from './fire/embers.js';
 import { createFireLight } from './fire/light.js';
 import { createSign } from './world/sign.js';
 import { createPostPipeline } from './post/pipeline.js';
@@ -84,6 +85,19 @@ const events = createEvents(rng, {
   onPop: (p, n) => logs.sparkBurst(p.x, p.y, p.z, n),
   onShift: (slot) => logs.nudge(slot),
 });
+
+// The GPU ember particle system (t015, DESIGN.md §5.5): a few hundred to two
+// thousand additive point sprites whose state lives in a small float ping-
+// pong texture updated by a shader pass. Embers are born from the hot log
+// surfaces, the coal bed and spark/pop bursts (routed through the hook
+// below), rise on the sim's velocity field so they follow the draft, twinkle
+// and cool; a few escape up the flue.
+const embers = createEmbers(renderer, scene, {
+  firebox: cabin.fireboxWorld,
+  grate: cabin.grateWorld,
+  simRes: [fireSim.width, fireSim.height],
+});
+logs.setBurstHook((x, y, z, n) => embers.burst(x, y, z, n));
 
 // The fire light (t008, DESIGN.md §5.6): two warm point lights in the
 // firebox — a shadow-casting deep light behind the logs and a mouth light
@@ -185,6 +199,9 @@ function layout() {
     right: (vw - sw) / 2,
   };
   post.resize(vw, vh);
+  // Ember point sizes are world-space, attenuated by the drawing-buffer
+  // height: keep it fresh across resizes (the substep pass also sets it).
+  embers.setViewport();
   // The overlay container covers exactly the stage rect; its font size
   // scales the panels with the stage so their fractions stay fixed.
   overlays.layout(
@@ -257,6 +274,15 @@ function substepAll(dt) {
   logs.step(dt, { H: heat.H, bedGlow: bed.glow, onSpent: () => bed.feed(0.3) });
   heat.step(dt, logs.state(), bed.glow);
   bed.step(dt, heat.H, simTime);
+  // The embers (t015): born from the hot surfaces/bed/bursts, riding the
+  // sim's fresh velocity field; their state pass runs once per substep.
+  embers.update(dt, {
+    H: heat.H,
+    logs: logs.emitterData(),
+    bedGlow: bed.glow,
+    bedPoint: bed.point(),
+    simVel: fireSim.velocityTexture,
+  });
   // The sign's damped-pendulum sway (t012): noisy forcing scaled by H, so it
   // sways slightly more as the fire roars.
   sign.step(dt, heat.H);
@@ -413,6 +439,9 @@ window.__demo = {
       // (thickness 0..1), the sill heap level, and the melt runnel activity
       // (0..1, exactly 0 when dry).
       snow: cabin.window.snow.state(),
+      // Living GPU embers (t015, DESIGN.md §5.5): refreshed from the state
+      // texture's readback on demand.
+      emberCount: embers.count(true),
       // Controls (t014, DESIGN.md §9): overlay visibility, the 1x-32x
       // timescale, the measured fps and the mute flag.
       helpShown: overlays.helpShown,
@@ -437,6 +466,9 @@ window.__demo = {
   lightInfo: () => fireLight.info(),
   // The hanging sign (t012, DESIGN §8): see tasks/t012/plan.md.
   signInfo: () => sign.info(),
+  // The GPU ember system (t015, DESIGN §5.5): live count, capacity, spawn
+  // rate; see tasks/t015/plan.md.
+  emberInfo: () => embers.info(),
   // The post chain (t013, DESIGN §5.7): HDR target, linear targets, the
   // single present-pass tone map, bloom/haze state, vignette and grain.
   postInfo: () => post.info(),

@@ -122,6 +122,9 @@ export function createLogs(scene, grate, rng, maxAnisotropy = 1) {
   group.add(sparkPoints);
 
   const bursts = [];
+  // Spark bursts also feed the GPU ember system (t015): main.js registers a
+  // hook that throws embers from the same point; the CPU sparks above stay.
+  let burstHook = null;
   function sparkBurst(x, y, z, count = PER_BURST) {
     let b = bursts.find((bb) => !bb.active);
     if (!b) {
@@ -137,6 +140,7 @@ export function createLogs(scene, grate, rng, maxAnisotropy = 1) {
     for (let i = b.count; i < PER_BURST; i++) {
       sparkCol.fill(0, (base0 + i) * 3, (base0 + i) * 3 + 3);
     }
+    if (burstHook) burstHook(x, y, z, b.count);
     b.sparks = [];
     for (let i = 0; i < b.count; i++) {
       const a = rng.range(0, Math.PI * 2);
@@ -370,5 +374,7 @@ export function createLogs(scene, grate, rng, maxAnisotropy = 1) {
   return {
     addLog, step, state, group, sparkBurst,
     emitterData, hotPoint, shiftSlot, nudge,
+    // Route every spark burst (landing, pops, collapses) to the GPU embers.
+    setBurstHook(fn) { burstHook = fn; },
   };
 }

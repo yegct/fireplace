@@ -69,3 +69,13 @@ Facts about the platform learnt during this run, one or two lines each.
   and resolves correctly under ANGLE here; the hand-rolled post chain
   (scene target + haze + 5-level bloom + present) costs ~1.7 ms median at
   1920x1200 on this iGPU (3.8 -> 5.5 ms).
+- (three) In GLSL3 fragment shaders a second `out vec4` needs an explicit
+  `layout(location = N)`; without EXT_blend_func_extended ANGLE refuses to
+  compile ("must explicitly specify all locations"). Pair with
+  `WebGLRenderTarget({ count: 2 })` for the two color attachments, and
+  `readRenderTargetPixels(rt, ..., textureIndex)` picks one back.
+- (machine) THREE.Points with vertex texture fetch (state textures sampled
+  by index in the vertex shader, gl_VertexID as the pool index) renders
+  correctly under ANGLE here; 1200 additive sprites cost nothing measurable.
+- (harness) r187's three.module.js imports ./three.core.js; a standalone
+  test page served over HTTP needs both files next to it.
