@@ -30,8 +30,8 @@ audio. This file is the technical plan; `worklist.md` turns it into tasks.
   driven by the window's sim clock and wind uniform.
 - `world/snow.js` — the snow coverage map sim (GPU ping-pong texture over the
   glass/sill), accumulation, melting, droplets/runnels.
-- `world/sign.js` — plank, rope hangers, canvas text texture, damped-pendulum
-  sway driven by H.
+- `world/sign.js` + `world/signtexture.js` — plank, rope hangers, canvas text
+  texture (painting split out), damped-pendulum sway driven by H.
 - `fire/sim.js` — the fluid solver: half-float ping-pong targets and the
   per-step passes (advection, emitters, combustion, forces, vorticity
   confinement, divergence, Jacobi pressure, projection, cooling, obstacles).
@@ -180,9 +180,12 @@ happen in the present pass because everything into a render target is linear
   readback (small 1x1 downsampled target, read every few frames) of the
   flame output plus multi-octave flicker, scaled by H — three logs flood the
   room, one log leaves corners dark. Colour yellower when hotter.
-- That light casts shadows (logs, sign, grate onto hearth/surround/wall);
+- Those lights cast shadows (logs, sign, grate onto hearth/surround/wall);
   PCF shadow maps (the only type that works here), modest map size, scaled
-  down or off by quality tier.
+  down or off by quality tier. The mouth light is split into a shadow-casting
+  main plus a shadowless warm fill of the same flicker (t012), so the sign's
+  shadow on the breast dims it warmly instead of cutting through to the cool
+  room fill.
 - Weak cool ambient + moonlight fill from the window side so the room never
   goes black; with no fire the window reads brighter relative to the room.
 
@@ -238,7 +241,8 @@ happen in the present pass because everything into a render target is linear
   `wall` (t003) close to the log wall, `hearth` (t008) low in front of the
   hearth looking into the firebox, where the log shadows on the hearth top
   are reviewable, `window` (t009) facing the window so the frame and glass
-  fill most of the view.
+  fill most of the view, `sign` (t012) framing the sign with the breast above
+  it (lettering and wall shadow reviewable).
 
 ## window.__demo surface
 
@@ -263,6 +267,8 @@ happen in the present pass because everything into a render target is linear
   aid for what the shadow map sees.
 - `windowInfo()` — window state (t009): `glass`, `sill`, `panes: [2, 3]`,
   `glassShowsOutdoors`, `outdoors: {rendered, targetSize, renders, fireLit}`.
+- `signInfo()` — sign state (t012): exists, hangers, text, lines, texture
+  size, materialType, castShadow, sway `{theta, amp}`.
 - `addLog()` — same effect as the Space/L key (returns whether it landed).
 - `setTimescale(x)` — 1–32, same as `[`/`]`.
 - `audio()` — `{ running, muted }`.
