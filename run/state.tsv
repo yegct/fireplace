@@ -227,3 +227,7 @@
 2026-12-13T22:26:18.174Z	t018	accepted	attempt=2;secs=7231;est=2
 2026-12-13T22:30:38.507Z	t018	phase	phase=replan;secs=259;in=35175;out=5710;exit=0;steps=11;tools=21;ctxMax=40480;compactions=0;reasoning=0.73;tps=30.2;longestStep=58;checks=0;ppTps=525;srvTps=29.9;drafted=4950;accepted=2990
 2026-12-13T22:30:38.525Z	t018	replanned	added=0;dropped=0;notes=
+2026-12-13T23:07:02.903Z	-	phase	phase=final-review-1;secs=1589;in=56714;out=39564;exit=0;steps=24;tools=36;ctxMax=83358;compactions=0;reasoning=0.88;tps=27.5;longestStep=314;checks=0;ppTps=430;srvTps=27.3;drafted=41660;accepted=23120
+2026-12-13T23:07:02.905Z	t019	added	source=final-review-1
+2026-12-13T23:07:02.905Z	t020	added	source=final-review-1
+2026-12-13T23:07:02.905Z	-	final-review	round=1;result=more:2
