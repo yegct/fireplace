@@ -1,0 +1,179 @@
+{
+  "views": [
+    {
+      "name": "help-open",
+      "query": "seed=42",
+      "keep": true,
+      "actions": [
+        {"wait": 500}
+      ],
+      "probes": [
+        {"label": "the help overlay is shown when the page opens",
+         "js": "window.__demo.state().helpShown === true", "truthy": true},
+        {"label": "the help panel is really drawn",
+         "js": "(() => { const el = document.getElementById('help-overlay'); if (!el) return false; const s = getComputedStyle(el); return s.display !== 'none' && s.visibility !== 'hidden' && parseFloat(s.opacity) > 0.5; })()",
+         "truthy": true}
+      ],
+      "regions": [
+        {"label": "the help panel's corner is drawn, not black or blown out",
+         "x0": 0.035, "y0": 0.73, "x1": 0.185, "y1": 0.945,
+         "meanMin": [2, 2, 2], "meanMax": [245, 245, 245]},
+        {"label": "the help panel leaves the fire uncovered and blazing",
+         "x0": 0.24, "y0": 0.46, "x1": 0.56, "y1": 0.76,
+         "minDiff": [[0, 2, 30]], "meanMin": [100, 70, 30]},
+        {"label": "the help panel leaves the window uncovered",
+         "x0": 0.72, "y0": 0.10, "x1": 0.90, "y1": 0.36,
+         "minDiff": [[2, 0, 10]], "meanMin": [10, 12, 16]}
+      ]
+    },
+    {
+      "name": "help-dismiss",
+      "query": "seed=42",
+      "actions": [
+        {"js": "window.__n0 = (window.__demo.state().logs || []).length"},
+        {"press": "Space"},
+        {"wait": 500}
+      ],
+      "probes": [
+        {"label": "a keypress dismisses the help overlay",
+         "js": "window.__demo.state().helpShown === false", "truthy": true},
+        {"label": "the dismissing keypress did nothing else (no log added)",
+         "js": "(window.__demo.state().logs || []).length === window.__n0", "truthy": true},
+        {"label": "the help panel stops being drawn",
+         "js": "(() => { const el = document.getElementById('help-overlay'); if (!el) return true; const s = getComputedStyle(el); return s.display === 'none' || s.visibility === 'hidden' || parseFloat(s.opacity) < 0.1; })()",
+         "truthy": true}
+      ]
+    },
+    {
+      "name": "help-returns",
+      "query": "seed=42",
+      "actions": [
+        {"press": "KeyQ"},
+        {"wait": 400},
+        {"press": "KeyH"},
+        {"wait": 500}
+      ],
+      "probes": [
+        {"label": "H brings the help overlay back",
+         "js": "window.__demo.state().helpShown === true", "truthy": true},
+        {"label": "the help panel is drawn again",
+         "js": "(() => { const el = document.getElementById('help-overlay'); if (!el) return false; const s = getComputedStyle(el); return s.display !== 'none' && s.visibility !== 'hidden' && parseFloat(s.opacity) > 0.5; })()",
+         "truthy": true}
+      ],
+      "regions": [
+        {"label": "the returned help panel's corner is drawn, not black or blown out",
+         "x0": 0.035, "y0": 0.73, "x1": 0.185, "y1": 0.945,
+         "meanMin": [2, 2, 2], "meanMax": [245, 245, 245]}
+      ]
+    },
+    {
+      "name": "help-enter",
+      "query": "seed=42",
+      "actions": [
+        {"press": "KeyQ"},
+        {"wait": 400},
+        {"press": "Enter"},
+        {"wait": 500}
+      ],
+      "probes": [
+        {"label": "Enter brings the help overlay back too",
+         "js": "window.__demo.state().helpShown === true", "truthy": true}
+      ]
+    },
+    {
+      "name": "debug-toggle",
+      "query": "seed=42",
+      "keep": true,
+      "actions": [
+        {"press": "KeyD"},
+        {"js": "window.__d0 = window.__demo.state().debugShown"},
+        {"press": "KeyD"},
+        {"js": "window.__d1 = window.__demo.state().debugShown"},
+        {"press": "KeyD"},
+        {"js": "window.__d2 = window.__demo.state().debugShown"},
+        {"press": "KeyD"},
+        {"wait": 300}
+      ],
+      "probes": [
+        {"label": "the first D only dismisses help (debug stays off)",
+         "js": "window.__d0 === false", "truthy": true},
+        {"label": "D toggles the debug overlay on and off again",
+         "js": "window.__d1 === true && window.__d2 === false", "truthy": true},
+        {"label": "the debug overlay is shown at the end",
+         "js": "window.__demo.state().debugShown === true", "truthy": true},
+        {"label": "the debug panel is really drawn",
+         "js": "(() => { const el = document.getElementById('debug-overlay'); if (!el) return false; const s = getComputedStyle(el); return s.display !== 'none' && s.visibility !== 'hidden' && parseFloat(s.opacity) > 0.5; })()",
+         "truthy": true},
+        {"label": "the debug overlay reports an fps",
+         "js": "window.__demo.state().fps > 0", "truthy": true}
+      ],
+      "regions": [
+        {"label": "the debug panel's corner is drawn, not black or blown out",
+         "x0": 0.035, "y0": 0.07, "x1": 0.185, "y1": 0.28,
+         "meanMin": [2, 2, 2], "meanMax": [245, 245, 245]}
+      ]
+    },
+    {
+      "name": "timescale",
+      "query": "seed=42",
+      "actions": [
+        {"press": "KeyQ"},
+        {"js": "window.__t0 = window.__demo.state().time; window.__ts0 = window.__demo.state().timescale;"},
+        {"step": 1},
+        {"js": "window.__dt1 = window.__demo.state().time - window.__t0; window.__t1 = window.__demo.state().time;"},
+        {"press": "BracketRight"},
+        {"press": "BracketRight"},
+        {"press": "BracketRight"},
+        {"press": "BracketRight"},
+        {"press": "BracketRight"},
+        {"press": "BracketRight"},
+        {"js": "window.__ts1 = window.__demo.state().timescale; window.__t2 = window.__demo.state().time;"},
+        {"step": 1},
+        {"js": "window.__dt2 = window.__demo.state().time - window.__t2; window.__ts2 = window.__demo.state().timescale;"},
+        {"press": "BracketLeft"},
+        {"press": "BracketLeft"},
+        {"press": "BracketLeft"},
+        {"press": "BracketLeft"},
+        {"press": "BracketLeft"},
+        {"press": "BracketLeft"},
+        {"press": "BracketLeft"},
+        {"press": "BracketLeft"},
+        {"press": "BracketLeft"},
+        {"press": "BracketLeft"},
+        {"js": "window.__ts3 = window.__demo.state().timescale;"}
+      ],
+      "probes": [
+        {"label": "timescale starts at 1x",
+         "js": "window.__ts0 === 1", "truthy": true},
+        {"label": "at 1x a 1 s step advances about 1 s of sim",
+         "js": "window.__dt1 > 0.85 && window.__dt1 < 1.2", "truthy": true},
+        {"label": "] raises the timescale",
+         "js": "window.__ts1 > window.__ts0", "truthy": true},
+        {"label": "the simulation runs faster at the higher timescale",
+         "js": "window.__dt2 > window.__dt1 * 1.5", "truthy": true},
+        {"label": "the timescale stays within 1x and 32x",
+         "js": "window.__ts2 <= 32 && window.__ts3 >= 1", "truthy": true},
+        {"label": "[ lowers the timescale again",
+         "js": "window.__ts3 < window.__ts1", "truthy": true}
+      ]
+    },
+    {
+      "name": "mute-toggle",
+      "query": "seed=42",
+      "actions": [
+        {"press": "KeyM"},
+        {"js": "window.__m0 = window.__demo.state().muted"},
+        {"press": "KeyM"},
+        {"js": "window.__m1 = window.__demo.state().muted"},
+        {"press": "KeyM"},
+        {"js": "window.__m2 = window.__demo.state().muted"}
+      ],
+      "probes": [
+        {"label": "the first M only dismisses help (mute untouched)",
+         "js": "window.__m0 === false", "truthy": true},
+        {"label": "M toggles the muted flag",
+         "js": "window.__m1 === true && window.__m2 === false", "truthy": true}
+      ]
+    }
+  ]
+}
