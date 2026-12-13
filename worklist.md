@@ -1,14 +1,5 @@
 # Worklist
 
-## t013: Post-processing: bloom, tone mapping, heat haze, letterbox present
-
-Estimate: 2.5 h
-Depends on: t005
-
-Build the hand-rolled post chain of DESIGN.md §5.7: the scene renders into an HDR half-float target; a heat-haze pass refracts it above and around the flames using the temperature field as displacement strength (subtle); a bloom chain adds a wide soft halo on the HDR cores; the present pass to the canvas applies ACES-like tone mapping, a gentle vignette, small dithering/film grain and the letterbox (bars in the dark cabin-wall colour outside the 16:9 rect). Everything into targets stays linear; tone mapping happens once, at the present pass.
-
-Done: probes show the haze displacement active while the fire is hot and the bloom chain running; screenshots show bloomed flame cores, a subtle shimmer above the flames, and clean letterbox bars at 1920x1200.
-
 ## t014: Controls, keyboard overlay and debug overlay
 
 Estimate: 2 h

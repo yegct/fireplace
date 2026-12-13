@@ -156,3 +156,6 @@
 2026-12-13T11:31:06.920Z	t013	relocked	sha256:7a5626203a63e83b1ea213c51ba5613fabd3342fb0455c5a9c1a92e69fa86995
 2026-12-13T11:31:06.920Z	t013	dispute	n=1;decision=upheld
 2026-12-13T11:37:41.700Z	t013	attempt-ended	n=1;result=pass;secs=4195;banked=0;out=scratch/checks/t013/verify-1
+2026-12-13T11:41:32.712Z	t013	phase	phase=verdict-1;secs=229;in=25457;out=4691;exit=0;steps=6;tools=8;ctxMax=27945;compactions=0;reasoning=0.71;tps=26.7;longestStep=83;checks=0;ppTps=516;srvTps=26.5;drafted=4550;accepted=2230
+2026-12-13T11:41:32.713Z	t013	verdict	n=1;result=accept
+2026-12-13T11:41:34.679Z	t013	accepted	attempt=1;secs=4195;est=2.5
