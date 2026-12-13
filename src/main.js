@@ -10,6 +10,7 @@ import { createCoalBed } from './fire/coalbed.js';
 import { createEvents } from './fire/events.js';
 import { createFireLight } from './fire/light.js';
 import { createSign } from './world/sign.js';
+import { createPostPipeline } from './post/pipeline.js';
 
 // ---------------------------------------------------------------- URL params
 
@@ -29,10 +30,12 @@ const quality = query.get('quality') || 'auto';      // recorded; inert for now
 // ---------------------------------------------------------------- stage
 
 // The fixed 16:9 design stage: a perspective camera at eye level facing the
-// wall (DESIGN.md §3/§4). The camera never moves; the canvas is letterboxed
-// around it, so the fireplace, window and sign stay inside the safe
-// rectangle at any viewport aspect.
-const renderer = new THREE.WebGLRenderer({ antialias: true });
+// wall (DESIGN.md §3/§4). The camera never moves; the present pass of the
+// post chain (t013) letterboxes the stage around it, so the fireplace,
+// window and sign stay inside the safe rectangle at any viewport aspect.
+// The canvas spans the whole viewport; the scene itself renders into the
+// chain's HDR target, so the canvas carries no MSAA of its own.
+const renderer = new THREE.WebGLRenderer({ antialias: false });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, CONFIG.stage.maxPixelRatio));
 renderer.domElement.style.position = 'absolute';
 document.body.appendChild(renderer.domElement);
@@ -135,12 +138,24 @@ if (camPreset === 'wall') {
   camera.updateMatrixWorld(true);
 }
 
+// ---------------------------------------------------------------- post chain
+
+// The hand-rolled post chain (t013, DESIGN.md §5.7): the scene renders into
+// an HDR half-float target at the stage resolution; a heat-haze pass refracts
+// it above and around the flames; a bloom chain adds the wide soft halo; the
+// present pass tone maps (the one ACES-like tone map), vignettes, grains and
+// letterboxes to the full-viewport canvas. Created after the camera presets:
+// the haze rect is projected through the final camera.
+const post = createPostPipeline(renderer, {
+  scene, camera, firebox: cabin.fireboxWorld,
+});
+
 // ---------------------------------------------------------------- layout
 
 // The stage is the largest 16:9 rect that fits the viewport; the canvas is
-// that rect, centred, and the page background (the wall colour) shows around
-// it as letterbox bars. Wider viewports bar left/right, narrower ones
-// top/bottom (discussion.md).
+// the whole viewport and the present pass draws the stage into the 16:9 rect,
+// barring the rest with the dark cabin-wall colour (discussion.md: classic
+// letterbox of a fixed 16:9 stage; no wall extension).
 let letterbox = { top: 0, bottom: 0, left: 0, right: 0 };
 
 function layout() {
@@ -151,16 +166,17 @@ function layout() {
   let sh;
   if (vw / vh >= aspect) { sh = vh; sw = vh * aspect; }
   else { sw = vw; sh = vw / aspect; }
-  renderer.setSize(sw, sh);
+  renderer.setSize(vw, vh);
   const c = renderer.domElement;
-  c.style.left = `${(vw - sw) / 2}px`;
-  c.style.top = `${(vh - sh) / 2}px`;
+  c.style.left = '0px';
+  c.style.top = '0px';
   letterbox = {
     top: (vh - sh) / 2,
     bottom: (vh - sh) / 2,
     left: (vw - sw) / 2,
     right: (vw - sw) / 2,
   };
+  post.resize(vw, vh);
 }
 window.addEventListener('resize', layout);
 layout();
@@ -304,7 +320,9 @@ function frameLoop(now) {
   // rides along so the snow drift shares the gust events (t010), and the
   // fire-glow envelope tints the snow on the glass (t011).
   cabin.window.update(simTime, events.gustVec.x, fireLight.glow);
-  renderer.render(scene, camera);
+  // The whole post chain (t013): scene -> HDR target -> haze -> bloom ->
+  // present (tone map, vignette, grain, letterbox).
+  post.render({ simTime, H: heat.H, temp: fireSim.scalarTexture });
   frameCount++;
   firstFrameDrawn = true;
 }
@@ -322,7 +340,7 @@ window.__demo = {
     flames.setTime(simTime);
     fireLight.update(simTime, heat.H);
     cabin.window.update(simTime, events.gustVec.x, fireLight.glow);
-    renderer.render(scene, camera);
+    post.render({ simTime, H: heat.H, temp: fireSim.scalarTexture });
     frameCount++;
   },
   seed,
@@ -369,6 +387,9 @@ window.__demo = {
   lightInfo: () => fireLight.info(),
   // The hanging sign (t012, DESIGN §8): see tasks/t012/plan.md.
   signInfo: () => sign.info(),
+  // The post chain (t013, DESIGN §5.7): HDR target, linear targets, the
+  // single present-pass tone map, bloom/haze state, vignette and grain.
+  postInfo: () => post.info(),
   // Debug (t008): what the deep fire light's shadow rays hit on the way to
   // points on the hearth top — confirms which logs/grate can shadow it.
   shadowDebug() {

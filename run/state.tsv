@@ -147,3 +147,12 @@
 2026-12-13T09:22:10.856Z	t013	started	est=2.5;base=bbe9759ee4e522ea44a118d45f6c8fbd4251ecd4;title=Post-processing: bloom, tone mapping, heat haze, letterbox present
 2026-12-13T09:49:28.967Z	t013	phase	phase=plan;secs=1638;in=67842;out=38022;exit=0;steps=40;tools=50;ctxMax=117738;compactions=0;reasoning=0.85;tps=26;longestStep=524;checks=2;ppTps=413;srvTps=26.8;drafted=42440;accepted=23260
 2026-12-13T09:49:28.988Z	t013	locked	sha256:7a5626203a63e83b1ea213c51ba5613fabd3342fb0455c5a9c1a92e69fa86995
+2026-12-13T09:49:29.217Z	t013	attempt	n=1;base=a92c3be7b08ffc2568f96acea999f90a1f95a2d3
+2026-12-13T10:59:23.779Z	t013	phase	phase=implement-1;secs=4195;in=99793;out=82158;exit=0;steps=55;tools=75;ctxMax=166448;compactions=0;reasoning=0.81;tps=20.9;longestStep=475;firstEdit=1832;checks=8;ppTps=417;srvTps=27.5;drafted=88230;accepted=52010
+2026-12-13T11:31:06.887Z	t013	phase	phase=dispute;secs=1492;in=44826;out=36030;exit=0;steps=12;tools=18;ctxMax=80426;compactions=0;reasoning=0.92;tps=25.9;longestStep=520;checks=1;ppTps=466;srvTps=28.1;drafted=38710;accepted=21800
+2026-12-13T11:31:06.919Z	t013	retired	view=t008-shell-lit;measure=the%20right%20log%20wall%20receives%20warm%20light
+2026-12-13T11:31:06.919Z	t013	retired	view=t008-tracks-h;measure=the%20wall%20beside%20the%20fireplace%20carries%20warm%20light
+2026-12-13T11:31:06.919Z	t013	retired	view=t009-window-night;measure=the%20room%20beside%20it%20stays%20warm%20from%20the%20fire
+2026-12-13T11:31:06.920Z	t013	relocked	sha256:7a5626203a63e83b1ea213c51ba5613fabd3342fb0455c5a9c1a92e69fa86995
+2026-12-13T11:31:06.920Z	t013	dispute	n=1;decision=upheld
+2026-12-13T11:37:41.700Z	t013	attempt-ended	n=1;result=pass;secs=4195;banked=0;out=scratch/checks/t013/verify-1

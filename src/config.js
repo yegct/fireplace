@@ -229,10 +229,20 @@ export const CONFIG = {
   },
 
   post: {
+    exposure: 1.75,        // present-pass exposure before the ACES roll-off
+                           // (ACES' near-black slope is ~0.21: without a lift
+                           // the cold room's fill light crushes to black)
     vignette: 0.25,
     grain: 0.02,
     hazeStrength: 0.004,   // heat-haze refraction above the flames (§5.3)
     dither: 0.004,
+    // Haze gate: the shimmer runs only while the whole-fire heat level H is
+    // at least this high (a coal bed's ember shimmer alone never counts).
+    hazeMinH: 0.30,
+    hazeExtent: 0.6,       // how far above the opening the haze reaches,
+                           // in opening heights
+    sceneMSAA: 4,          // MSAA on the HDR stage target (the canvas no
+                           // longer renders the scene directly)
   },
 
   audio: {
