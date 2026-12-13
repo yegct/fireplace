@@ -1,14 +1,5 @@
 # Worklist
 
-## t010: Falling snow
-
-Estimate: 2 h
-Depends on: t009
-
-Add the snowfall of DESIGN.md §7 to the outdoors layer: three parallax depth layers of instanced flakes (far smaller, slower and blurrier — cheap depth of field), varying size, speed and brightness, drifting with a shared wind field (slow wandering plus rare gusts shared with the fire's gust events) plus per-flake wobble, integrated in a vertex shader from the sim clock so no per-flake CPU work is needed. Constant modest density.
-
-Done: probes show flake positions advancing with simulated time; screenshots show snow visibly falling in all three depth layers through the window, and the window region reads textured compared with the clear night sky.
-
 ## t011: Snow accumulation and melting
 
 Estimate: 3 h
