@@ -1,14 +1,5 @@
 # Worklist
 
-## t011: Snow accumulation and melting
-
-Estimate: 3 h
-Depends on: t007, t010
-
-Implement DESIGN.md §7 accumulation and melting: a 512x512 GPU snow coverage map over the glass and sill that grows over minutes — a rising sill heap, frost spreading inward from the lower pane corners and frame edges, and a thin patchy noise-driven layer on the glass — with thickness controlling opacity, bumpiness and a faint firelight glow. Melting is `k*max(0, H − H_melt≈0.85)`, so only a roaring fire melts; it recedes from each pane's centre outward (edges last) and the sill heap shrinks from the room-facing side; refractive droplets and runnels streak down the glass while melting and dry out after. Rates live in the config block.
-
-Done: probes show coverage growing under `?preset=snowy`/long warp and falling under a settled roaring fire; screenshots show the snowy window much whiter than the lightly dusted one, with runnels visible while melting.
-
 ## t012: The "Merry Christmas" sign
 
 Estimate: 2 h
