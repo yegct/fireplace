@@ -62,11 +62,13 @@ function buildBlackbodyLut() {
 const LAYERS = {
   back: {
     intensity: 2.9, warpAmp: 0.260, warpFreq: 13.0, seed: 3.1, topFade: 0.92,
+    baseWarp: 0, tongue: 0,
     blending: THREE.AdditiveBlending, zOff: -0.21, renderOrder: 10,
   },
   front: {
-    intensity: 1.05, warpAmp: 0.320, warpFreq: 8.5, seed: 17.7, topFade: 0.72,
-    blending: THREE.AdditiveBlending, zOff: null, renderOrder: 12, // frontZ - 0.08
+    intensity: 0.60, warpAmp: 0.500, warpFreq: 7.0, seed: 17.7, topFade: 0.62,
+    baseWarp: 1, tongue: 1,
+    blending: THREE.AdditiveBlending, zOff: null, renderOrder: 12, // frontZ - 0.04
   },
   soot: {
     opacity: 0.55, blending: THREE.NormalBlending, renderOrder: 13,
@@ -118,6 +120,8 @@ export function createFlames(firebox) {
     uWarpFreq: { value: cfg.warpFreq },
     uSeed: { value: cfg.seed },
     uTopFade: { value: cfg.topFade },
+    uBaseWarp: { value: cfg.baseWarp },
+    uTongue: { value: cfg.tongue },
   });
 
   const backMesh = mkMesh(fbMidZ + LAYERS.back.zOff, flameFrag,
@@ -125,7 +129,9 @@ export function createFlames(firebox) {
     'flame-back');
   // Soot in front of both flame layers: the additive front flames would
   // otherwise re-light the very tips the soot is meant to darken.
-  const sootMesh = mkMesh(frontZ - 0.05, sootFrag, {
+  // In front of both flame planes and of the logs' yawed ends (which reach
+  // z ~0.35), but behind the breast's front face at z 0.4.
+  const sootMesh = mkMesh(frontZ - 0.02, sootFrag, {
     uSim: { value: null },
     uTime: { value: 0 },
     uYScale: { value: yScale },
@@ -133,7 +139,7 @@ export function createFlames(firebox) {
     uSootGain: { value: 1.2 }, // sim soot channel -> density
     uSeed: { value: 9.4 },
   }, LAYERS.soot.blending, LAYERS.soot.renderOrder, 'soot');
-  const frontMesh = mkMesh(frontZ - 0.08, flameFrag,
+  const frontMesh = mkMesh(frontZ - 0.04, flameFrag,
     flameUniforms(LAYERS.front), LAYERS.front.blending, LAYERS.front.renderOrder,
     'flame-front');
 

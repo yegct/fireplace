@@ -37,6 +37,10 @@ Facts about the platform learnt during this run, one or two lines each.
   flat bright slab.
 - (three) Light layers are matched against the camera's layers only; layers
   cannot exclude one object from a light.
+- (three) Additive/transparent quads still depth-test against opaque
+  geometry: mesh parts that reach in front of the quad (e.g. yawed log ends)
+  punch holes in it; place such a layer in front of the covered geometry's
+  maximum extent.
 - (three) Filmic (ACES-like) curves desaturate dim display colours: a dim
   warm surface loses much of its chroma (R-B) through the tone map.
 - (three) A ShaderMaterial writing linear colour into a NoColorSpace render

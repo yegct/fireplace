@@ -20,6 +20,8 @@ uniform float uWarpAmp;  // domain-warp amplitude in sim uv
 uniform float uWarpFreq; // domain-warp noise frequency
 uniform float uSeed;     // per-layer warp offset
 uniform float uTopFade;  // where the layer starts fading near the plane top
+uniform float uBaseWarp; // 1: let the warp act at the grate band too (front)
+uniform float uTongue;   // 1: thresholded tongue mask breaks the sheet up (front)
 
 in vec2 vUv;
 out vec4 outColor;
@@ -38,9 +40,11 @@ void main() {
   float temp0 = texture(uSim, p).r;
   float speed01 = clamp(speed / 110.0, 0.0, 1.0);
   float heat01 = clamp(temp0, 0.0, 1.0);
-  // The grate band stays unwarped so its edge licks up instead of shredding.
+  // The back layer's grate band stays unwarped so its edge licks up instead
+  // of shredding; the front layer warps everywhere, so its emission never
+  // reads as a flat unwarped sheet over the logs.
   float amp = uWarpAmp * (0.5 + 0.5 * speed01) * (0.4 + 0.6 * heat01)
-            * smoothstep(0.10, 0.25, p.y);
+            * mix(smoothstep(0.10, 0.25, p.y), 1.0, uBaseWarp);
 
   // Animated warp: the noise field crawls upwards (flames lick up), sampled
   // anisotropically so the tongues are tall rather than round.
@@ -68,6 +72,19 @@ void main() {
   a *= 0.55 + 0.90 * fbm(np * 2.3 + 4.1);
   a *= smoothstep(0.0, 0.05, vUv.x) * (1.0 - smoothstep(0.95, 1.0, vUv.x));
   a *= smoothstep(0.0, 0.03, vUv.y) * (1.0 - smoothstep(uTopFade, uTopFade + 0.10, vUv.y));
+
+  // Front layer only: a thresholded, vertically stretched fbm breaks the
+  // emission into licking tongues with open gaps (the logs read through the
+  // gaps) instead of one flat sheet; the threshold crawls with the animated
+  // noise, so tongues form, lick and part.
+  if (uTongue > 0.5) {
+    // Thresholded in the *warped* coordinates, so the tongue boundaries bend
+    // with the same flow warp as the sim sample: no straight edges, and the
+    // threshold crawls upwards with the plume.
+    float tm = fbm(q * vec2(2.3, 0.9) + vec2(8.3, -uTime * 0.6));
+    tm += 0.5 * fbm(q * vec2(4.9, 1.9) + vec2(2.7, -uTime * 1.1));
+    a *= smoothstep(0.55, 0.95, tm);
+  }
 
   outColor = vec4(col * uIntensity * a, 1.0);
 }
