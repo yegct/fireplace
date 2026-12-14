@@ -15,8 +15,11 @@ import { noise3, buildBarkTexture, buildSeamTexture, buildEndGrainTexture } from
 // next free slot (bottom first, ignored when full); it falls, settles with a
 // small bounce and throws a spark burst when it lands on the hot bed. A spent
 // log collapses into the coal bed and leaves the grate, freeing its slot
-// (§9: logs leave by burning). Every animation runs off the fixed substep
-// clock, so harness screenshots repeat.
+// (§9: logs leave by burning). A surviving log with every slot below it
+// emptied then settles down into the freed slot through the same drop
+// machinery (DESIGN.md §5.4: "as lower logs burn away, upper logs settle and
+// tilt"), keeping its mass/ignition/phase/char. Every animation runs off the
+// fixed substep clock, so harness screenshots repeat.
 // ---------------------------------------------------------------------------
 
 // A rough cylinder: axis along +x, radius noise-displaced by fixed-seed 3D
@@ -218,7 +221,7 @@ export function createLogs(scene, grate, rng, maxAnisotropy = 1) {
     group.add(mesh);
     logs.push({
       slot, mesh, mats,
-      x: s.x, z: s.z, restY: s.y,
+      x: s.x, z: s.z, restY: s.y, yaw: s.yaw,
       y: settled ? s.y : s.y + DROP_H, vy: 0,
       dropping: !settled, landed: settled,
       mass: initial ? initial.mass : 1,
@@ -318,6 +321,12 @@ export function createLogs(scene, grate, rng, maxAnisotropy = 1) {
         tilt += 0.09 * wv;
         if (k >= 1) log.nudgeT = -1;
       }
+      // A log re-slotted into a freed lower slot slides toward its new slot's
+      // x/z/yaw while it falls; for a log already in place this is a no-op.
+      const ease = Math.min(1, dt * 6);
+      log.mesh.position.x += (log.x - log.mesh.position.x) * ease;
+      log.mesh.position.z += (log.z - log.mesh.position.z) * ease;
+      log.mesh.rotation.y += (log.yaw - log.mesh.rotation.y) * ease;
       log.mesh.scale.set(1, s * shrink, s * shrink);
       log.mesh.position.y = log.y + yOff;
       log.mesh.rotation.z = tilt;
@@ -354,6 +363,37 @@ export function createLogs(scene, grate, rng, maxAnisotropy = 1) {
         l.mats.cap.dispose();
         logs.splice(i, 1);
       }
+    }
+    // A surviving log with every slot below it emptied (its lower logs spent
+    // and collapsed away) settles down into the freed slot (DESIGN.md §5.4:
+    // "as lower logs burn away, upper logs settle and tilt"). Only its slot
+    // and rest height change — mass, ignition, phase and char stay — and the
+    // existing drop machinery lands it with the usual spark burst and thud.
+    // The bottom slots rest on the grate itself and never float; a collapsing
+    // (spent) log is excluded: it crumbles where it lies.
+    const used = new Set(logs.map((l) => l.slot));
+    for (const log of logs) {
+      if (log.phase === 'spent') continue;
+      let restsOn = false, supported = false;
+      for (let i = 0; i < slots.length; i++) {
+        if (i === log.slot || slots[i].y >= log.restY) continue;
+        restsOn = true; // a slot strictly below carries this log
+        if (used.has(i)) supported = true;
+      }
+      if (!restsOn || supported) continue;
+      let target = 0;
+      while (used.has(target)) target++; // lowest free slot
+      const s = slots[target];
+      log.slot = target;
+      log.mesh.name = `log-${target}`;
+      log.x = s.x;
+      log.z = s.z;
+      log.yaw = s.yaw;
+      log.restY = s.y;
+      log.vy = 0;
+      log.dropping = true;
+      log.landed = false;
+      used.add(target);
     }
     updateSparks(dt);
   }
@@ -419,11 +459,20 @@ export function createLogs(scene, grate, rng, maxAnisotropy = 1) {
       mass: l.mass,
       ignition: l.ignition,
       char: l.char,
+      // Current axis-centre height (t023): the settled rest height of the
+      // log's slot while it rests, above it while a drop is in flight.
+      y: l.y,
     }));
   }
 
+  // The three slot rest positions (t023 check surface): world-space
+  // {x, y, z} of a settled log's centre in each slot, indexed by slot.
+  function slotInfo() {
+    return slots.map((s) => ({ x: s.x, y: s.y, z: s.z }));
+  }
+
   return {
-    addLog, step, state, fuelInfo, group, sparkBurst,
+    addLog, step, state, slotInfo, fuelInfo, group, sparkBurst,
     emitterData, hotPoint, shiftSlot, nudge,
     // Route every spark burst (landing, pops, collapses) to the GPU embers.
     setBurstHook(fn) { burstHook = fn; },

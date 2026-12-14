@@ -541,6 +541,9 @@ window.__demo = {
   // Place a log in the next free grate slot (bottom first); false when all
   // three are full. Same effect as the Space/L key (including its hiss).
   addLog: addLogWithSound,
+  // The three grate slot rest positions (t023): {x, y, z} of a settled log's
+  // centre in each slot, indexed by slot number.
+  slotInfo: () => logs.slotInfo(),
   // Fire fluid sim statistics (downsampled readback); see tasks/t004.
   simInfo: () => fireSim.info(),
   // Flame rendering design facts (layer list, blending, LUT, soot); see

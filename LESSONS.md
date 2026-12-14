@@ -73,6 +73,10 @@ Facts about the platform learnt during this run, one or two lines each.
   synthetic keypress with no console error, and node scheduling runs with
   nothing audible; ctx.state is not a reliable indicator — probe app-side
   state instead.
+- (harness) A checks.json `js` action has a 15 s wall-clock wait: a long
+  in-page loop (e.g. thousands of `step()` calls, each rendering a frame)
+  reports "did not finish within 15 s", yet the page keeps running and the
+  later actions and probes still evaluate. Keep in-page loops well under it.
 - (harness) A dispute's retire.json is validated when the dispute is judged:
   "reason" must be 10-400 characters; one malformed entry rejects the whole
   correction and the check stands, even if the ruling itself was upheld.

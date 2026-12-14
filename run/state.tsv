@@ -302,3 +302,6 @@
 2026-12-14T13:32:14.175Z	t023	locked	sha256:f5106af6505c3a73dba283e94405945f8d934790c08fb7b31765a2027c9ca18b
 2026-12-14T13:53:48.484Z	-	resumed	model=aillm/qwen4-35b;think=aillm/qwen4-35b-brief;harness=cc6af2f
 2026-12-14T13:54:48.361Z	-	preflight	gpu=ANGLE (AMD, AMD Radeon 890M Graphics (radeonsi gfx1150 LLVM 20.1.2), OpenGL ES 3.2);text=ok;image=ok;ocSecs=4;tgTps=48.2;ppTps=510;ppTokens=980;nCtx=524288;ocOutput=64000;ocContext=300000;think-text=ok;think-image=ok;think-ocSecs=3;think-tgTps=49.4;think-ppTps=529;think-ppTokens=978;think-nCtx=524288;think-ocOutput=24000;think-ocContext=300000
+2026-12-14T13:54:48.400Z	t023	attempt	n=1;base=6e6acfebee1264642d3d92130cd2e6766725886a
+2026-12-14T14:42:27.594Z	t023	phase	phase=implement-1;secs=2859;in=70707;out=36262;exit=0;steps=32;tools=39;ctxMax=95544;compactions=0;reasoning=0.82;tps=13.4;longestStep=743;firstEdit=688;checks=5;ppTps=466;srvTps=29.2;drafted=38019;accepted=23079
+2026-12-14T14:54:44.308Z	t023	attempt-ended	n=1;result=pass;secs=2859;banked=0;out=scratch/checks/t023/verify-1
