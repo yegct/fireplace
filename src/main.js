@@ -484,6 +484,11 @@ function frameLoop(now) {
     snow: cabin.window.snow.state().coverage,
     simRes: fireSim.info().res,
     logs: logs.state(),
+    // Auto-feed state (t021): flag, seconds to the next scheduled add (null
+    // while off) and the logs added since auto was last enabled.
+    auto: auto.enabled,
+    autoNextAddIn: auto.nextAddIn,
+    autoAdds: auto.adds,
   });
   frameCount++;
   firstFrameDrawn = true;

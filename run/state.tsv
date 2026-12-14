@@ -278,3 +278,6 @@
 2026-12-14T10:05:58.756Z	t021	started	est=0.5;base=4daa3ad0523c45562bf57bd064ac0c7860699359;title=Auto-mode status row in the debug overlay
 2026-12-14T10:39:33.863Z	t021	phase	phase=plan;secs=2015;in=50904;out=34076;exit=0;steps=43;tools=46;ctxMax=89314;compactions=0;reasoning=0.84;tps=27.2;longestStep=297;checks=3;ppTps=431;srvTps=27.2;drafted=38127;accepted=20738
 2026-12-14T10:39:33.884Z	t021	locked	sha256:db8f1968755e9624da8b58d24ee58adb327681f1d79504f7376776c7c988a2c3
+2026-12-14T10:39:34.116Z	t021	attempt	n=1;base=ef4e0bd3192770919b9420db7ab2419d805b68f0
+2026-12-14T11:02:44.561Z	t021	phase	phase=implement-1;secs=1390;in=36463;out=5156;exit=0;steps=15;tools=22;ctxMax=41013;compactions=0;reasoning=0.64;tps=3.9;longestStep=718;firstEdit=182;checks=3;ppTps=499;srvTps=30.2;drafted=4371;accepted=2629
+2026-12-14T11:14:38.921Z	t021	attempt-ended	n=1;result=pass;secs=1390;banked=0;out=scratch/checks/t021/verify-1

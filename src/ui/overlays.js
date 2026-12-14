@@ -104,7 +104,7 @@ export function createOverlays() {
   left: 2%;
   top: 5%;
   width: 18%;
-  height: 25%;
+  height: 28%;
   padding: 0.45em 0.7em;
   font-family: 'DejaVu Sans Mono', 'Cousine', 'Courier New', monospace;
   font-size: 0.72em;
@@ -171,6 +171,7 @@ export function createOverlays() {
   const dH = drow('H');
   const dSnow = drow('snow');
   const dSim = drow('sim');
+  const dAuto = drow('auto'); // t021: auto-feed state (on/off, next add, adds)
   const dLog = [drow('log1'), drow('log2'), drow('log3')];
 
   stage.appendChild(help);
@@ -220,6 +221,9 @@ export function createOverlays() {
       dH.textContent = d.H.toFixed(2);
       dSnow.textContent = d.snow.toFixed(3);
       dSim.textContent = `${d.simRes[0]}x${d.simRes[1]}`;
+      dAuto.textContent = d.auto
+        ? `on, next ${Math.ceil(d.autoNextAddIn)}s, +${d.autoAdds}`
+        : 'off';
       for (let i = 0; i < 3; i++) {
         const l = d.logs[i];
         dLog[i].parentElement.style.display = l ? '' : 'none';
