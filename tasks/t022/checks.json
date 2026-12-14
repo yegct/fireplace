@@ -1,0 +1,62 @@
+{
+  "views": [
+    {
+      "name": "melt-threshold",
+      "query": "seed=42&cam=window",
+      "keep": true,
+      "actions": [
+        {"js": "window.__s1 = []; for (let i = 0; i < 10; i++) { window.__demo.step(3); window.__s1.push([window.__demo.state().H, window.__demo.state().snow.runnels]); } window.__c0 = window.__demo.state().snow.coverage;"},
+        {"js": "window.__demo.addLog();"},
+        {"js": "window.__s2 = []; for (let i = 0; i < 30; i++) { window.__demo.step(3); window.__s2.push([window.__demo.state().H, window.__demo.state().snow.runnels]); }"}
+      ],
+      "probes": [
+        {"label": "no melting while H stays below 0.75", "js": "window.__s1.concat(window.__s2).every(s => s[0] >= 0.74 || s[1] === 0)", "truthy": true},
+        {"label": "melting begins between H 0.75 and 0.85", "js": "window.__s2.some(s => s[0] > 0.76 && s[0] < 0.85 && s[1] > 0.1)", "truthy": true},
+        {"label": "the runnels run fully while the three-log fire roars", "js": "window.__s2.some(s => s[0] > 0.88 && s[1] > 0.5)", "truthy": true},
+        {"label": "the glass coverage recedes while the fire burns high", "js": "window.__demo.state().snow.coverage < window.__c0 - 0.01", "truthy": true},
+        {"label": "the melt threshold is 0.75", "js": "window.__demo.snowInfo?.().meltThreshold === 0.75", "truthy": true},
+        {"label": "the melt rate is 0.75 per second", "js": "window.__demo.snowInfo?.().meltRate === 0.75", "truthy": true}
+      ],
+      "regions": [
+        {"label": "the glass is still drawn while the threshold is probed", "x0": 0.35, "y0": 0.35, "x1": 0.65, "y1": 0.65, "meanMin": [4, 5, 8]}
+      ]
+    },
+    {
+      "name": "runnels-down",
+      "query": "seed=42&preset=snowy&cam=window",
+      "keep": true,
+      "actions": [
+        {"js": "window.__c0 = window.__demo.state().snow.coverage;"},
+        {"js": "window.__demo.addLog(); window.__demo.addLog(); window.__demo.addLog();"},
+        {"step": 60},
+        {"step": 60}
+      ],
+      "probes": [
+        {"label": "the coverage recedes under the three-log fire", "js": "window.__demo.state().snow.coverage < window.__c0", "truthy": true},
+        {"label": "the sill heap melts back fast under the three-log fire", "js": "window.__demo.state().snow.sill < 0.2", "truthy": true},
+        {"label": "the runnels are active on the glass while melting", "js": "window.__demo.state().snow.runnels > 0.5", "truthy": true},
+        {"label": "the fire is above the melt threshold", "js": "window.__demo.state().H > 0.8", "truthy": true},
+        {"label": "the runnels travel down the glass", "js": "window.__demo.snowInfo?.().runnelsScrollDown === true", "truthy": true}
+      ],
+      "regions": [
+        {"label": "the melted pane centre shows the night through", "x0": 0.33, "y0": 0.42, "x1": 0.46, "y1": 0.53, "minDiff": [[2, 0, 8]]},
+        {"label": "runnel streaks texture the melting glass", "x0": 0.3, "y0": 0.2, "x1": 0.7, "y1": 0.75, "minTexture": 0.05}
+      ]
+    },
+    {
+      "name": "gust-slant",
+      "query": "seed=42",
+      "actions": [
+        {"js": "window.__gmax = 0; for (let i = 0; i < 480; i++) { window.__demo.step(0.5); const g = window.__demo.windowInfo().snow.gust; window.__gmax = Math.max(window.__gmax, Math.abs(g)); }"}
+      ],
+      "probes": [
+        {"label": "the snow wind gust share is 0.3", "js": "window.__demo.snowInfo?.().gustShare === 0.3", "truthy": true},
+        {"label": "the gust peak sideways wind stays a slant", "js": "window.__gmax", "max": 0.045},
+        {"label": "the snow still falls in three layers", "js": "window.__demo.windowInfo().snow.layers === 3", "truthy": true}
+      ],
+      "regions": [
+        {"label": "the frosted window is still drawn cool after the long run", "x0": 0.72, "y0": 0.1, "x1": 0.9, "y1": 0.36, "minDiff": [[2, 0, 10]]}
+      ]
+    }
+  ]
+}
