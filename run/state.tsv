@@ -333,3 +333,5 @@
 2026-12-14T18:49:40.737Z	t025	phase	phase=verdict-1;secs=218;in=24497;out=4599;exit=0;steps=7;tools=8;ctxMax=29022;compactions=0;reasoning=0.76;tps=27.5;longestStep=60;checks=0;ppTps=520;srvTps=27.5;drafted=3960;accepted=2072
 2026-12-14T18:49:40.738Z	t025	verdict	n=1;result=accept
 2026-12-14T18:49:42.149Z	t025	accepted	attempt=1;secs=2422;est=1
+2026-12-14T18:51:54.217Z	t025	phase	phase=replan;secs=131;in=26004;out=2314;exit=0;steps=8;tools=13;ctxMax=28195;compactions=0;reasoning=0.69;tps=29;longestStep=26;checks=0;ppTps=535;srvTps=29;drafted=1839;accepted=1030
+2026-12-14T18:51:54.240Z	t025	replanned	added=0;dropped=0;notes=
