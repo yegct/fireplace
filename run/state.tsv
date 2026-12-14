@@ -319,3 +319,5 @@
 2026-12-14T16:50:19.977Z	t024	phase	phase=verdict-1;secs=176;in=24536;out=3326;exit=0;steps=6;tools=8;ctxMax=27762;compactions=0;reasoning=0.66;tps=26.8;longestStep=44;checks=0;ppTps=516;srvTps=26.7;drafted=3042;accepted=1535
 2026-12-14T16:50:19.978Z	t024	verdict	n=1;result=accept
 2026-12-14T16:50:21.649Z	t024	accepted	attempt=1;secs=3894;est=1.5
+2026-12-14T16:52:18.115Z	t024	phase	phase=replan;secs=115;in=25373;out=2036;exit=0;steps=7;tools=11;ctxMax=27216;compactions=0;reasoning=0.65;tps=31;longestStep=34;checks=0;ppTps=539;srvTps=34.4;drafted=849;accepted=604
+2026-12-14T16:52:18.162Z	t024	replanned	added=0;dropped=0;notes=
