@@ -1,0 +1,48 @@
+{
+  "views": [
+    {
+      "name": "sill-default",
+      "query": "seed=42",
+      "actions": [
+        {"step": 2}
+      ],
+      "probes": [
+        {"label": "the window still has a sill",
+         "js": "window.__demo.windowInfo?.().sill === true",
+         "truthy": true},
+        {"label": "the sill starts with a light dusting",
+         "js": "window.__demo.state().snow.sill > 0",
+         "truthy": true}
+      ],
+      "regions": [
+        {"label": "the sill shelf reads below the window frame, brighter than the wall under it",
+         "x0": 0.70, "y0": 0.40, "x1": 0.95, "y1": 0.47,
+         "brighterThan": {"x0": 0.70, "y0": 0.55, "x1": 0.95, "y1": 0.68, "by": 8}}
+      ],
+      "keep": true
+    },
+    {
+      "name": "sill-grown",
+      "query": "seed=42",
+      "actions": [
+        {"js": "window.__sill0 = window.__demo.state().snow.sill;"},
+        {"step": 120},
+        {"step": 60}
+      ],
+      "probes": [
+        {"label": "the sill heap grows over the first minutes",
+         "js": "window.__demo.state().snow.sill > window.__sill0 + 0.1",
+         "truthy": true},
+        {"label": "nothing melts during the run (the fire stays below the melt threshold)",
+         "js": "window.__demo.state().snow.runnels === 0",
+         "truthy": true}
+      ],
+      "regions": [
+        {"label": "the grown snow on the sill stands out from the dark wall below the frame",
+         "x0": 0.70, "y0": 0.40, "x1": 0.95, "y1": 0.47,
+         "brighterThan": {"x0": 0.70, "y0": 0.55, "x1": 0.95, "y1": 0.68, "by": 10}}
+      ],
+      "keep": true
+    }
+  ]
+}
