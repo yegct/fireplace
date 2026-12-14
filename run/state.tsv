@@ -259,3 +259,5 @@
 2026-12-14T02:44:52.679Z	-	showcase	ok=1
 2026-12-14T02:55:57.021Z	-	cdn-build	status=verified;bytes=227199;bundledBytes=1458306;secs=4.8;note=the bundled build's own screenshots differ (mean 2.244, changed 0.01921), so the pictures were not compared
 2026-12-14T02:55:57.022Z	-	finished	frameMs=5.87;startup=1.6;finalCheck=ok
+2026-12-14T09:59:54.583Z	-	resumed	model=aillm/qwen4-35b;think=aillm/qwen4-35b-brief;harness=cc6af2f
+2026-12-14T10:00:54.541Z	-	preflight	gpu=ANGLE (AMD, AMD Radeon 890M Graphics (radeonsi gfx1150 LLVM 20.1.2), OpenGL ES 3.2);text=ok;image=ok;ocSecs=3;tgTps=48.1;ppTps=539;ppTokens=980;nCtx=524288;ocOutput=64000;ocContext=300000;think-text=ok;think-image=ok;think-ocSecs=10;think-tgTps=48.2;think-ppTps=525;think-ppTokens=982;think-nCtx=524288;think-ocOutput=24000;think-ocContext=300000
