@@ -1,0 +1,73 @@
+{
+  "views": [
+    {
+      "name": "auto-row-off",
+      "query": "seed=42",
+      "keep": true,
+      "actions": [
+        {"press": "KeyD"},
+        {"press": "KeyD"},
+        {"press": "KeyA"},
+        {"step": 5},
+        {"press": "KeyA"},
+        {"wait": 400},
+        {"js": "window.__st = { auto: window.__demo.state().auto, shown: window.__demo.state().debugShown }; window.__row = (() => { const el = document.getElementById('debug-overlay'); if (!el) return 'NO_PANEL'; const lines = el.innerText.split('\\n').map(s => s.trim()).filter(s => s); const r = lines.find(l => /auto/i.test(l)); return r === undefined ? 'NO_ROW' : r; })();"}
+      ],
+      "probes": [
+        {"label": "the debug overlay is open", "js": "window.__st.shown === true", "truthy": true},
+        {"label": "auto is off at the end", "js": "window.__st.auto === false", "truthy": true},
+        {"label": "the panel has an auto row", "js": "window.__row !== 'NO_PANEL' && window.__row !== 'NO_ROW'", "truthy": true},
+        {"label": "the row reads off while auto is disabled", "js": "/\\boff\\b/i.test(window.__row) && !/\\bon\\b/i.test(window.__row)", "truthy": true}
+      ],
+      "regions": [
+        {"label": "the debug panel corner is drawn, not black or blown out", "x0": 0.02, "y0": 0.04, "x1": 0.21, "y1": 0.32, "meanMin": [2, 2, 2], "meanMax": [245, 245, 245]}
+      ]
+    },
+    {
+      "name": "auto-row-on",
+      "query": "seed=42",
+      "keep": true,
+      "actions": [
+        {"press": "KeyD"},
+        {"press": "KeyD"},
+        {"press": "KeyA"},
+        {"step": 5},
+        {"wait": 400},
+        {"js": "window.__st = { auto: window.__demo.state().auto, shown: window.__demo.state().debugShown, next: window.__demo.state().autoNextAddIn }; window.__row = (() => { const el = document.getElementById('debug-overlay'); if (!el) return 'NO_PANEL'; const lines = el.innerText.split('\\n').map(s => s.trim()).filter(s => s); const r = lines.find(l => /auto/i.test(l)); return r === undefined ? 'NO_ROW' : r; })();"}
+      ],
+      "probes": [
+        {"label": "the debug overlay is open", "js": "window.__st.shown === true", "truthy": true},
+        {"label": "auto is on at the end", "js": "window.__st.auto === true && typeof window.__st.next === 'number'", "truthy": true},
+        {"label": "the panel has an auto row", "js": "window.__row !== 'NO_PANEL' && window.__row !== 'NO_ROW'", "truthy": true},
+        {"label": "the row reads on while auto is enabled", "js": "/\\bon\\b/i.test(window.__row) && !/\\boff\\b/i.test(window.__row)", "truthy": true},
+        {"label": "the row carries the next-log countdown as a number", "js": "/\\d/.test(window.__row)", "truthy": true}
+      ],
+      "regions": [
+        {"label": "the debug panel corner is drawn, not black or blown out", "x0": 0.02, "y0": 0.04, "x1": 0.21, "y1": 0.32, "meanMin": [2, 2, 2], "meanMax": [245, 245, 245]}
+      ]
+    },
+    {
+      "name": "auto-row-count",
+      "query": "seed=42",
+      "actions": [
+        {"press": "KeyD"},
+        {"press": "KeyD"},
+        {"press": "KeyA"},
+        {"step": 120},
+        {"step": 60},
+        {"wait": 400},
+        {"js": "window.__n = window.__demo.state().autoAdds; window.__st = { auto: window.__demo.state().auto, shown: window.__demo.state().debugShown, next: window.__demo.state().autoNextAddIn }; window.__row = (() => { const el = document.getElementById('debug-overlay'); if (!el) return 'NO_PANEL'; const lines = el.innerText.split('\\n').map(s => s.trim()).filter(s => s); const r = lines.find(l => /auto/i.test(l)); return r === undefined ? 'NO_ROW' : r; })();"}
+      ],
+      "probes": [
+        {"label": "the debug overlay is open", "js": "window.__st.shown === true", "truthy": true},
+        {"label": "auto is still on at the end", "js": "window.__st.auto === true", "truthy": true},
+        {"label": "the scheduler added logs during the run", "js": "window.__n >= 1", "truthy": true},
+        {"label": "the panel has an auto row", "js": "window.__row !== 'NO_PANEL' && window.__row !== 'NO_ROW'", "truthy": true},
+        {"label": "the row shows the added-log count", "js": "new RegExp('\\\\b' + window.__n + '\\\\b').test(window.__row)", "truthy": true}
+      ],
+      "regions": [
+        {"label": "the debug panel corner is drawn, not black or blown out", "x0": 0.02, "y0": 0.04, "x1": 0.21, "y1": 0.32, "meanMin": [2, 2, 2], "meanMax": [245, 245, 245]}
+      ]
+    }
+  ]
+}
