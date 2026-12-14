@@ -300,3 +300,5 @@
 2026-12-14T13:03:57.716Z	t023	started	est=1;base=a484f7866565582805a5c6fdca5bdf3b0b1b4214;title=Top log settles into a freed bottom slot
 2026-12-14T13:32:14.149Z	t023	phase	phase=plan;secs=1696;in=63692;out=29183;exit=0;steps=27;tools=36;ctxMax=90951;compactions=0;reasoning=0.87;tps=18.8;longestStep=320;checks=2;ppTps=456;srvTps=26.8;drafted=32676;accepted=17416
 2026-12-14T13:32:14.175Z	t023	locked	sha256:f5106af6505c3a73dba283e94405945f8d934790c08fb7b31765a2027c9ca18b
+2026-12-14T13:53:48.484Z	-	resumed	model=aillm/qwen4-35b;think=aillm/qwen4-35b-brief;harness=cc6af2f
+2026-12-14T13:54:48.361Z	-	preflight	gpu=ANGLE (AMD, AMD Radeon 890M Graphics (radeonsi gfx1150 LLVM 20.1.2), OpenGL ES 3.2);text=ok;image=ok;ocSecs=4;tgTps=48.2;ppTps=510;ppTokens=980;nCtx=524288;ocOutput=64000;ocContext=300000;think-text=ok;think-image=ok;think-ocSecs=3;think-tgTps=49.4;think-ppTps=529;think-ppTokens=978;think-nCtx=524288;think-ocOutput=24000;think-ocContext=300000
