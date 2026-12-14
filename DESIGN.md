@@ -361,7 +361,7 @@ silhouettes and a faint horizon glow.
 **Melting:**
 
 - Melt rate is a function of `H`, with a threshold:
-  `melt = k * max(0, H - H_melt)` where `H_melt` is about 0.85, so only a
+  `melt = k * max(0, H - H_melt)` where `H_melt` is about 0.75, so only a
   roaring fire (three good logs) produces net melting; below that, snow
   continues to accumulate (more slowly or not at all near the threshold).
   Because `H` is smoothed and logs burn down, a fresh three-log fire melts, and
