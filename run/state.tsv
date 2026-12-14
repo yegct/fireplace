@@ -257,3 +257,5 @@
 2026-12-14T02:20:03.468Z	-	final-review	round=2;result=done
 2026-12-14T02:43:56.903Z	-	phase	phase=showcase;secs=1433;in=79789;out=16162;exit=0;steps=38;tools=48;ctxMax=105856;compactions=0;reasoning=0.66;tps=13.3;longestStep=304;checks=3;ppTps=400;srvTps=29.1;drafted=15320;accepted=9340
 2026-12-14T02:44:52.679Z	-	showcase	ok=1
+2026-12-14T02:55:57.021Z	-	cdn-build	status=verified;bytes=227199;bundledBytes=1458306;secs=4.8;note=the bundled build's own screenshots differ (mean 2.244, changed 0.01921), so the pictures were not compared
+2026-12-14T02:55:57.022Z	-	finished	frameMs=5.87;startup=1.6;finalCheck=ok
