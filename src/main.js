@@ -13,6 +13,7 @@ import { createAutoFeeder } from './fire/auto.js';
 import { createEmbers } from './fire/embers.js';
 import { createFireLight } from './fire/light.js';
 import { createSign } from './world/sign.js';
+import { createPhoto } from './world/photo.js';
 import { createPostPipeline } from './post/pipeline.js';
 import { createOverlays } from './ui/overlays.js';
 import { createControls } from './ui/controls.js';
@@ -158,6 +159,20 @@ const sign = createSign(scene, {
   maxAnisotropy: renderer.capabilities.getMaxAnisotropy(),
 });
 
+// The owner's framed photograph (t024, DESIGN.md mantel still life): stands
+// on the mantel top just right of the sign (window side), leaning back
+// against the breast. Placed midway between the sign's right edge (plus a
+// sway margin) and the window opening, so it covers neither; clamped to stay
+// on the mantel beam. Static: no seed dependence.
+const photoX = THREE.MathUtils.clamp(
+  (sign.centerWorld.x + CONFIG.sign.width / 2 + 0.05 + cabin.windowWorld.x0) / 2,
+  cabin.mantelWorld.x0 + 0.15, cabin.mantelWorld.x1 - 0.15);
+const photo = createPhoto(scene, {
+  mantel: cabin.mantelWorld,
+  x: photoX,
+  maxAnisotropy: renderer.capabilities.getMaxAnisotropy(),
+});
+
 // Check-only camera presets (t003): ?cam=wall places the camera close to the
 // log wall right of the breast, on the lit side of the room, for a close read
 // of the log profiles and grooves. ?cam=hearth (t008) puts the camera low in
@@ -165,6 +180,8 @@ const sign = createSign(scene, {
 // fire light throws are reviewable up close. ?cam=window (t009) faces the
 // window straight on, framed so glass + frame fill most of the view.
 // ?cam=sign (t012) frames the sign with the breast above it.
+// ?cam=photo (t024) centres the framed photograph on the mantel so the
+// print fills most of the view height.
 const camPreset = query.get('cam');
 if (camPreset === 'wall') {
   camera.position.set(1.8, 0.75, 2.4);
@@ -191,6 +208,14 @@ if (camPreset === 'wall') {
   const sc = sign.centerWorld;
   camera.position.set(sc.x, sc.y - 0.03, sc.z + 2.3);
   camera.lookAt(sc.x, sc.y + 0.08, sc.z - 0.1);
+  camera.updateMatrixWorld(true);
+} else if (camPreset === 'photo') {
+  // Close on the framed print, centred like cam=sign: at 0.46 m the 0.2 m
+  // frame spans ~80% of the view height, the mantel and breast stay around
+  // it. Aimed a touch above centre so the back-leaning face fills the view.
+  const pc = photo.centerWorld;
+  camera.position.set(pc.x, pc.y - 0.015, pc.z + 0.46);
+  camera.lookAt(pc.x, pc.y + 0.005, pc.z);
   camera.updateMatrixWorld(true);
 }
 
@@ -601,6 +626,9 @@ window.__demo = {
   lightInfo: () => fireLight.info(),
   // The hanging sign (t012, DESIGN §8): see tasks/t012/plan.md.
   signInfo: () => sign.info(),
+  // The framed photograph on the mantel (t024): placement, lean, shadow and
+  // material facts, and the decoded photograph's pixel size.
+  photoInfo: () => photo.info(),
   // The GPU ember system (t015, DESIGN §5.5): live count, capacity, spawn
   // rate; see tasks/t015/plan.md.
   emberInfo: () => embers.info(),

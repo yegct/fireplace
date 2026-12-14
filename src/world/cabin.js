@@ -355,6 +355,15 @@ export function buildCabin(scene, camera, renderer, seed = 0) {
     // (frame/glass/outdoors; task t009). windowBounds is the frame+sill
     // extent for the cam=window check preset.
     windowWorld: win,
+    // World-space mantel beam rect (t024): the shelf the framed photograph
+    // stands on (topY), how far it protrudes (z1), and the breast face
+    // (breastZ) it leans back against.
+    mantelWorld: {
+      x0: open.x0 - MANTEL_OVERHANG, x1: open.x1 + MANTEL_OVERHANG,
+      topY: open.y1 + MANTEL_H,
+      z0: -0.05, z1: BREAST_FRONT_Z + 0.22,
+      breastZ: BREAST_FRONT_Z,
+    },
     window: winHandle,
     // World-space grate rect (rails rest on the firebox floor at gy), so the
     // log slots (t006) can rest logs on the real grate.
