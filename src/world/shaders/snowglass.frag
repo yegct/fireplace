@@ -49,13 +49,16 @@ void main() {
   float wet = cov.g;
 
   // Melt runnels: droplets and streaks refract the view and run down the
-  // glass while melting is active (wet > 0); they dry out afterwards.
+  // glass while melting is active (wet > 0); they dry out afterwards. The
+  // time term is ADDED to uv.y * k, so a noise feature (constant noise
+  // coordinate) sits at uv.y = (c - uTime * s) / k: as time grows the
+  // streaks travel toward uv.y = 0, down the pane (DESIGN.md §7).
   vec2 ruv = uv;
   float streak = 0.0;
   if (wet > 0.004) {
-    float n1 = vnoise(vec2(uv.x * 24.0, uv.y * 6.0 - uTime * 0.50));
-    float n2 = vnoise(vec2(uv.x * 64.0 + 7.31, uv.y * 14.0 - uTime * 1.05));
-    float n3 = vnoise(vec2(uv.x * 130.0 - 3.7, uv.y * 30.0 - uTime * 1.90));
+    float n1 = vnoise(vec2(uv.x * 24.0, uv.y * 6.0 + uTime * 0.50));
+    float n2 = vnoise(vec2(uv.x * 64.0 + 7.31, uv.y * 14.0 + uTime * 1.05));
+    float n3 = vnoise(vec2(uv.x * 130.0 - 3.7, uv.y * 30.0 + uTime * 1.90));
     float dx = (n1 - 0.5) * 0.030 + (n2 - 0.5) * 0.014 + (n3 - 0.5) * 0.005;
     ruv += vec2(dx, (n2 - 0.5) * 0.004) * wet;
     streak = smoothstep(0.68, 0.95, n1 * 0.55 + n2 * 0.30 + n3 * 0.15) * wet;

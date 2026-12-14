@@ -41,6 +41,20 @@ import snowGlassFrag from './shaders/snowglass.frag';
 
 const STATS = 8; // coverage downsample: 8x8 block means of the 512x512 map
 
+// t022 (DESIGN.md §7): the melt runnels must travel DOWN the glass. The
+// glass shader's runnel octaves sample their noise at `uv.y * k +/- uTime *
+// s`: a "+" time term puts a noise feature at uv.y = (c - uTime * s) / k,
+// which scrolls toward uv.y = 0 (down the pane) as time grows; "-" scrolls
+// up. Read from the shader source itself, so the probe flag can never drift
+// from what the GPU actually runs.
+const RUNNEL_DOWN_RE = /uv\.y \* [\d.]+ \+ uTime \*/g;
+const RUNNEL_UP_RE = /uv\.y \* [\d.]+ - uTime/g;
+export function runnelsScrollDown() {
+  const down = (snowGlassFrag.match(RUNNEL_DOWN_RE) || []).length;
+  const up = (snowGlassFrag.match(RUNNEL_UP_RE) || []).length;
+  return down > 0 && up === 0;
+}
+
 // Growth/melt shape helpers shared by the init and update passes. The glass
 // uv is 0..1 across the whole pane field; the transoms sit at uPaneV.
 export function createSnowCoverage({ renderer, seed, paneRows }) {

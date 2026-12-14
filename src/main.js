@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { CONFIG } from './config.js';
 import { resolveSeed, makeRng } from './prng.js';
 import { buildCabin } from './world/cabin.js';
+import { runnelsScrollDown } from './world/snow.js';
 import { createFireSim } from './fire/sim.js';
 import { createFlames } from './fire/flames.js';
 import { createLogs } from './fire/logs.js';
@@ -528,6 +529,15 @@ window.__demo = {
   // Window design facts (t009): glass/sill/pane grid, and the outdoors
   // offscreen target state (rendered, size, render count, fireLit).
   windowInfo: () => cabin.window.info(),
+  // Snow design facts (t022): the melt threshold/rate the coverage sim runs
+  // with, the snow wind's gust share, and whether the glass shader's runnel
+  // time term scrolls the streaks down the pane (read from the shader source
+  // itself, so it cannot drift from what the GPU runs).
+  snowInfo: () => ({
+    ...cabin.window.snow.info(),
+    gustShare: CONFIG.snow.wind.gustShare,
+    runnelsScrollDown: runnelsScrollDown(),
+  }),
   // Place a log in the next free grate slot (bottom first); false when all
   // three are full. Same effect as the Space/L key (including its hiss).
   addLog: addLogWithSound,

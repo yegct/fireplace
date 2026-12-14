@@ -289,3 +289,6 @@
 2026-12-14T11:24:37.410Z	t022	started	est=1;base=ef87588db3e50e5caf4629fe705e7193c4d42fa5;title=Snow melt threshold, runnel direction and gust strength
 2026-12-14T12:15:17.571Z	t022	phase	phase=plan;secs=3040;in=78863;out=61946;exit=0;steps=41;tools=56;ctxMax=141102;compactions=0;reasoning=0.89;tps=21.8;longestStep=350;checks=3;ppTps=420;srvTps=27.1;drafted=67962;accepted=38125
 2026-12-14T12:15:17.594Z	t022	locked	sha256:4eac241ff28b82b5d35edb46c5a22e0552a597cbe1e5d280306f199e47703ddc
+2026-12-14T12:15:17.854Z	t022	attempt	n=1;base=7b53c8505262383af18e6163d2272adaa1c333b4
+2026-12-14T12:45:28.640Z	t022	phase	phase=implement-1;secs=1811;in=68805;out=22171;exit=0;steps=28;tools=39;ctxMax=86616;compactions=0;reasoning=0.79;tps=13.4;longestStep=711;firstEdit=634;checks=3;ppTps=463;srvTps=31.2;drafted=21543;accepted=14354
+2026-12-14T12:57:17.959Z	t022	attempt-ended	n=1;result=pass;secs=1811;banked=0;out=scratch/checks/t022/verify-1

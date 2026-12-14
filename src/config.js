@@ -227,10 +227,11 @@ export const CONFIG = {
     maxThickness: 1.0,
     // Melting (§7): melt = meltRate * max(0, H - meltThreshold), per second,
     // weighted to recede from each pane centre outward. A roaring fire
-    // (H~0.95) melts ~0.015/s — well above accumulation; the default fire
+    // (H~0.95) melts ~0.15/s — well above accumulation; the default fire
     // (H~0.65) melts nothing. The sill heap shrinks at sillMeltGain * melt.
-    meltThreshold: 0.85,         // H_melt: only a roaring fire melts (§7)
-    meltRate: 0.25,              // k
+    meltThreshold: 0.75,         // H_melt (§7): above ~0.75 the fire melts,
+                                 // below it the snow accumulates
+    meltRate: 0.75,              // k
     sillMeltGain: 0.4,           // sill heap melt per unit of melt level
     // Wetness/runnels: rise while melting, dry out afterwards.
     wetRiseSeconds: 3,
@@ -255,7 +256,11 @@ export const CONFIG = {
     // Base fall speeds far → middle → near, in outdoors-uv units per second
     // (the parallax: the far layer visibly falls slower than the near one).
     fallSpeeds: [0.030, 0.055, 0.090],
-    wind: { wanderHz: 0.07, gustShare: 0.6 },
+    // The flakes' shared wind: a slow seeded wander plus the fire event
+    // scheduler's gust scaled by gustShare (window.js: wind.x += gust *
+    // 0.0075 * gustShare), so a gust slants the fall instead of sweeping the
+    // near layer sideways.
+    wind: { wanderHz: 0.07, gustShare: 0.3 },
   },
 
   bloom: {
