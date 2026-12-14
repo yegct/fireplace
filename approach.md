@@ -263,11 +263,15 @@ happen in the present pass because everything into a render target is linear
 ## window.__demo surface
 
 - `ready` (bool), `frame` (int), `step(seconds)` — the test contract.
-- `state()` — `{ time, H, logs: [{slot, phase, mass, ignition, char}],
+- `state()` — `{ time, H, logs: [{slot, phase, mass, ignition, char, y}],
   snow: {coverage, sill, runnels}, emberCount, simRes: [w,h], quality, timescale,
   fps, helpShown, debugShown, muted, auto, autoNextAddIn, autoAdds }` —
   everything checks probe (`auto`/`autoNextAddIn`/`autoAdds` are t018's auto
-  mode; `autoNextAddIn` is null while off).
+  mode; `autoNextAddIn` is null while off; `logs[i].y` is the current
+  axis-centre height, t023).
+- `slotInfo()` — the three log-slot rest positions, world-space
+  `{x, y, z}` of a settled log's centre per slot (t023: used by the
+  re-slot/settle checks).
 - `fireBrightness()` — mean brightness read back from the downsampled flame
   target (what drives the lights).
 - `simInfo()` — `{ res, meanTemp, meanSpeed, meanDivergence }` plus
