@@ -1,14 +1,5 @@
 # Worklist
 
-## t021: Auto-mode status row in the debug overlay
-
-Estimate: 0.5 h
-Depends on: none
-
-The debug overlay (D key) shows fps, timescale, H, snow, sim resolution and the log rows, but says nothing about auto feeding, so the user cannot see from it whether auto mode is on (it appears only in the help overlay's static key list). Add a row to the debug panel (src/ui/overlays.js updateDebug(), fed from src/main.js) showing the auto state, using data that already exists in state(): on/off, the countdown to the next scheduled log (autoNextAddIn, null while off), and how many logs the scheduler has added since auto was last enabled (autoAdds). Suggested format: "auto: on, next 12s, +2" while on, and "auto: off" while disabled.
-
-Done: with the debug overlay open, a row shows the auto state and updates as auto mode toggles (A key or window.__demo): on/off, the next-log countdown while on, and the added-log count. Nothing else about the overlay changes.
-
 ## t022: Snow melt threshold, runnel direction and gust strength
 
 Estimate: 1 h
