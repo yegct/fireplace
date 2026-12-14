@@ -97,12 +97,17 @@ export function paintWoodCanvas(w, h) {
       lum *= 1 - 0.55 * Math.min(1, knotDark);
       lum *= 1 - 0.22 * Math.min(1, knotRing);
       lum *= 1 - 0.30 * edge;
-      // Weathered brown, greyer where the weathering is high.
+      // Weathered brown, greyer where the weathering is high. The base is a
+      // fairly light wood (t025): the plank hangs a metre above the fire's
+      // mouth light, so its face only catches grazing light -- a darker base
+      // read as a dark rectangle in the default view (DESIGN.md §8 wants a
+      // legible sign that shows the fire's light). The dark lettering paint
+      // over it carries the contrast.
       const grey = (weather - 0.5) * 26;
       const i = (y * w + x) * 4;
-      img.data[i] = Math.min(255, 116 * lum + grey);
-      img.data[i + 1] = Math.min(255, 91 * lum + grey * 0.9);
-      img.data[i + 2] = Math.min(255, 64 * lum + grey * 0.7);
+      img.data[i] = Math.min(255, 168 * lum + grey);
+      img.data[i + 1] = Math.min(255, 132 * lum + grey * 0.9);
+      img.data[i + 2] = Math.min(255, 93 * lum + grey * 0.7);
       img.data[i + 3] = 255;
     }
   }
@@ -218,7 +223,9 @@ export function makeRopeTexture() {
   canvas.width = s;
   canvas.height = s;
   const ctx = canvas.getContext('2d');
-  ctx.fillStyle = '#8f7448';
+  // Lighter hemp than a shadowed cord (t025): the hangers sit against the
+  // dark breast stone and have to stay discernible at the default camera.
+  ctx.fillStyle = '#a5865a';
   ctx.fillRect(0, 0, s, s);
   const rnd = mulberry(TEX_SEED + 41);
   // One diagonal family of twist grooves with a light ridge beside each:

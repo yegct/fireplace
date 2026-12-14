@@ -103,7 +103,9 @@ export function createSign(scene, { firebox, rng, maxAnisotropy = 1 }) {
     const len = dir.length();
     // Twist pitch ~5 cm along the rope (both hangers share the length).
     ropeTex.repeat.set(1, Math.max(2, Math.round(len / 0.05)));
-    const ropeGeo = new THREE.CylinderGeometry(0.0115, 0.0115, len, 8);
+    // A little thicker than a bare hemp cord (t025): at the default camera the
+    // rope has to read as a hanger, not a hair.
+    const ropeGeo = new THREE.CylinderGeometry(0.014, 0.014, len, 8);
     const rope = new THREE.Mesh(ropeGeo, ropeMat);
     rope.position.copy(top).addScaledVector(dir, 0.5);
     rope.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.clone().normalize());

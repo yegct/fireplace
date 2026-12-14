@@ -327,3 +327,6 @@
 2026-12-14T17:17:38.729Z	t025	started	est=1;base=b252bd5fabfffa43eae966df6c06bd7e27de687a;title=Make the hanging sign legible in the default view
 2026-12-14T17:53:09.815Z	t025	phase	phase=plan;secs=2131;in=49794;out=30505;exit=0;steps=26;tools=32;ctxMax=86061;compactions=0;reasoning=0.87;tps=15.2;longestStep=227;checks=5;ppTps=438;srvTps=27.2;drafted=33717;accepted=18453
 2026-12-14T17:53:09.833Z	t025	locked	sha256:1a5f34a74837a3eccbb555f0ab41805c8bbcd4ed66f36dbb3dc555bf969da6e4
+2026-12-14T17:53:10.098Z	t025	attempt	n=1;base=e515357a75e88c521d46d329c1f5898d8b103fad
+2026-12-14T18:33:32.011Z	t025	phase	phase=implement-1;secs=2422;in=71050;out=26689;exit=0;steps=30;tools=42;ctxMax=92022;compactions=0;reasoning=0.83;tps=11.8;longestStep=793;firstEdit=1281;checks=6;ppTps=456;srvTps=28.4;drafted=28353;accepted=16496
+2026-12-14T18:46:00.783Z	t025	attempt-ended	n=1;result=pass;secs=2422;banked=0;out=scratch/checks/t025/verify-1
