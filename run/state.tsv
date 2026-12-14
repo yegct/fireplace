@@ -297,3 +297,6 @@
 2026-12-14T13:02:18.538Z	t022	accepted	attempt=1;secs=1811;est=1
 2026-12-14T13:03:57.454Z	t022	phase	phase=replan;secs=98;in=18444;out=1827;exit=0;steps=7;tools=10;ctxMax=20018;compactions=0;reasoning=0.66;tps=29.8;longestStep=29;checks=0;ppTps=541;srvTps=29.2;drafted=1773;accepted=983
 2026-12-14T13:03:57.487Z	t022	replanned	added=0;dropped=0;notes=
+2026-12-14T13:03:57.716Z	t023	started	est=1;base=a484f7866565582805a5c6fdca5bdf3b0b1b4214;title=Top log settles into a freed bottom slot
+2026-12-14T13:32:14.149Z	t023	phase	phase=plan;secs=1696;in=63692;out=29183;exit=0;steps=27;tools=36;ctxMax=90951;compactions=0;reasoning=0.87;tps=18.8;longestStep=320;checks=2;ppTps=456;srvTps=26.8;drafted=32676;accepted=17416
+2026-12-14T13:32:14.175Z	t023	locked	sha256:f5106af6505c3a73dba283e94405945f8d934790c08fb7b31765a2027c9ca18b

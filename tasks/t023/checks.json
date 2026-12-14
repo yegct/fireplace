@@ -1,0 +1,36 @@
+{
+  "views": [
+    {
+      "name": "settle",
+      "query": "seed=5&preset=default&warp=205&cam=hearth",
+      "actions": [
+        {"press": "KeyP"},
+        {"js": "window.__a = window.__demo.state().logs.map(l => ({ slot: l.slot, mass: l.mass, phase: l.phase }));"},
+        {"press": "Space"},
+        {"step": 3},
+        {"js": "window.__b = { n: window.__demo.state().logs.length, slots: window.__demo.state().logs.map(l => l.slot).sort() };"},
+        {"step": 120},
+        {"step": 10},
+        {"js": "window.__c = { logs: window.__demo.state().logs, H: window.__demo.state().H, fire: window.__demo.fireBrightness() };"},
+        {"press": "Space"},
+        {"step": 3},
+        {"js": "window.__d = { n: window.__demo.state().logs.length, slots: window.__demo.state().logs.map(l => l.slot).sort() };"}
+      ],
+      "probes": [
+        {"label": "both preset logs are near spent after the warp", "js": "window.__a.length === 2 && window.__a.every(l => l.mass > 0.05 && l.mass < 0.35)", "truthy": true},
+        {"label": "the added log takes the top slot", "js": "window.__b.n === 3 && window.__b.slots.join() === '0,1,2'", "truthy": true},
+        {"label": "after the burn both bottom logs are gone", "js": "window.__c.logs.length === 1", "truthy": true},
+        {"label": "the survivor sits in a bottom slot", "js": "window.__c.logs[0].slot <= 1", "truthy": true},
+        {"label": "the survivor rests at its slot's rest height on the grate", "js": "(() => { const l = window.__c.logs[0]; const s = window.__demo.slotInfo()[l.slot]; return Math.abs(l.y - s.y) < 0.02; })()", "truthy": true},
+        {"label": "the survivor kept its fire (mass, not spent)", "js": "window.__c.logs[0].mass > 0.25 && window.__c.logs[0].phase !== 'spent'", "truthy": true},
+        {"label": "the fire keeps burning after the settle", "js": "window.__c.H > 0.2 && window.__c.fire > 0", "truthy": true},
+        {"label": "a later log takes the other free bottom slot", "js": "window.__d.n === 2 && window.__d.slots.join() === '0,1'", "truthy": true}
+      ],
+      "regions": [
+        {"label": "the grate-height band is drawn warm and textured", "x0": 0.25, "y0": 0.55, "x1": 0.75, "y1": 0.68, "minTexture": 0.05, "minDiff": [[0, 2, 25]]},
+        {"label": "flames still rise in the firebox", "x0": 0.3, "y0": 0.12, "x1": 0.7, "y1": 0.42, "minDiff": [[0, 2, 30]]}
+      ],
+      "keep": true
+    }
+  ]
+}
