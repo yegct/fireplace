@@ -324,3 +324,6 @@
 2026-12-14T17:17:38.368Z	-	phase	phase=final-review-1;secs=773;in=40436;out=19420;exit=0;steps=20;tools=26;ctxMax=57973;compactions=0;reasoning=0.85;tps=29;longestStep=158;checks=0;ppTps=438;srvTps=28.8;drafted=19035;accepted=11144
 2026-12-14T17:17:38.370Z	t025	added	source=final-review-1
 2026-12-14T17:17:38.370Z	-	final-review	round=1;result=more:1
+2026-12-14T17:17:38.729Z	t025	started	est=1;base=b252bd5fabfffa43eae966df6c06bd7e27de687a;title=Make the hanging sign legible in the default view
+2026-12-14T17:53:09.815Z	t025	phase	phase=plan;secs=2131;in=49794;out=30505;exit=0;steps=26;tools=32;ctxMax=86061;compactions=0;reasoning=0.87;tps=15.2;longestStep=227;checks=5;ppTps=438;srvTps=27.2;drafted=33717;accepted=18453
+2026-12-14T17:53:09.833Z	t025	locked	sha256:1a5f34a74837a3eccbb555f0ab41805c8bbcd4ed66f36dbb3dc555bf969da6e4

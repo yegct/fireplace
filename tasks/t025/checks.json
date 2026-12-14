@@ -1,0 +1,54 @@
+{
+  "views": [
+    {
+      "name": "sign-legible",
+      "query": "seed=42",
+      "keep": true,
+      "actions": [
+        {"step": 2}
+      ],
+      "probes": [
+        {"label": "the sign hangs on two hangers",
+         "js": "window.__demo.signInfo?.().hangers === 2",
+         "truthy": true},
+        {"label": "the fire's mouth light is lit",
+         "js": "(window.__demo.lightInfo?.().mouthIntensity ?? 0) > 0",
+         "truthy": true}
+      ],
+      "regions": [
+        {"label": "the sign face takes the fire's light, not a dark rectangle",
+         "x0": 0.30, "y0": 0.12, "x1": 0.50, "y1": 0.27,
+         "meanMin": [52, 30, 8],
+         "minDiff": [[0, 2, 20]]},
+        {"label": "the Merry line reads as lettering, not a flat dark patch",
+         "x0": 0.34, "y0": 0.13, "x1": 0.45, "y1": 0.19,
+         "minTexture": 7},
+        {"label": "the Christmas line reads as lettering",
+         "x0": 0.31, "y0": 0.19, "x1": 0.48, "y1": 0.26,
+         "minTexture": 6},
+        {"label": "the breast around the sign stays drawn",
+         "x0": 0.30, "y0": 0.05, "x1": 0.50, "y1": 0.11,
+         "meanMin": [6, 5, 4]}
+      ]
+    },
+    {
+      "name": "sign-lettering-close",
+      "query": "seed=42&cam=sign",
+      "actions": [
+        {"step": 2}
+      ],
+      "probes": [
+        {"label": "the lettering is on one or two lines",
+         "js": "(() => { const n = window.__demo.signInfo?.().lines ?? 0; return n >= 1 && n <= 2; })()",
+         "truthy": true}
+      ],
+      "regions": [
+        {"label": "close: the plank face is warm-lit, lettered and not blown",
+         "x0": 0.2, "y0": 0.25, "x1": 0.8, "y1": 0.75,
+         "minTexture": 5,
+         "meanMin": [45, 26, 8],
+         "meanMax": [235, 235, 235]}
+      ]
+    }
+  ]
+}
