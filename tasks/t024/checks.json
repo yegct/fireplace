@@ -1,0 +1,101 @@
+{
+  "views": [
+    {
+      "name": "photo-default",
+      "query": "seed=42",
+      "keep": true,
+      "actions": [
+        {"js": "window.__p0 = JSON.stringify(window.__demo.photoInfo?.().position ?? null);"},
+        {"step": 3}
+      ],
+      "probes": [
+        {"label": "a framed photo object exists in the scene",
+         "js": "window.__demo.photoInfo?.().exists === true",
+         "truthy": true},
+        {"label": "it stands on the mantel top, right of the sign",
+         "js": "(() => { const p = window.__demo.photoInfo?.(); if (!p) return false; const [x, y] = p.position; return x > 0.0 && x < 0.85 && y > 1.8 && y < 2.25; })()",
+         "truthy": true},
+        {"label": "it clears the sign on one side and the window on the other",
+         "js": "(() => { const p = window.__demo.photoInfo?.(); if (!p) return false; const x = p.position[0], w = p.width ?? 0.2; return x - w / 2 > -0.05 && x + w / 2 < 0.95; })()",
+         "truthy": true},
+        {"label": "it leans slightly back against the breast",
+         "js": "(() => { const d = window.__demo.photoInfo?.().leanDeg ?? -1; return d >= 2 && d <= 25; })()",
+         "truthy": true},
+        {"label": "it casts and receives the fire's shadow",
+         "js": "window.__demo.photoInfo?.().castShadow === true && window.__demo.photoInfo?.().receiveShadow === true && window.__demo.lightInfo?.().shadowEnabled === true",
+         "truthy": true},
+        {"label": "the photo plane is a lit standard material",
+         "js": "['MeshStandardMaterial', 'MeshPhysicalMaterial'].includes(window.__demo.photoInfo?.().materialType ?? '')",
+         "truthy": true},
+        {"label": "the photo plane carries the owner's photograph",
+         "js": "(() => { const i = window.__demo.photoInfo?.().image ?? []; return i[0] >= 400 && i[1] >= 400; })()",
+         "truthy": true},
+        {"label": "the photo is static: it does not move while the fire burns",
+         "js": "JSON.stringify(window.__demo.photoInfo?.().position ?? null) === window.__p0",
+         "truthy": true}
+      ],
+      "regions": [
+        {"label": "the mantel strip right of the sign is drawn, not black or blown",
+         "x0": 0.49, "y0": 0.15, "x1": 0.62, "y1": 0.30,
+         "meanMin": [10, 8, 6],
+         "meanMax": [245, 245, 245]}
+      ]
+    },
+    {
+      "name": "photo-close",
+      "query": "seed=42&cam=photo",
+      "keep": true,
+      "actions": [
+        {"step": 2}
+      ],
+      "probes": [
+        {"label": "a framed photo object exists in the scene",
+         "js": "window.__demo.photoInfo?.().exists === true",
+         "truthy": true},
+        {"label": "the photo casts the fire's shadow from the shadow-casting light",
+         "js": "window.__demo.photoInfo?.().castShadow === true && window.__demo.lightInfo?.().shadowEnabled === true",
+         "truthy": true},
+        {"label": "the photo plane carries the owner's photograph",
+         "js": "(() => { const i = window.__demo.photoInfo?.().image ?? []; return i[0] >= 400 && i[1] >= 400; })()",
+         "truthy": true}
+      ],
+      "regions": [
+        {"label": "the portrait fills the view: faces and shirt give detail, warm-lit, not blown",
+         "x0": 0.3, "y0": 0.25, "x1": 0.7, "y1": 0.75,
+         "minTexture": 0.05,
+         "minDiff": [[0, 2, 10]],
+         "meanMin": [14, 10, 8],
+         "meanMax": [242, 242, 242]},
+        {"label": "the mantel and breast around it are still drawn",
+         "x0": 0.05, "y0": 0.05, "x1": 0.95, "y1": 0.95,
+         "meanMin": [6, 5, 4]}
+      ]
+    },
+    {
+      "name": "photo-seed2",
+      "query": "seed=123&cam=photo",
+      "actions": [
+        {"step": 2}
+      ],
+      "probes": [
+        {"label": "a framed photo object exists in the scene",
+         "js": "window.__demo.photoInfo?.().exists === true",
+         "truthy": true},
+        {"label": "it stands on the mantel top at the same place as in the first seed",
+         "js": "(() => { const p = window.__demo.photoInfo?.(); if (!p) return false; const [x, y] = p.position; return x > 0.0 && x < 0.85 && y > 1.8 && y < 2.25; })()",
+         "truthy": true}
+      ],
+      "regions": [
+        {"label": "the portrait fills the view: faces and shirt give detail, warm-lit, not blown",
+         "x0": 0.3, "y0": 0.25, "x1": 0.7, "y1": 0.75,
+         "minTexture": 0.05,
+         "minDiff": [[0, 2, 10]],
+         "meanMin": [14, 10, 8],
+         "meanMax": [242, 242, 242]},
+        {"label": "the mantel and breast around it are still drawn",
+         "x0": 0.05, "y0": 0.05, "x1": 0.95, "y1": 0.95,
+         "meanMin": [6, 5, 4]}
+      ]
+    }
+  ]
+}
