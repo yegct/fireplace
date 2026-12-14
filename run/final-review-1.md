@@ -1,76 +1,63 @@
 Result: more work
 
-I compared the attached shots (the default view and the t001–t004 regression
-frames, cross-checked against `shots/` and zoomed crops) with DESIGN.md and
-the definition of done.
+## What the shots show
 
-## What is clearly there and working
+The build matches DESIGN.md closely everywhere else:
 
-- **Composition (§3):** the stone chimney breast and firebox fill the
-  left-centre (opening ≈40% of frame width), the 2x3 window sits upper-right
-  at about a quarter of the frame width and stays unobstructed by mantel,
-  sign and glow, the sign is centred over the fireplace, and the heavy timber
-  mantel and stone hearth are present. Letterbox bars top and bottom in the
-  dark cabin colour. The layout matches the §3 sketch, and the fire is
-  unambiguously the subject of the picture.
-- **Fire (§5):** in every frame the flames are tall, organic and clearly
-  simulated: licking tongues, a white-hot core grading through yellow and
-  orange to red edges, rising spark/ember columns, grey soot plumes above the
-  tips, strong bloom and a gentle vignette. The fire as a whole delivers.
-- **Window (§7):** cool blue night sky, moon with halo, pine silhouettes,
-  three apparent flake sizes (parallax layers read), and a faint light
-  dusting along the pane bottoms — matching "the window starts lightly
-  dusted" (§10).
-- **Sign (§8):** "Merry / Christmas" is legible in the default view (dark
-  distressed lettering on a fire-lit plank — low contrast but readable), and
-  thin rope-like hangers are present at the plank's top corners (clear when
-  brightened; subtle at 100%).
-- **Controls (§9):** the help overlay is shown at open, styled warm-on-dark
-  wood, sits in the lower-left corner without covering fire, window or sign,
-  and lists all keys.
-- **Process:** all 18 tasks report done, the final check run reports 0
-  failures, and the median frame time is 5.5 ms against the 16.7 ms budget.
+- **Composition (§3):** the stone breast + hearth dominates the left-centre
+  (well over half the display), the firebox opening sits slightly left of
+  centre, the window is upper-right at ~a quarter of the frame width and
+  unobstructed, the sign is centred over the fireplace, and the 16:9 stage is
+  letterboxed with the dark cabin colour (visible in `default.png` and
+  `t001-letterbox-annotated.png`).
+- **Fire (§5):** bright, HDR-bloomed flames with rising sparks and glowing
+  log beds; the flame shape differs between shots (two-log state), so it is
+  not a loop. Regression checks confirm the glow is warm and the firebox
+  outshines its surroundings (`t004-fire-glow-annotated.png`: firebox mean
+  rgb(204,150,49) vs. area rgb(27,12,9)).
+- **Window (§7):** cool blue night sky, moon, stars, three sizes of falling
+  flakes, pine silhouettes and horizon glow — a clean warm-inside/cold-outside
+  contrast (`window` zoom of `default.png`; `t002-default-annotated.png`
+  confirms the opening stands out from the wall).
+- **Cabin materials (§6):** log profiles, mantel timber grain and hearth
+  stones all read correctly (`t003-materials-annotated.png`,
+  `t003-wall-closeup-annotated.png`: "close wall is lit, not black").
+- **Controls (§9):** the keyboard overlay is shown at open, sits in the lower
+  left without covering the fire, window or sign, and lists the keys.
+- **Checks/perf:** all final views pass (0 failures), median frame time
+  ~5.9–6.1 ms at 1920x1200, well under the 16.7 ms budget.
 
-Things I checked and decided are *not* defects: the very dark right-hand wall
-(the palette asks for a dark room with dark corners; log profiles and the
-warm falloff are still readable), the letterbox (intended, per the approach's
-discussion.md override), the sign's low lettering contrast (legible, and
-distressing is requested), and the faint pane dusting (present and meant to
-be light).
+Things I deliberately do **not** flag: the stylised bright-yellow mortar
+edges on the stones (a consistent aesthetic choice present in every accepted
+shot; the design does not pin mortar brightness), the extra `A` auto-feed key
+and the small mantel photo (planned, completed tasks t018/t021/t024, not
+design violations), and the very dark right-hand wall corner (expected at
+H ≈ 0.65 per §5.6 "a one-log fire leaves the corners dark", and the log
+profiles are still discernible there per the t003 checks).
 
-## Visible defects (why "more work")
+## The visible defect: the sign is not legible in the default view
 
-1. **The firebox base is a flat, washed-out sheet with a dead-straight edge,
-   and the logs do not read.** In `default.png`, `t002-default.png` and
-   `t004-fire-glow.png` alike, the base of the fire shows a pale,
-   desaturated band whose top edge is a perfectly straight horizontal line
-   spanning most of the firebox width (in `default.png` roughly x 280–560,
-   y ≈ 405–435), sitting over a blown-out white glow. No flame behaviour
-   produces a razor-straight full-width boundary; it reads as a quad/mask or
-   exposure edge of the front flame layer — exactly the "flat sheet" that
-   DESIGN §5.3 says the two-layer scheme must avoid ("flames licking around
-   the front of the logs, instead of a flat sheet"). Beneath it the logs are
-   unreadable: no charred-cylinder silhouettes or bark texture, just one
-   small dark fragment with glowing cracks whose silhouette is a triangle
-   rather than a log (§5.5 and done #4 ask for irregular cylinders with
-   bark→char textures and glowing cracks; done #2 asks flames to part around
-   the logs). At 100% zoom the washed band and hard edge are noticeable in
-   the hero area of the scene.
+The sign is one of the three main objects named by the design ("a roaring
+fire, a snowy window … and a small hanging 'Merry Christmas' sign"), and the
+review criterion is that main objects must be well lit and not dark. In the
+default view it is the one main object that is not:
 
-2. **No visible window sill — and no observable sill snow.** Below the
-   window frame the wall measures a mean luminance of ≈10/255,
-   indistinguishable from the surrounding dark log wall (measured on
-   `default.png`, rows y ≈ 260–300 under the window), and no sill shelf is
-   discernible in any frame. DESIGN §4 lists the sill as part of the window;
-   §7 and done #7 require snow to accumulate as a heap on the sill that rises
-   over time and melts back from the room-facing side. From the fixed
-   default camera that behaviour can never be seen: the sill is effectively
-   missing from the picture the owner first gets.
+- The lettering is dark brown on dark wood. Measured from `shots/default.png`:
+  letter strokes in the "Christmas" line sit at luminance ~11–15 against lit
+  plank at ~30, and the whole sign area averages luminance 22 versus ~42 for
+  the scene as a whole.
+- At 1x, "Christmas" is only just discernible and the upper "Merry" line is
+  nearly illegible — it reads as a dark smudge. Even a 2.5x brightened crop
+  barely resolves "Merry".
+- The sign looks like it sits in its own shadow: the fieldstone around it and
+  the mantel beam below are warmly lit, so the dark plank reads as a lighting
+  inconsistency, not as mood. DESIGN.md §8 asks for a *legible* sign that
+  "receives the fire's warm, flickering light", and the definition of done
+  repeats "legible distressed 'Merry Christmas' plank".
+- The rope/chain hangers (§8, "a rounded rope or chain hanger at each end")
+  exist in the scene but are effectively invisible at this exposure.
 
-## Tasks
-
-Added to `worklist.md`: **t019** (fix the flat sheet at the firebox base and
-make the logs read, 2 h) and **t020** (make the sill and its snow visible in
-the default view, 1 h). Nothing else in the design is missing or broken
-enough to justify more work; if these two land, the demo matches the design
-in the view the owner sees first.
+This is exactly the "dark against the light / not well lit" case the review
+is meant to catch, it is what the owner sees in the first frame, and the fix
+is a bounded source change (light the sign face and/or raise letter contrast),
+so it goes on the worklist as t025.
