@@ -1,18 +1,5 @@
 # Worklist
 
-## t022: Snow melt threshold, runnel direction and gust strength
-
-Estimate: 1 h
-Depends on: none
-
-Three small owner-requested tweaks to the window's snow:
-
-1. Melting should start at H = 0.75 instead of H = 0.85, with the new formula melt = meltRate * max(0, H - 0.75) per second and meltRate 0.75/s. Concretely: set meltThreshold: 0.75 and meltRate: 0.75 in src/config.js and update the comments describing the threshold. The melting behavior (recede from pane centres outward, sill shrink, runnels while melting) stays as built.
-2. The melt runnels on the glass currently scroll upward; they must run DOWN (DESIGN.md §7 and the shader's own comment). In src/world/shaders/snowglass.frag the three noise octaves are sampled at "uv.y * k - uTime * speed"; flip the sign of the time term so the streaks scroll downward, keeping the octaves, speeds, wetness gating, refraction wobble and highlight strengths as they are.
-3. The wind gusts sweep the falling flakes almost sideways. Set CONFIG.snow.wind.gustShare from 0.6 to 0.3 (window.js scales the fire scheduler's gust by 0.0075 * gustShare, so the snow wind.x gust peak roughly halves) — a strong slant instead of a horizontal sweep. The wander baseline and the far layer stay as they are, and only the snow is affected: the fire's velocity-field gust (CONFIG.sim.gust) and the wind audio (CONFIG.audio.windGustGain) keep their current strengths.
-
-Done: snow melts at H above 0.75 but not below it; the runnels visibly travel down the glass while melting; the near snow layer's gust reads as a slant rather than a sideways sweep.
-
 ## t023: Top log settles into a freed bottom slot
 
 Estimate: 1 h
