@@ -1,0 +1,124 @@
+{
+  "views": [
+    {
+      "name": "opening",
+      "query": "seed=42",
+      "actions": [
+        {"press": "KeyQ"},
+        {"wait": 400},
+        {"step": 2}
+      ],
+      "probes": [
+        {"label": "a frame was drawn", "js": "window.__demo.frame > 10", "truthy": true}
+      ]
+    },
+    {
+      "name": "help-overlay",
+      "query": "seed=42",
+      "actions": [
+        {"wait": 500}
+      ],
+      "probes": [
+        {"label": "the help overlay is shown at open", "js": "window.__demo.state().helpShown === true", "truthy": true}
+      ]
+    },
+    {
+      "name": "debug-overlay",
+      "query": "seed=42",
+      "actions": [
+        {"press": "KeyQ"},
+        {"press": "KeyD"},
+        {"wait": 400},
+        {"step": 1}
+      ],
+      "probes": [
+        {"label": "the debug overlay is on", "js": "window.__demo.state().debugShown === true", "truthy": true}
+      ]
+    },
+    {
+      "name": "roaring",
+      "query": "seed=42&preset=roaring",
+      "actions": [
+        {"press": "KeyQ"},
+        {"wait": 400},
+        {"step": 2}
+      ],
+      "probes": [
+        {"label": "the fire is at full strength", "js": "window.__demo.state().H > 0.85", "truthy": true}
+      ]
+    },
+    {
+      "name": "fire-close",
+      "query": "seed=42&preset=roaring&cam=hearth",
+      "actions": [
+        {"press": "KeyQ"},
+        {"wait": 400},
+        {"step": 2}
+      ],
+      "probes": [
+        {"label": "three logs are on the grate", "js": "window.__demo.state().logs.length === 3", "truthy": true}
+      ]
+    },
+    {
+      "name": "burned-down",
+      "query": "seed=42&warp=300",
+      "actions": [
+        {"press": "KeyQ"},
+        {"wait": 400},
+        {"step": 2}
+      ],
+      "probes": [
+        {"label": "after five minutes the logs have burned down", "js": "window.__demo.state().logs.every(l => l.mass < 0.5) || window.__demo.state().logs.length === 0", "truthy": true}
+      ]
+    },
+    {
+      "name": "cold-embers",
+      "query": "seed=42&preset=cold",
+      "actions": [
+        {"press": "KeyQ"},
+        {"wait": 400},
+        {"step": 2}
+      ],
+      "probes": [
+        {"label": "no logs are burning", "js": "window.__demo.state().logs.length === 0", "truthy": true}
+      ]
+    },
+    {
+      "name": "snow-frost",
+      "query": "seed=42&cam=window&warp=150",
+      "actions": [
+        {"press": "KeyQ"},
+        {"wait": 400},
+        {"step": 2}
+      ],
+      "probes": [
+        {"label": "snow has accumulated on the glass", "js": "window.__demo.state().snow.coverage > 0", "truthy": true}
+      ]
+    },
+    {
+      "name": "melt-runnels",
+      "query": "seed=42&preset=snowy&cam=window",
+      "actions": [
+        {"press": "KeyQ"},
+        {"wait": 400},
+        {"js": "window.__demo.addLog(); window.__demo.addLog(); window.__demo.addLog();"},
+        {"step": 120}
+      ],
+      "probes": [
+        {"label": "the roaring fire is melting the snow", "js": "window.__demo.state().snow.runnels > 0", "truthy": true}
+      ]
+    },
+    {
+      "name": "sign-close",
+      "query": "seed=42&cam=sign",
+      "actions": [
+        {"press": "KeyQ"},
+        {"wait": 400},
+        {"step": 2}
+      ],
+      "probes": [
+        {"label": "the sign exists", "js": "window.__demo.signInfo().exists === true", "truthy": true}
+      ]
+    }
+  ]
+}

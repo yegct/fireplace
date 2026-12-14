@@ -255,3 +255,5 @@
 2026-12-14T02:01:14.210Z	t020	replanned	added=0;dropped=0;notes=
 2026-12-14T02:20:03.467Z	-	phase	phase=final-review-2;secs=469;in=35672;out=10970;exit=0;steps=6;tools=10;ctxMax=46458;compactions=0;reasoning=0.83;tps=28.1;longestStep=332;checks=0;ppTps=479;srvTps=29.4;drafted=1640;accepted=980
 2026-12-14T02:20:03.468Z	-	final-review	round=2;result=done
+2026-12-14T02:43:56.903Z	-	phase	phase=showcase;secs=1433;in=79789;out=16162;exit=0;steps=38;tools=48;ctxMax=105856;compactions=0;reasoning=0.66;tps=13.3;longestStep=304;checks=3;ppTps=400;srvTps=29.1;drafted=15320;accepted=9340
+2026-12-14T02:44:52.679Z	-	showcase	ok=1
