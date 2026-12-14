@@ -178,6 +178,15 @@ export const CONFIG = {
     mouthShadowMapSize: 512,
     mouthFillShare: 0.15,
     mouthShadowRadius: 4,
+    // The sill's own light (t020): a cool skylight off the night glass onto
+    // the shelf and its snow, and a warm bounce of the fire's light from the
+    // room side onto the sill front. Short-range point lights (decay 2) that
+    // hug the shelf, so the wall below the window stays at room darkness;
+    // the bounce is scaled in window.js by the fire-glow envelope.
+    sill: {
+      skyCandela: 0.13, skyRange: 1.3, skyColor: 0xbdd0ee,
+      bounceCandela: 0.10, bounceRange: 1.0, bounceColor: 0xff9e4d,
+    },
   },
 
   // The hanging sign (t012, DESIGN §8): a little weathered plank on two rope
@@ -238,7 +247,7 @@ export const CONFIG = {
     // Initial coverage levels for ?preset= (base thickness + patchy noise +
     // frame-edge and lower-corner boosts + sill heap level).
     levels: {
-      dusted: { base: 0.012, patch: 0.045, edge: 0.10, corner: 0.16, sill: 0.06 },
+      dusted: { base: 0.012, patch: 0.045, edge: 0.10, corner: 0.16, sill: 0.12 },
       heavy: { base: 0.30, patch: 0.50, edge: 0.62, corner: 0.85, sill: 0.68 },
     },
     layers: 3,                   // parallax flake depths (far, middle, near)

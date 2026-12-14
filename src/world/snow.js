@@ -258,8 +258,10 @@ export function createSillHeap({ x0, x1, y, z0, z1 }) {
   m.receiveShadow = true;
 
   // level 0..1 -> slab height and how far the room-facing edge reaches.
+  // The height keeps the heap's room-facing face a readable band from the
+  // fixed default camera (t020), where the sill top is seen edge-on.
   function setLevel(level) {
-    const h = 0.012 + 0.055 * level;
+    const h = 0.020 + 0.075 * level;
     const front = z0 + d * (0.16 + 0.84 * level);
     m.scale.set(1, h, (front - z0) / d);
     m.position.set((x0 + x1) / 2, y - 0.004 + h / 2, (z0 + front) / 2);

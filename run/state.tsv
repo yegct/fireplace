@@ -245,3 +245,6 @@
 2026-12-14T00:31:42.134Z	t020	started	est=1;base=48a9427054ca818f3bb91b0e3c982a641705f9fe;title=Make the window sill (and its snow) visible in the default view
 2026-12-14T00:54:17.323Z	t020	phase	phase=plan;secs=1355;in=35628;out=17461;exit=0;steps=16;tools=22;ctxMax=63123;compactions=0;reasoning=0.89;tps=13.7;longestStep=364;checks=2;ppTps=467;srvTps=28.3;drafted=17100;accepted=9310
 2026-12-14T00:54:17.345Z	t020	locked	sha256:9031fdf35c21e4edda620fda27fc6d43040f6fd4aca1cc6b71df6c389e5132a5
+2026-12-14T00:54:17.581Z	t020	attempt	n=1;base=5219851c9026a840ff0aa0f6efa57964b93cb441
+2026-12-14T01:42:50.390Z	t020	phase	phase=implement-1;secs=2913;in=84792;out=53306;exit=0;steps=44;tools=52;ctxMax=137604;compactions=0;reasoning=0.85;tps=19.8;longestStep=638;firstEdit=1279;checks=5;ppTps=422;srvTps=28.1;drafted=57050;accepted=33800
+2026-12-14T01:53:47.621Z	t020	attempt-ended	n=1;result=pass;secs=2913;banked=0;out=scratch/checks/t020/verify-1

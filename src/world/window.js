@@ -197,10 +197,10 @@ export function buildWindow({ root, win, renderer, frameMaterial,
   const frameMeshes = [];
   const bounds = { x0: Infinity, x1: -Infinity, y0: Infinity, y1: -Infinity };
 
-  function board(x0, x1, y0, y1, z0, z1, name) {
+  function board(x0, x1, y0, y1, z0, z1, name, material = frameMaterial) {
     const g = new THREE.BoxGeometry(x1 - x0, y1 - y0, z1 - z0);
     scaleBoxUVs(g, x1 - x0, y1 - y0, z1 - z0, tileM);
-    const m = new THREE.Mesh(g, frameMaterial);
+    const m = new THREE.Mesh(g, material);
     m.position.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2);
     m.name = name;
     m.receiveShadow = true; // the shell receives the fire's shadows (t008)
@@ -232,11 +232,26 @@ export function buildWindow({ root, win, renderer, frameMaterial,
     board(mx0, mx1, ty - MULL_W / 2, ty + MULL_W / 2, MULL_Z0, MULL_Z1, 'window-mullion');
   }
 
-  // Sill: a board below the opening reaching into the room, with a front lip.
+  // Sill: a board below the opening reaching into the room, with a front lip
+  // (t020: the shelf the fixed default camera must read). The boards carry a
+  // lighter, warmer timber than the frame — the map's grain stays, the tint
+  // lifts the albedo — plus a worn bright nose strip along the front top edge,
+  // so the shelf's silhouette stands off the dark log wall behind it.
+  const sillMat = frameMaterial.clone();
+  sillMat.color.setRGB(2.0, 1.62, 1.22);
+  const noseMat = frameMaterial.clone();
+  noseMat.color.setRGB(2.9, 2.4, 1.85);
+  // The lip under the shelf stays darker than the sill face: the shade line
+  // under a protruding shelf is what makes it read as a shelf.
+  const lipMat = frameMaterial.clone();
+  lipMat.color.setRGB(0.85, 0.68, 0.52);
   board(win.x0 - 0.17, win.x1 + 0.17, win.y0 - 0.20, win.y0 - 0.05, -0.02, 0.30,
-        'window-sill');
+        'window-sill', sillMat);
   board(win.x0 - 0.17, win.x1 + 0.17, win.y0 - 0.245, win.y0 - 0.20, 0.16, 0.30,
-        'window-sill');
+        'window-sill', lipMat);
+  // The nose: a thin worn edge proud of the sill front, the shelf's bright line.
+  board(win.x0 - 0.17, win.x1 + 0.17, win.y0 - 0.075, win.y0 - 0.05, 0.27, 0.305,
+        'window-sill', noseMat);
 
   // ------------------------------------------------------------- outdoors
   // Small offscreen target, aspect-matched to the glass so the nightscape is
@@ -337,6 +352,10 @@ export function buildWindow({ root, win, renderer, frameMaterial,
     glassMat.uniforms.uFire.value = fireGlow;
     glassMat.uniforms.uCover.value = snow.texture;
     heap.setLevel(snow.sill);
+    // The warm sill bounce rides the fire's glow envelope (flicker-free):
+    // a dead fire leaves only a faint bounce, the skylight stays.
+    bounce.intensity = SL.bounceCandela
+      * (0.30 + 0.70 * Math.min(Math.max(fireGlow, 0), 1.5));
     if (rendered && simTime === lastTime) return;
     lastTime = simTime;
     renderOutdoors(simTime);
@@ -364,11 +383,34 @@ export function buildWindow({ root, win, renderer, frameMaterial,
   // The sill heap (t011): a snow slab on the sill top whose height and
   // room-facing edge recede with the heap scalar (it shrinks from the room
   // side while melting). The sill top is at win.y0 - 0.05, z -0.02..0.30.
+  // The heap starts in FRONT of the frame's bottom board (z 0.012..0.128,
+  // which hangs down over the reveal): from the fixed camera the frame's
+  // bottom edge hides everything on the sill behind z ~0.13, so snow piled
+  // there would be invisible; the exposed shelf is what the default view can
+  // see (t020). The slab overhangs the sill nose at full level, snow spilled
+  // over the edge.
   const heap = createSillHeap({
     x0: win.x0 - 0.15, x1: win.x1 + 0.15,
-    y: win.y0 - 0.05, z0: -0.02, z1: 0.30,
+    y: win.y0 - 0.05, z0: 0.10, z1: 0.32,
   });
   root.add(heap.mesh);
+
+  // ------------------------------------------------------------- sill light
+  // (t020) The shelf's own light, so the default view can read it: a cool
+  // skylight spilling off the night glass onto the sill top and the heap, and
+  // a warm bounce of the fire's light from the room side onto the sill front.
+  // Both are short-range point lights hugging the shelf: the wall below the
+  // window stays at room darkness while the sill reads as a lit shelf. The
+  // bounce follows the fire (update() scales it by the fire-glow envelope),
+  // the skylight is the night sky's and never changes.
+  const SL = CONFIG.light.sill;
+  const sky = new THREE.PointLight(SL.skyColor, SL.skyCandela, SL.skyRange, 2);
+  sky.position.set(cx, win.y0 + 0.22, 0.34);
+  sky.name = 'sill-skylight';
+  const bounce = new THREE.PointLight(SL.bounceColor, 0, SL.bounceRange, 2);
+  bounce.position.set(cx - 0.25, win.y0 - 0.08, 0.55);
+  bounce.name = 'sill-fire-bounce';
+  root.add(sky, bounce);
 
   // ------------------------------------------------------------- info
   function info() {
