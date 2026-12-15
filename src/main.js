@@ -210,11 +210,12 @@ if (camPreset === 'wall') {
   camera.lookAt(sc.x, sc.y + 0.08, sc.z - 0.1);
   camera.updateMatrixWorld(true);
 } else if (camPreset === 'photo') {
-  // Close on the framed print, centred like cam=sign: at 0.46 m the 0.2 m
-  // frame spans ~80% of the view height, the mantel and breast stay around
-  // it. Aimed a touch above centre so the back-leaning face fills the view.
+  // Close on the framed print, centred like cam=sign: at 0.85 m the doubled
+  // ~0.37 m frame spans ~80% of the view height, the mantel and breast stay
+  // around it. Aimed a touch above centre so the back-leaning face fills the
+  // view.
   const pc = photo.centerWorld;
-  camera.position.set(pc.x, pc.y - 0.015, pc.z + 0.46);
+  camera.position.set(pc.x, pc.y - 0.015, pc.z + 0.85);
   camera.lookAt(pc.x, pc.y + 0.005, pc.z);
   camera.updateMatrixWorld(true);
 }

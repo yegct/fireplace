@@ -18,8 +18,8 @@ import { paintWoodCanvas } from './signtexture.js';
 // ---------------------------------------------------------------------------
 
 const LEAN_DEG = 12;        // lean back against the breast (check: 2..25)
-const PHOTO_W = 0.156;      // print size in metres; the image is 480x512
-const PHOTO_H = 0.1664;
+const PHOTO_W = 0.312;      // print size in metres; the image is 960x1024
+const PHOTO_H = 0.3328;
 const BORDER = 0.018;       // rail width around the print
 const DEPTH = 0.024;        // frame depth
 const ROUGHNESS = 0.5;      // mid roughness: a faint sheen under the fire
@@ -103,6 +103,7 @@ export function createPhoto(scene, { mantel, x, maxAnisotropy = 1 }) {
       // Centre of the framed print in world space (static).
       position: [group.position.x, group.position.y, group.position.z],
       width: ow,
+      height: oh,
       leanDeg: LEAN_DEG,
       castShadow: meshes.every((m) => m.castShadow),
       receiveShadow: meshes.every((m) => m.receiveShadow),
