@@ -1,0 +1,61 @@
+{
+  "views": [
+    {
+      "name": "photo-doubled",
+      "query": "seed=42",
+      "keep": true,
+      "frameTime": true,
+      "actions": [
+        {"step": 3}
+      ],
+      "probes": [
+        {"label": "the bundled photograph is the new high-resolution crop",
+         "js": "Math.max(...(window.__demo.photoInfo?.().image ?? [0, 0]))",
+         "min": 1000, "max": 4096},
+        {"label": "the frame is about twice its old outer width",
+         "js": "window.__demo.photoInfo?.().width ?? 0",
+         "min": 0.3, "max": 0.42},
+        {"label": "the frame is about twice its old outer height",
+         "js": "window.__demo.photoInfo?.().height ?? 0",
+         "min": 0.3, "max": 0.45},
+        {"label": "it stands on the mantel top, clear of sign, window and breast top",
+         "js": "(() => { const p = window.__demo.photoInfo?.(); if (!p) return false; const [x, y] = p.position; const w = p.width ?? 0; const h = p.height ?? 0; return x > 0.2 && x < 0.85 && y > 1.8 && y < 2.35 && y + h / 2 < 2.7 && x + w / 2 < 0.95; })()",
+         "truthy": true}
+      ],
+      "regions": [
+        {"label": "the doubled print stands where the small print stood, drawn with photo detail",
+         "x0": 0.582, "y0": 0.21, "x1": 0.618, "y1": 0.288,
+         "minTexture": 2,
+         "meanMin": [10, 8, 6],
+         "meanMax": [245, 245, 245]}
+      ]
+    },
+    {
+      "name": "photo-frame",
+      "query": "seed=42&cam=photo",
+      "keep": true,
+      "actions": [
+        {"step": 2}
+      ],
+      "probes": [
+        {"label": "the check preset stands back so the whole frame fits the view",
+         "js": "(() => { const c = window.__demo.camera?.().position; const p = window.__demo.photoInfo?.().position; if (!c || !p) return 0; return Math.hypot(c[0] - p[0], c[1] - p[1], c[2] - p[2]); })()",
+         "min": 0.6, "max": 1.1},
+        {"label": "the print carries the new high-resolution crop",
+         "js": "Math.max(...(window.__demo.photoInfo?.().image ?? [0, 0]))",
+         "min": 1000, "max": 4096}
+      ],
+      "regions": [
+        {"label": "the whole print is in view: faces and clothing give detail, warm-lit, not blown",
+         "x0": 0.36, "y0": 0.22, "x1": 0.64, "y1": 0.78,
+         "minTexture": 2,
+         "minDiff": [[0, 2, 10]],
+         "meanMin": [14, 10, 8],
+         "meanMax": [242, 242, 242]},
+        {"label": "the frame, mantel and breast around it are still drawn",
+         "x0": 0.05, "y0": 0.05, "x1": 0.95, "y1": 0.95,
+         "meanMin": [6, 5, 4]}
+      ]
+    }
+  ]
+}

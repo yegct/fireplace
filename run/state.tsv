@@ -347,3 +347,6 @@
 2026-12-15T20:51:23.487Z	t026	added	source=reopen;segment=3
 2026-12-15T20:51:23.488Z	-	reopen-planned	tasks=1;hours=2
 2026-12-15T20:51:23.488Z	-	replanned	added=1;dropped=0;notes=009-larger_mantel-photo.md
+2026-12-15T20:51:23.715Z	t026	started	est=2;base=05f0f6773cadec98c496f3a188115b88a32668f2;title=Double the mantel photograph, from a higher-resolution source
+2026-12-15T21:19:29.002Z	t026	phase	phase=plan;secs=1685;in=41282;out=30072;exit=0;steps=22;tools=27;ctxMax=82389;compactions=0;reasoning=0.89;tps=19;longestStep=336;checks=3;ppTps=425;srvTps=28.5;drafted=32040;accepted=18390
+2026-12-15T21:19:29.024Z	t026	locked	sha256:fc22986e8d2892fc67263ee41fc735009a67d25ce0dc1f4bbf930827776567a8
