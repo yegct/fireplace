@@ -343,3 +343,7 @@
 2026-12-15T19:53:14.331Z	-	preflight	gpu=ANGLE (AMD, AMD Radeon 890M Graphics (radeonsi gfx1150 LLVM 20.1.2), OpenGL ES 3.2);text=ok;image=ok;ocSecs=3;tgTps=47.8;ppTps=523;ppTokens=980;nCtx=524288;ocOutput=64000;ocContext=300000
 2026-12-15T19:53:14.356Z	-	note	009-larger_mantel-photo.md
 2026-12-15T19:53:14.783Z	-	reopened	segment=3;notes=1;harness=057b8ad
+2026-12-15T20:51:23.466Z	-	phase	phase=reopen;secs=3488;in=41118;out=37108;exit=0;steps=48;tools=60;ctxMax=89787;compactions=0;reasoning=0.71;tps=11;longestStep=1820;checks=0;ppTps=437;srvTps=24.9;drafted=63570;accepted=38530
+2026-12-15T20:51:23.487Z	t026	added	source=reopen;segment=3
+2026-12-15T20:51:23.488Z	-	reopen-planned	tasks=1;hours=2
+2026-12-15T20:51:23.488Z	-	replanned	added=1;dropped=0;notes=009-larger_mantel-photo.md
