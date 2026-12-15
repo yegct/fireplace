@@ -1,24 +1,24 @@
 # Run report
 
-- Models: implementation `aillm/qwen4-35b` (per-step output limit 64,000 tokens); every other session `aillm/qwen4-35b-brief` (24,000 tokens); the run used these pairs: aillm/qwen4-35b + aillm/qwen4-35b, aillm/qwen4-35b + aillm/qwen4-35b-brief (from 2026-12-12 05:18 MDT)
+- Models: implementation `aillm/qwen4-35b` (per-step output limit 64,000 tokens); every other session `aillm/qwen4-35b` (64,000 tokens); the run used these pairs: aillm/qwen4-35b + aillm/qwen4-35b, aillm/qwen4-35b + aillm/qwen4-35b-brief (from 2026-12-12 05:18 MDT), aillm/qwen4-35b + aillm/qwen4-35b (from 2026-12-15 13:52 MDT)
 - Branch `qwen4-35b/run-1`; machine profile `framework13-strix-point`
-- Harness: e496d2f (from the start), 7c85738 (from 2026-12-12 05:18 MDT), cc6af2f (from 2026-12-14 03:59 MDT)
-- Started 2026-12-12 05:01 MDT; finished 2026-12-14 13:25 MDT
-- Preflight: gpu ANGLE (AMD, AMD Radeon 890M Graphics (radeonsi gfx1150 LLVM 20.1.2), OpenGL ES 3.2), text ok, image ok, ocSecs 4, tgTps 48.2, ppTps 510, ppTokens 980, nCtx 524288, ocOutput 64000, ocContext 300000, think-text ok, think-image ok, think-ocSecs 3, think-tgTps 49.4, think-ppTps 529, think-ppTokens 978, think-nCtx 524288, think-ocOutput 24000, think-ocContext 300000
-- Model time (sessions): 7.4 h; budget 8.0 h
-- Tokens: 5,409,846 in, 3,066,390 out
+- Harness: e496d2f (from the start), 7c85738 (from 2026-12-12 05:18 MDT), cc6af2f (from 2026-12-14 03:59 MDT), 057b8ad (from 2026-12-15 13:52 MDT)
+- Started 2026-12-12 05:01 MDT; finished 2026-12-15 16:39 MDT
+- Preflight: gpu ANGLE (AMD, AMD Radeon 890M Graphics (radeonsi gfx1150 LLVM 20.1.2), OpenGL ES 3.2), text ok, image ok, ocSecs 3, tgTps 47.8, ppTps 523, ppTokens 980, nCtx 524288, ocOutput 64000, ocContext 300000
+- Model time (sessions): 2.1 h; budget 4.0 h
+- Tokens: 5,613,010 in, 3,168,801 out
 
 ## Outcome
 
 - Initial plan: 17 tasks, 41 h estimated
-- Tasks: 25 done, 0 skipped, 0 split; 1 added after planning (growth to 1.25x)
-- Done tasks: 51.0 h estimated, 41.8 h actual in all sessions (ratio 0.82), of which 26.3 h implementation
+- Tasks: 26 done, 0 skipped, 0 split; 0 added after planning (growth to 1.00x)
+- Done tasks: 53.0 h estimated, 42.8 h actual in all sessions (ratio 0.81), of which 26.7 h implementation
 - Send-backs by the reviewer: 0; rethinks: 0; checks corrected: 2; changes reverted by the guard: 0
 - Earlier checks retired: t002-default "firebox interior is darker than the wall" (by t004), t005-flames "the core is blown out bright" (by t007), t003-materials "stone breast reads as fieldstone" (by t012), t008-shell-lit "the right log wall receives warm light" (by t013), t008-tracks-h "the wall beside the fireplace carries warm light" (by t013), t009-window-night "the room beside it stays warm from the fire" (by t013), t007-grows "three logs end up in the firebox" (by t018)
 - Reaching for earlier runs' work (archive, other runs' git history): none seen
 - Rewinds requested by notes: none
-- Final reviews: round 1: more:2; round 2: done; round 1: more:1; round 2: done
-- Final build: frame time 5.85 ms median at 1920x1200 (limit 16.7 ms); startup 1.6 s (limit 15 s); all regression views pass
+- Final reviews: round 1: more:2; round 2: done; round 1: more:1; round 2: done; round 1: done
+- Final build: frame time 5.9 ms median at 1920x1200 (limit 16.7 ms); startup 1.5 s (limit 15 s); all regression views pass
 
 ## Tasks
 
@@ -49,31 +49,32 @@
 | t023 | Top log settles into a freed bottom slot | done | 1 h | 1 h 21 min | 48 min | 1 | 0 |  |
 | t024 | Framed photograph on the mantel | done | 1.5 h | 1 h 40 min | 1 h 5 min | 1 | 0 |  |
 | t025 | Make the hanging sign legible in the default view | done | 1 h | 1 h 22 min | 40 min | 1 | 0 |  |
+| t026 | Double the mantel photograph, from a higher-resolution source | done | 2 h | 1 h | 25 min | 1 | 0 |  |
 
 ## Sessions by phase
 
 | Phase | Sessions | Time | Tokens in | Tokens out | Timeouts | Overflows | Capped steps |
 |---|---|---|---|---|---|---|---|
 | initial-planning | 1 | 29 min | 34,899 | 31,790 | 0 | 0 | 0 |
-| plan | 25 | 11 h 19 min | 1,208,686 | 782,611 | 0 | 0 | 3 |
-| implement | 26 | 26 h 19 min | 2,541,675 | 1,813,496 | 0 | 0 | 0 |
-| verdict | 25 | 1 h 57 min | 586,401 | 157,904 | 0 | 0 | 0 |
-| replan | 25 | 1 h 11 min | 626,243 | 91,880 | 0 | 0 | 0 |
+| plan | 26 | 11 h 47 min | 1,249,968 | 812,683 | 0 | 0 | 3 |
+| implement | 27 | 26 h 45 min | 2,572,222 | 1,825,415 | 0 | 0 | 0 |
+| verdict | 26 | 2 h 2 min | 611,475 | 164,332 | 0 | 0 | 0 |
+| replan | 26 | 1 h 13 min | 651,927 | 94,218 | 0 | 0 | 0 |
 | dispute | 3 | 59 min | 134,076 | 82,661 | 0 | 0 | 0 |
-| final-review | 4 | 56 min | 176,265 | 81,902 | 0 | 0 | 0 |
+| final-review | 5 | 1 h 6 min | 215,724 | 96,448 | 0 | 0 | 0 |
 | showcase | 1 | 24 min | 79,789 | 16,162 | 0 | 0 | 0 |
-| reopen | 1 | 5 min | 21,812 | 7,984 | 0 | 0 | 0 |
+| reopen | 2 | 1 h 3 min | 62,930 | 45,092 | 0 | 0 | 0 |
 
-"Capped steps" hit the model's per-step output limit (opencode's `limit.output`: 64,000 tokens for implementation, 24,000 tokens for every other session): one long stretch of reasoning cut off before any action.
+"Capped steps" hit the model's per-step output limit (opencode's `limit.output`: 64,000 tokens for implementation, 64,000 tokens for every other session): one long stretch of reasoning cut off before any action.
 
 ## Session statistics
 
-- Sessions with statistics: 111; model requests (steps): 2,599; tool calls: 3,493; check runs: 267
+- Sessions with statistics: 117; model requests (steps): 2,723; tool calls: 3,651; check runs: 273
 - Reasoning: about 82% of the output (by characters)
-- Largest context: 229,668 tokens; compactions: 0; longest single step: 19 min
-- Generation speed, median of sessions: 28.3 tokens/s as the server measured it; 26.7 tokens/s of step time; prompt processing 472 tokens/s
-- Speculative decoding (MTP): 59% of 3,258,119 drafted tokens accepted
-- Implementation sessions: median time to the first code edit 22 min
+- Largest context: 229,668 tokens; compactions: 0; longest single step: 30 min
+- Generation speed, median of sessions: 28.4 tokens/s as the server measured it; 26.7 tokens/s of step time; prompt processing 467 tokens/s
+- Speculative decoding (MTP): 59% of 3,388,029 drafted tokens accepted
+- Implementation sessions: median time to the first code edit 21 min
 
 ## Segments
 
@@ -82,7 +83,8 @@ This run was reopened for tweaks. Each segment on its own:
 | Segment | Started | Finished | Model time | Tasks accepted | Tasks skipped | Harness versions |
 |---|---|---|---|---|---|---|
 | original run | 2026-12-12 05:01 MDT | 2026-12-13 20:55 MDT | 36 h 16 min | 20 | 0 | e496d2f, 7c85738, cc6af2f |
-| reopened (2) | 2026-12-14 04:00 MDT | 2026-12-14 13:25 MDT | 7 h 23 min | 5 | 0 | cc6af2f |
+| reopened (2) | 2026-12-14 04:00 MDT | 2026-12-14 13:25 MDT | 7 h 23 min | 5 | 0 | cc6af2f, 057b8ad |
+| reopened (3) | 2026-12-15 13:53 MDT | 2026-12-15 16:39 MDT | 2 h 8 min | 1 | 0 | 057b8ad |
 
 ## Open questions
 
@@ -188,7 +190,7 @@ Lessons the model marked `(machine)`: facts about this machine, its driver or th
 ## Files
 
 - Final build: [`build/index.html`](../build/index.html)
-- Smaller copy for sharing, loading three.js from a CDN: [`build/cdn/index.html`](../build/cdn/index.html) (313 KB instead of 1.5 MB; smoke-checked against the final build in 5.3 s). Note: the bundled build's own screenshots differ (mean 3.216, changed 0.04455), so the pictures were not compared.
+- Smaller copy for sharing, loading three.js from a CDN: [`build/cdn/index.html`](../build/cdn/index.html) (535 KB instead of 1.7 MB; smoke-checked against the final build in 5 s). Note: the bundled build's own screenshots differ (mean 2.188, changed 0.02723), so the pictures were not compared.
 - Showcase: [`showcase/notes.md`](../showcase/notes.md); [burned-down.png](../showcase/shots/burned-down.png), [cold-embers.png](../showcase/shots/cold-embers.png), [debug-overlay.png](../showcase/shots/debug-overlay.png), [fire-close.png](../showcase/shots/fire-close.png), [help-overlay.png](../showcase/shots/help-overlay.png), [melt-runnels.png](../showcase/shots/melt-runnels.png), [opening.png](../showcase/shots/opening.png), [roaring.png](../showcase/shots/roaring.png), [sign-close.png](../showcase/shots/sign-close.png), [snow-frost.png](../showcase/shots/snow-frost.png)
-- Final reviews: [round 1](final-review-1.md), [round 2](final-review-2.md), [round 1](final-review-1.md), [round 2](final-review-2.md)
+- Final reviews: [round 1](final-review-1.md), [round 2](final-review-2.md), [round 1](final-review-1.md), [round 2](final-review-2.md), [round 1](final-review-1.md)
 - Per-task files (plans, checks, attempt logs, patches, verdicts, screenshots): `tasks/<id>/`

@@ -360,3 +360,5 @@
 2026-12-15T22:04:01.555Z	t026	replanned	added=0;dropped=0;notes=
 2026-12-15T22:27:02.509Z	-	phase	phase=final-review-1;secs=618;in=39459;out=14546;exit=0;steps=16;tools=19;ctxMax=53608;compactions=0;reasoning=0.86;tps=27.9;longestStep=192;checks=0;ppTps=446;srvTps=28;drafted=15660;accepted=8830
 2026-12-15T22:27:02.509Z	-	final-review	round=1;result=done
+2026-12-15T22:39:46.003Z	-	cdn-build	status=verified;bytes=548322;bundledBytes=1786019;secs=5;note=the bundled build's own screenshots differ (mean 2.188, changed 0.02723), so the pictures were not compared
+2026-12-15T22:39:46.003Z	-	finished	frameMs=5.9;startup=1.5;finalCheck=ok
