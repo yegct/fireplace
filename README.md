@@ -8,8 +8,8 @@ reviewed and replanned, task by task.
 
 ## This run
 
-- Branch `qwen4-35b/run-1`; implementation model `aillm/qwen4-35b`, every other session `aillm/qwen4-35b-brief`; harness cc6af2f.
-- **Finished** 2026-12-14 13:25 MDT. The demo is `build/index.html`: open it in a browser. To share it, `build/cdn/index.html` is a much smaller copy that loads three.js from a CDN (so it needs an internet connection). The run report is `run/report.md`; the model's chosen views are in `showcase/`.
+- Branch `qwen4-35b/run-1`; implementation model `aillm/qwen4-35b`, every other session `aillm/qwen4-35b`; harness 057b8ad.
+- **In progress** (started 2026-12-12 05:01 MDT). `run/status.md` shows where it stands. To look at the demo as it is now: `harness build && xdg-open dist/index.html`.
 
 ## How the source is put together
 
