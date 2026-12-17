@@ -2,9 +2,13 @@
 # Christmas Fireplace: Design
 
 A browser tech demo built entirely by a local language model from the
-owner's design document (`DESIGN.md`), with llm-harness orchestrating
-the work: the model planned it, wrote its own checks, implemented,
-reviewed and replanned, task by task.
+owner's design document (`DESIGN.md`), with
+[llm-harness](https://github.com/yegct/llm-harness) orchestrating the work: the model planned
+it, wrote its own checks, implemented, reviewed and replanned, task by
+task.
+
+**Live demo:** <https://yegct.github.io/fireplace/> (the CDN build,
+`build/cdn/index.html`, served by GitHub Pages; it loads three.js from a CDN).
 
 ## This run
 
