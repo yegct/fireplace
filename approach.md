@@ -54,10 +54,11 @@ audio. This file is the technical plan; `worklist.md` turns it into tasks.
   updated in a shader pass, drawn as Points).
 - `fire/events.js` — the seeded event scheduler: flare-ups, gusts, pops,
   log shifts/collapses; rates scale with H.
-- `fire/auto.js` — auto mode (t018): the seeded scheduler that, while `A`
-  is on, adds logs on randomized delays/counts keyed to the fire's state,
-  through the normal add path; spent logs now collapse and leave the grate,
-  freeing their slots so the fire can burn indefinitely.
+- `fire/auto.js` — auto mode (t018): the seeded scheduler that, while on,
+  adds logs on randomized delays/counts keyed to the fire's state, through
+  the normal add path; spent logs now collapse and leave the grate, freeing
+  their slots so the fire can burn indefinitely. On by default since reopen
+  4 (owner note 011); `A` still toggles it off and back on.
 - `fire/heat.js` — the whole-fire heat level H (target map + rise/fall easing).
 - `fire/light.js` — fire point lights: intensity from a low-frequency
   downsampled readback of the flame target plus multi-octave flicker, scaled
@@ -233,6 +234,41 @@ happen in the present pass because everything into a render target is linear
   The fire is never dropped to recover frame time. `state().quality` reports
   the tier name (high/medium/low); `qualityInfo()` exposes all knobs.
 
+### Touch and phones (reopen 4, owner note 010)
+
+The demo must also work on phones and tablets (owner: an iPhone and an
+iPad), per AGENTS.md's "Phones and tablets" section. The frame-rate
+target stays laptop-only.
+
+- **Input:** the keyboard stays as it is on desktop; Pointer Events drive
+  everything touchable. `touch-action: none` on the canvas and the
+  controls; the page never scrolls (`overflow: hidden` is already set).
+- **Help overlay:** on touch, a tap anywhere dismisses it — the same rule
+  as any keypress: the dismissal does nothing else. Since dismissing
+  (tap or key) is the user gesture that starts the audio, the audio graph
+  is created/resumed on the first `pointerdown`/`touchend` too, not only
+  on the keypress (Safari keeps audio silent until then).
+- **On-screen controls, coarse pointers only** (`matchMedia('(pointer:
+  coarse)')`, or after the first touch): Add log (the Space/L
+  equivalent), Mute (M), Auto toggle (A), Help (?). Each is a finger-
+  sized target (44 px+). Keyboard-only extras stay that way on touch:
+  F (fullscreen), D (debug overlay), `[` / `]` (timescale). No pinch or
+  drag camera gestures: the camera is fixed by design.
+- **Placement:** the buttons sit in the letterbox bars around the 16:9
+  stage (the bottom bar in portrait — thumb reach), never over the
+  stage's safe rectangle: the fireplace, window and sign stay uncovered
+  at any aspect.
+- **Portrait:** the stage keeps its fixed 16:9 aspect and fills the
+  viewport width, letterboxed per DESIGN.md §3 ("narrower screens
+  letterbox"): on a tall portrait screen the scene is a centred band,
+  fully in view and never cropped — the safe rectangle is guaranteed by
+  construction. Extending the cabin geometry to fill a portrait frame
+  was considered and rejected: the log wall is only ~5.6 m tall and a
+  full-width portrait frame needs roughly double that, and DESIGN.md
+  fixes the camera. The renderer resizes from `innerWidth`/`innerHeight`
+  on the `resize` event (sent when the device turns), and the pixel
+  ratio stays capped at 2 (`CONFIG.stage.maxPixelRatio`).
+
 ## URL parameters (documented for checks)
 
 - `harness=1` — added by the harness; gates real time (sim only via `step`).
@@ -375,3 +411,9 @@ Checked against DESIGN.md (and discussion.md overrides), the finished demo:
     keypress, M mute, slightly-left fire, silent-safe under the harness.
 12. Performance: median ≤16.7 ms at 1920x1200; no console errors; page loads
     nothing from the network; everything procedural.
+13. Auto mode and phones (reopen notes 011/010): the demo starts with auto
+    mode on (`A` still toggles it off and on); and it works on phones and
+    tablets per the "Touch and phones" section above — tap-to-dismiss and
+    tap-started audio, on-screen Add log / Mute / Auto / Help on coarse
+    pointers, the portrait letterbox keeps the scene fully in view, nothing
+    scrolls or crops.
