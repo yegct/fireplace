@@ -1,4 +1,3 @@
-<!-- Written by llm-harness: rewritten at each run start and finish; edits are lost. -->
 # Christmas Fireplace: Design
 
 A browser tech demo built entirely by a local language model from the
