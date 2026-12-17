@@ -372,3 +372,12 @@
 2026-12-17T22:55:11.317Z	t028	added	source=reopen;segment=4
 2026-12-17T22:55:11.317Z	-	reopen-planned	tasks=2;hours=3.5
 2026-12-17T22:55:11.317Z	-	replanned	added=2;dropped=0;notes=010-20261217-160330-note.md,011-20261217-160423-note.md
+2026-12-17T22:55:11.942Z	t027	started	est=1;base=f1cf58fe9e52059e6da403c45ac1fa478c934ffe;title=Start in auto mode
+2026-12-17T23:45:11.022Z	t027	phase	phase=plan;secs=2999;in=77073;out=67194;exit=0;steps=27;tools=40;ctxMax=136412;compactions=0;reasoning=0.9;tps=23.7;longestStep=485;checks=2;checkSecs=524;ppTps=508;srvTps=28.8;drafted=69765;accepted=39959
+2026-12-17T23:45:11.048Z	t027	locked	sha256:10ce803f559b2a82d63deb6a1f4e575dfa6c839da8932f3295e3d3eea66bd849
+2026-12-17T23:45:11.048Z	t027	retired	view=t018-auto-toggle
+2026-12-17T23:45:11.048Z	t027	retired	view=t018-auto-burn;measure=auto%20is%20still%20on%20at%20the%20end%20of%20the%20run
+2026-12-17T23:45:11.048Z	t027	retired	view=t018-auto-burn;measure=the%20scheduler%20added%20logs%20during%20the%20run
+2026-12-17T23:45:11.048Z	t027	retired	view=t021-auto-row-off;measure=auto%20is%20off%20at%20the%20end
+2026-12-17T23:45:11.048Z	t027	retired	view=t021-auto-row-off;measure=the%20row%20reads%20off%20while%20auto%20is%20disabled
+2026-12-17T23:45:11.048Z	t027	retired	view=t021-auto-row-on

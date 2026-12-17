@@ -1,15 +1,16 @@
 # Run status
 
-**RUNNING** (updated 2026-12-17 16:32 MDT)
+**RUNNING** (updated 2026-12-17 16:55 MDT)
 
 - Models: `aillm/qwen4-35b` (implementation), `aillm/qwen4-35b` (everything else); branch `qwen4-35b/run-1`
-- Tasks: 26 done, 0 skipped, 0 split, 0 pending
-- Time used: 0.0 h
-- Growth: 0 tasks planned in all, against 0 initially (pause above 6: 2x, and at least 6 more)
+- Tasks: 26 done, 0 skipped, 0 split, 2 pending
+- Time used: 0.4 h of a 7.0 h budget
+- Growth: 2 tasks planned in all, against 2 initially (pause above 8: 2x, and at least 6 more)
 - Open questions: none
 
 Next pending tasks:
 
-- (none)
+- t027: Start in auto mode (1 h)
+- t028: Touch controls and phone layout (2.5 h)
 
 To steer the run, add a note in `inbox/` (see `inbox/README.md`).

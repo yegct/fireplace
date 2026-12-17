@@ -1,0 +1,69 @@
+{
+  "views": [
+    {
+      "name": "auto-load",
+      "query": "seed=42",
+      "actions": [
+        {"wait": 300}
+      ],
+      "probes": [
+        {"label": "auto mode is on at load, before any input", "js": "window.__demo.state().auto === true", "truthy": true},
+        {"label": "a next add is already scheduled at load", "js": "typeof window.__demo.state().autoNextAddIn === 'number' && window.__demo.state().autoNextAddIn > 0", "truthy": true},
+        {"label": "the scheduler has added nothing yet", "js": "window.__demo.state().autoAdds === 0", "truthy": true},
+        {"label": "the opening state is unchanged: two burning logs", "js": "window.__demo.state().logs.length === 2", "truthy": true},
+        {"label": "H is still settled near 0.65", "js": "window.__demo.state().H > 0.5 && window.__demo.state().H < 0.8", "truthy": true},
+        {"label": "the help overlay still shows at load", "js": "window.__demo.state().helpShown === true", "truthy": true}
+      ],
+      "regions": [
+        {"label": "the fire is drawn in the firebox at load", "x0": 0.24, "y0": 0.46, "x1": 0.56, "y1": 0.76, "minDiff": [[0, 2, 30]]}
+      ]
+    },
+    {
+      "name": "auto-cycle",
+      "query": "seed=42",
+      "keep": true,
+      "actions": [
+        {"press": "KeyP"},
+        {"js": "window.__s0 = { auto: window.__demo.state().auto, next: window.__demo.state().autoNextAddIn, logs: window.__demo.state().logs.length };"},
+        {"press": "Space"},
+        {"js": "window.__s1 = { logs: window.__demo.state().logs.length };"},
+        {"press": "KeyA"},
+        {"js": "window.__s2 = { auto: window.__demo.state().auto, next: window.__demo.state().autoNextAddIn, logs: window.__demo.state().logs.length };"},
+        {"press": "KeyA"},
+        {"js": "window.__s3 = { auto: window.__demo.state().auto, next: window.__demo.state().autoNextAddIn, logs: window.__demo.state().logs.length };"}
+      ],
+      "probes": [
+        {"label": "auto is on at load and the dismissing key did not touch it", "js": "window.__s0.auto === true && typeof window.__s0.next === 'number'", "truthy": true},
+        {"label": "manual Space still adds a log while auto is on", "js": "window.__s1.logs === window.__s0.logs + 1", "truthy": true},
+        {"label": "A turns auto off", "js": "window.__s2.auto === false", "truthy": true},
+        {"label": "with auto off nothing is scheduled", "js": "window.__s2.next === null", "truthy": true},
+        {"label": "the A press itself added no log", "js": "window.__s2.logs === window.__s1.logs", "truthy": true},
+        {"label": "A turns auto back on with a fresh schedule", "js": "window.__s3.auto === true && typeof window.__s3.next === 'number'", "truthy": true}
+      ],
+      "regions": [
+        {"label": "the fire is drawn in the firebox", "x0": 0.24, "y0": 0.46, "x1": 0.56, "y1": 0.78, "minDiff": [[0, 2, 30]]}
+      ]
+    },
+    {
+      "name": "auto-feeds",
+      "query": "seed=42",
+      "keep": true,
+      "actions": [
+        {"press": "KeyP"},
+        {"js": "window.__f0 = { auto: window.__demo.state().auto, adds: window.__demo.state().autoAdds, logs: window.__demo.state().logs.length };"},
+        {"step": 60},
+        {"step": 60},
+        {"step": 60}
+      ],
+      "probes": [
+        {"label": "auto was on through the run with no A press", "js": "window.__f0.auto === true && window.__demo.state().auto === true", "truthy": true},
+        {"label": "the scheduler fed the fire on its own", "js": "window.__demo.state().autoAdds >= 1", "truthy": true},
+        {"label": "the feed went through the normal add path (third slot filled)", "js": "window.__demo.state().logs.length === window.__f0.logs + 1", "truthy": true},
+        {"label": "the fire is still burning after being fed", "js": "window.__demo.state().H > 0.5", "truthy": true}
+      ],
+      "regions": [
+        {"label": "the fed fire is drawn in the firebox", "x0": 0.24, "y0": 0.46, "x1": 0.56, "y1": 0.78, "minDiff": [[0, 2, 30]]}
+      ]
+    }
+  ]
+}
