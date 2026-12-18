@@ -452,3 +452,6 @@
 2026-12-18T15:59:49.295Z	-	mobile-check	ok=1;problems=0;secs=22.2
 2026-12-18T16:10:08.571Z	-	phase	phase=final-review-1;secs=617;in=40894;out=15325;exit=0;steps=8;tools=12;ctxMax=55825;compactions=0;reasoning=0.84;tps=29.2;longestStep=373;checks=0;ppTps=477;srvTps=29.2;drafted=12684;accepted=7175
 2026-12-18T16:10:08.572Z	-	final-review	round=1;result=done
+2026-12-18T16:22:52.245Z	-	check	kind=final-build;secs=763;views=50;code=0
+2026-12-18T16:22:57.063Z	-	cdn-build	status=verified;bytes=555498;bundledBytes=1793595;secs=4.6;note=the bundled build's own screenshots differ (mean 4.193, changed 0.04717), so the pictures were not compared
+2026-12-18T16:22:57.063Z	-	finished	frameMs=5.67;startup=1.6;finalCheck=ok
