@@ -414,3 +414,4 @@
 2026-12-18T11:52:13.721Z	-	control	stop;file=013-20261218-054925-stop.md
 2026-12-18T11:58:31.447Z	t027	phase	phase=replan;secs=377;in=24132;out=9960;exit=0;steps=8;tools=15;ctxMax=33593;compactions=0;reasoning=0.87;tps=30.1;longestStep=206;checks=0;ppTps=550;srvTps=30.1;drafted=8709;accepted=5061
 2026-12-18T11:58:31.470Z	t027	replanned	added=0;dropped=0;notes=
+2026-12-18T11:58:31.696Z	-	stopped	by note
