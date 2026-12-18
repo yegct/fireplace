@@ -1,0 +1,12 @@
+Verdict: accept
+
+Reasons:
+- The five screenshots show exactly what t028 asks for: on phone portrait the 16:9 stage fills the width, letterboxed top and bottom with the scene fully in view; after rotation the stage fills the height with side bars; on tablet the scene is letterboxed top/bottom; the four finger-sized touch buttons (log, mute, auto, help) sit inside the letterbox bars in every touch view and never cover the fireplace, window or sign; on desktop no touch buttons appear and the keyboard dismisses the overlay. State feedback is consistent (mute label/dots after the mute tap in phone-touch; audio-on and auto-on dots in phone-rotate/tablet-landscape; spark bursts only in the views that tap add-log). Nothing torn, blank, stretched or out of place.
+- changes.md is only a diffstat (new touch module plus small overlay/control edits); it claims no visible behaviour the screenshots contradict and reports no out-of-scope scene change made to keep a check passing.
+- Retirements: all four quote "at desktop-sized viewports the keyboard behaviour and the existing views are unchanged", which is in task.md but promises the desktop views stay unchanged; it does not change what the snow-heap or log-slot measures look at. The reasons themselves attribute the broken premises to t027's auto-on-load ("t028 touches no simulation code", "identical failure on t028's base commit"), and no retirement has a picture showing the new feature (views stuck, no screenshot). Four retirements from a short task text quoting one identical sentence, with no pictures, is a warning sign and reads as a way around inherited failing probes, so all four are rejected.
+- On this result none of the four retired measures was measured to fail (their views got stuck before the probes ran, "not measured"), so the rejected retirements produce no counted failure on this result and give no send-back trigger; the send-back would otherwise demand a fix outside t028's scope, which its own task text forbids.
+
+Retirement 1: reject: quoted words promise desktop views unchanged, don't change what the sill-growth measure looks at (cause is t027's auto-on); no picture shows any new feature
+Retirement 2: reject: same quote makes no change to the no-melt premise; reason admits t028 touches no simulation code; no picture
+Retirement 3: reject: quote doesn't change what the bottom-log-slot measure looks at; failure inherited from t027's scheduler add; no picture
+Retirement 4: reject: same as retirement 3; quote is an unchanged-views promise, not a change; no picture
