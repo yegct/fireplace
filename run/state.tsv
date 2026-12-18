@@ -420,3 +420,8 @@
 2026-12-18T11:59:48.670Z	t028	started	est=2.5;base=d2b50aac96249327296e07aa80426a010d577456;title=Touch controls and phone layout
 2026-12-18T12:32:35.383Z	t028	phase	phase=plan;secs=1967;in=51764;out=51047;exit=0;steps=35;tools=44;ctxMax=112337;compactions=0;reasoning=0.87;tps=28.3;longestStep=560;checks=2;checkSecs=0;ppTps=485;srvTps=28.6;drafted=52941;accepted=29968
 2026-12-18T12:32:35.407Z	t028	locked	sha256:b8fe8ac0b7c347f24f421aef57ac8ac3f405b85877acb84c9a79771501d0e2c3
+2026-12-18T12:32:35.633Z	t028	attempt	n=1;base=c785946fdf490cfc8f9ca1bcda0784240ca669e1
+2026-12-18T13:13:31.210Z	t028	phase	phase=implement-1;secs=2456;in=52760;out=34991;exit=1;steps=33;tools=51;ctxMax=100709;compactions=0;reasoning=0.8;tps=15.5;longestStep=835;firstEdit=915;checks=6;checkSecs=1045;ppTps=482;srvTps=29.9;drafted=37488;accepted=22470
+2026-12-18T13:26:16.501Z	t028	check	kind=verify;secs=765;views=52;code=1
+2026-12-18T13:40:02.130Z	t028	check	kind=verify-banked;secs=826;views=52;code=1
+2026-12-18T13:40:02.131Z	t028	attempt-ended	n=1;result=fail;secs=2456;banked=0;out=scratch/checks/t028/verify-1-banked
