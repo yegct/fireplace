@@ -1,11 +1,11 @@
 # Run status
 
-**RUNNING** (updated 2026-12-18 03:25 MDT)
+**STOPPED by a "stop" note** (updated 2026-12-18 05:26 MDT)
 
 - Models: `aillm/qwen4-35b` (implementation), `aillm/qwen4-35b` (everything else); branch `qwen4-35b/run-1`
 - Tasks: 26 done, 0 skipped, 0 split, 1 pending
 - Current task: t027 Start in auto mode (1 h estimated)
-- Time used: 1.2 h of a 7.0 h budget
+- Time used: 2.5 h of a 7.0 h budget
 - Growth: 2 tasks planned in all, against 2 initially (pause above 8: 2x, and at least 6 more)
 - Open questions: none
 
