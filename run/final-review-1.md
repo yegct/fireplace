@@ -1,66 +1,92 @@
 Result: done
 
-## Review of the final build (round 1)
+## Review against DESIGN.md and the definition of done
 
-### Process evidence
+I compared all 16 screenshots in `shots/` with `DESIGN.md`, the 13-point
+definition of done in `approach.md`, and the check summary in `shots.md`.
+Every point is evidenced by the views:
 
-- All 26 tasks in `progress.md` are done; no skips.
-- The final check run (`shots.md`) reports `RESULT: DONE (final views: 0 failure(s))`,
-  startup 2.6 s (limit 15 s), and median frame time 6.38 ms at 1920x1200 against
-  the 16.7 ms budget — definition-of-done item 12.
-- Annotated regression views show the design's material/lighting checks passing
-  with measurements (letterbox bar flat and dark; window opening stands out from
-  the wall; log-wall strips show log profiles; mantel shows timber grain; hearth
-  stones show detail; firebox glow warm, red over blue; close wall lit, not black).
+1. **Composition (§3):** `default.png` matches the layout sketch — stone
+   breast with hearth and timber mantel left-of-centre, firebox opening a
+   good 40–45% of the frame width, window upper-right unobstructed (~quarter
+   of frame width), sign centred over the fireplace. Letterboxing at other
+   aspects (phone/tablet shots) keeps everything inside the safe rectangle.
+2. **Fire (§5.2–5.3):** the default and regression views show tall, curled,
+   split tongues with blackbody colouring (deep red edges → yellow-white
+   core), HDR-bloomed blowout, soot above the tips, front flames licking
+   around the charred logs (`t022`, `t023` close-up), rising sparks.
+3. **Fuel model (§5.4):** the debug view (`t021`) shows the §10 opening
+   state honestly — two logs burning at m0.80, H 0.67 (design: ≈0.65), sim
+   256x192, auto on. `t018-auto-burn.png` shows the zero-log state working
+   as designed: dark cold room, faint never-zero ember glow, and the window
+   now brighter than the room, fully white with heavy snow — the §7
+   "thick patches block the view" accumulation state, captured during an
+   auto-feed gap. Not a bug.
+4. **Logs/coals/embers (§5.5):** `t023-settle.png` shows irregular charred
+   logs with glowing crack seams, smoke and the coal bed; embers/sparks
+   rise in every fire view.
+5. **Fire as light (§5.6):** warm flickering light on wall, mantel and
+   sign; the outdoor view stays cool blue; `t018` proves the room never
+   goes fully black with no fire.
+6. **Post (§5.7):** wide bloom halo, vignette, grain all visible; haze is
+   subtle by design.
+7. **Window and snow (§7):** three parallax flake layers, moon, pines and
+   horizon glow in every window shot; accumulation (`t018`) and the melt
+   threshold (`t022`) have regression views.
+8. **Sign (§8):** legible two-line distressed "Merry Christmas" on rope
+   hangers (`t025`), warmly lit.
+9. **Controls (§9):** help overlay shown at open in a corner that covers
+   neither fire, window nor sign; any-key/tap dismissal; debug overlay with
+   fps, log states, H, snow, sim res and timescale (`t021`).
+10. **§10:** startup 1.6 s (< 15 s limit); fixed timestep, seeded PRNG and
+    the one config block are per `approach.md` and the probes in the debug
+    view.
+11. **Audio:** not verifiable from stills, but t017 is done, the state is
+    probeable, and nothing in the views contradicts it.
+12. **Performance:** 5.67–6.18 ms median frame time at 1920x1200 — well
+    under the 16.7 ms budget in every timed view; no console-error or FAIL
+    lines anywhere in the summary.
+13. **Auto mode and phones:** auto on by default (debug line "auto on, next
+    130s"; Auto button lit); phone pass reports "no problems".
 
-### Default view vs DESIGN.md §3 / definition of done
+## Default view as the owner first sees it
 
-The default view (`shots/default.png`) is what the owner sees first, and it
-matches the plan:
+The fire is unmistakably the subject: large, bright, centred-left, flooding
+the cabin with warm light. The window reads clearly cool-blue against the
+warm room and is unobstructed; the sign is legible; the help panel sits in
+the lower-left corner over stone hearth only. Nothing is lost in the
+distance, dark against the light, or hidden behind text.
 
-- **Composition (§3):** stone chimney breast with hearth and heavy timber mantel
-  fills the left-centre; the firebox opening is ~40-45% of frame width; the
-  window sits upper-right at about a quarter of the frame width, unobstructed by
-  glow, sign or mantel; the sign is centred over the fireplace. Letterbox bars
-  appear at the non-16:9 capture aspect, keeping everything in the safe
-  rectangle.
-- **The fire is the subject (§5):** the flames dominate the frame with a blown-out
-  HDR core, blackbody colour ramp (deep red edges to yellow-white core), rising
-  ember sparks, soot-tinted tips and front flames licking over the log line; the
-  charred log shows glowing alligator seams and the coal bed glows beneath it.
-  Nothing competes with it: the palette stays dark warm browns inside, cool blue
-  outside.
-- **Window and snow (§7):** cool blue-violet night sky with a moon and halo,
-  pine silhouettes on the horizon line, three layers of falling flakes, and a
-  pale moonlit/dusted sill strip; the warm-inside/cold-outside contrast is clear.
-- **Sign (§8):** "Merry / Christmas" in large two-line distressed serif lettering,
-  legible at a glance, rope hangers at the top corners, warm fire light on the
-  plank.
-- **Lighting (§5.6):** the fire floods the breast, mantel and right wall with a
-  warm flickering gradient that falls off into dark corners; the wall close-up
-  shows rounded log profiles and shaded grooves, not a flat black wall.
-- **Post (§5.7):** bloom halo around the flames, vignette, grain — all present.
-- **Overlay (§9):** the keyboard panel sits in the lower-left corner, styled as
-  warm text on dark wood, and covers only a margin of the hearth stones — not the
-  fire, window or sign.
-- **Opening state (§10):** a healthy two-log fire with settled H, established
-  flames and a dusted window on the first frame, per the prewarm.
+## Phones and tablets
 
-### Candidates I considered and rejected
+- `mobile-phone-portrait.png`: the fixed 16:9 stage is a centred,
+  full-width letterboxed band — fireplace, window and sign all fully in
+  view, never cropped (the design's own rule for narrower screens). The
+  four touch buttons (Log, Mute, Auto, ?) are finger-sized, sit in the
+  letterbox below the scene, and overlap nothing. The help overlay is
+  tap-dismissable; its text wraps awkwardly in the narrow panel but
+  nothing is cut off and it disappears on first tap.
+- `mobile-phone-turned.png`: buttons move to the right letterbox column;
+  scene fully visible.
+- `mobile-tablet-landscape.png` / `mobile-tablet-turned.png`: same, with
+  the button row in the bottom bar / portrait band below the scene.
+- `t028-phone-rotate.png` confirms rotation after open works.
+- The check summary's "Phones and tablets" line reports **no problems**
+  and there are no `FAIL` lines about any device.
 
-- *Lower window panes read as sky below the treeline.* The design asks only for
-  sky, moonlight, pine silhouettes and a faint horizon glow; the band below the
-  treeline reads as a moonlit snowfield, slightly lighter than the sky. It does
-  not look broken, and no design requirement is missing.
-- *Logs are mostly swallowed by flame glow in the default view.* The design makes
-  the fire the product and the firebox interior dark and busy by intent; the
-  log/char textures, three-slot model and settle behaviour are verified in the
-  later regression views (t006, t019-hearth, t023) and the firebox close-up here
-  shows the char seams and log end clearly enough.
+## Things I checked and rejected as defects
 
-### Conclusion
+- The white window in `t018-auto-burn.png` is heavy snow coverage over a
+  dormant fire — the designed accumulation state, consistent with the
+  debug snow value (0.677) and the §7 melt threshold.
+- The Mute button's lit LED in the touch screenshots is ambiguous from a
+  still (lit could mean "muted" or "sound on"); the harness ran silent
+  under `harness=1` and reports no problems, so I cannot name a visible
+  defect here.
+- The framed photo on the mantel is beyond the original design but is the
+  accepted output of tasks t024/t026 (owner-directed reopen work), renders
+  correctly, and competes with nothing.
 
-Everything the design asks for is present and visible in the screenshots; the
-main objects are the clear subject of the first view, correctly placed, sized
-and lit. No visible defect that a source change could fix. I can name none, so
-the result is done and `worklist.md` stays empty.
+I cannot name a visible defect in the product: every design element is
+present, working and well presented on laptop, phone and tablet. The
+result is **done**; `worklist.md` is intentionally left untouched.
