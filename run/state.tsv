@@ -446,3 +446,5 @@
 2026-12-18T15:27:46.760Z	t028	unretired	view=t023-settle;measure=a%20later%20log%20takes%20the%20other%20free%20bottom%20slot
 2026-12-18T15:27:46.760Z	t028	verdict	n=2;result=accept;retirements-kept=0;retirements-rejected=4
 2026-12-18T15:27:48.214Z	t028	accepted	attempt=2;secs=4822;est=2.5
+2026-12-18T15:47:06.429Z	t028	phase	phase=replan;secs=1157;in=42343;out=30155;exit=0;steps=16;tools=26;ctxMax=71903;compactions=0;reasoning=0.91;tps=28.1;longestStep=254;checks=0;ppTps=525;srvTps=28;drafted=34062;accepted=18206
+2026-12-18T15:47:06.452Z	t028	replanned	added=0;dropped=0;notes=

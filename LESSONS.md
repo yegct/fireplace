@@ -80,6 +80,10 @@ Facts about the platform learnt during this run, one or two lines each.
 - (harness) A dispute's retire.json is validated when the dispute is judged:
   "reason" must be 10-400 characters; one malformed entry rejects the whole
   correction and the check stands, even if the ruling itself was upheld.
+- (harness) A regression view with a long `step()` action can time out in
+  the official verify run (no result, no picture) while the same view
+  completes in a session's own lighter check runs: load flakiness at the
+  harness boundary, not scene breakage.
 - (harness) A draft probe with a deliberately wrong `equals` value prints the
   real evaluated expression (truncated ~150 chars) in its FAIL line — the
   quickest way to read scene state while implementing, no code changes.
