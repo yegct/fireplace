@@ -1,29 +1,5 @@
 # Worklist
 
-## t027: Start in auto mode
-
-Estimate: 1 h
-Depends on: none
-
-The demo starts with auto mode on: at load, before any input, the log
-scheduler is enabled (state().auto is true, autoNextAddIn is a number)
-and the fire feeds itself through the normal add path, exactly as if the
-A key had been pressed once. Nothing else changes: the opening state
-(two burning logs, H settled near 0.65), the help overlay, audio,
-timescale and the A key all stay as they are — A still toggles auto off
-(nothing scheduled) and back on, and manual Space/L adds still work
-alongside.
-
-Done: a probe reads auto on at load with no keypress; pressing A turns
-it off (autoNextAddIn null) and pressing it again turns it back on; a
-manual Space still adds a log; the fire is still drawn in the default
-view. The new default inverts the off-by-default premise of four kept
-views — t018 auto-toggle and auto-burn, t021 auto-row-off and
-auto-row-on, whose A-press sequences now toggle the other way — so the
-task also retires the measures the inversion invalidates, within the
-retire caps (at most six entries, three whole views), as its draft
-check confirms.
-
 ## t028: Touch controls and phone layout
 
 Estimate: 2.5 h

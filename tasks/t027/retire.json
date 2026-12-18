@@ -3,25 +3,5 @@
     "view": "t018-auto-burn",
     "measure": "no long spell without logs (the ember state stays brief)",
     "reason": "t027 enables auto at load, so this view's single KeyA now turns auto OFF before the 420 s run: no scheduler feeds the fire, the two preset logs burn out and collapse into the bed, leaving the long zero-log spell the probe forbids. The auto-fed premise is gone; the view's other probes and its hearth region still pass."
-  },
-  {
-    "view": "t020-sill-grown",
-    "measure": "the sill heap grows over the first minutes",
-    "reason": "With auto on at load (t027), the scheduler's first add (a 50-140 s delay drawn from the seeded stream for two live logs) lands inside this 180 s run; the third log eases H past the 0.75 melt threshold and the melting offsets the sill growth the probe measured."
-  },
-  {
-    "view": "t020-sill-grown",
-    "measure": "nothing melts during the run (the fire stays below the melt threshold)",
-    "reason": "The same mid-run scheduled add (t027 enables auto at load) raises H above the 0.75 melt threshold, so runnels appear: the no-melt premise held only while auto was off by default. The view's sill region still passes and keeps protecting the sill rendering."
-  },
-  {
-    "view": "t023-settle",
-    "measure": "after the burn both bottom logs are gone",
-    "reason": "Auto is enabled at load after the warp, so the scheduler runs during this view's 133 s of steps: the near-spent preset logs draw a 15-75 s refuel delay, and when they collapse and free a bottom slot the scheduler adds a log, so the count reads 2 instead of 1. The settle mechanics themselves pass (six probes, both regions)."
-  },
-  {
-    "view": "t023-settle",
-    "measure": "a later log takes the other free bottom slot",
-    "reason": "The scheduler's mid-run add (auto on at load, t027) leaves an extra log on the grate, so the final Space does not produce the expected two-log 0,1 slot set; the probe reads the scheduler-fed state, not the manual-Space sequence it was written for."
   }
 ]

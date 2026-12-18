@@ -403,3 +403,10 @@
 2026-12-18T11:26:17.415Z	-	stopped	by note
 2026-12-18T11:26:37.930Z	-	resumed	model=aillm/qwen4-35b;think=aillm/qwen4-35b;harness=09108c7
 2026-12-18T11:26:53.254Z	-	preflight	gpu=ANGLE (AMD, AMD Radeon 890M Graphics (radeonsi gfx1150 LLVM 20.1.2), OpenGL ES 3.2);text=ok;image=ok;ocSecs=4;tgTps=48.4;ppTps=545;ppTokens=981;nCtx=524288;ocOutput=64000;ocContext=300000
+2026-12-18T11:52:10.626Z	t027	phase	phase=verdict-1;secs=1515;in=31297;out=42167;exit=0;steps=15;tools=18;ctxMax=72999;compactions=0;reasoning=0.93;tps=29.2;longestStep=620;checks=0;ppTps=490;srvTps=29.2;drafted=45540;accepted=26522
+2026-12-18T11:52:10.628Z	t027	unretired	view=t020-sill-grown;measure=the%20sill%20heap%20grows%20over%20the%20first%20minutes
+2026-12-18T11:52:10.628Z	t027	unretired	view=t020-sill-grown;measure=nothing%20melts%20during%20the%20run%20(the%20fire%20stays%20below%20the%20melt%20threshold)
+2026-12-18T11:52:10.628Z	t027	unretired	view=t023-settle;measure=after%20the%20burn%20both%20bottom%20logs%20are%20gone
+2026-12-18T11:52:10.628Z	t027	unretired	view=t023-settle;measure=a%20later%20log%20takes%20the%20other%20free%20bottom%20slot
+2026-12-18T11:52:10.628Z	t027	verdict	n=1;result=accept;retirements-kept=7;retirements-rejected=4
+2026-12-18T11:52:12.514Z	t027	accepted	attempt=1;secs=2364;est=1

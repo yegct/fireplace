@@ -1,6 +1,6 @@
 # Run status
 
-**STOPPED by a "stop" note** (updated 2026-12-18 05:26 MDT)
+**RUNNING** (updated 2026-12-18 05:26 MDT)
 
 - Models: `aillm/qwen4-35b` (implementation), `aillm/qwen4-35b` (everything else); branch `qwen4-35b/run-1`
 - Tasks: 26 done, 0 skipped, 0 split, 1 pending
