@@ -410,3 +410,5 @@
 2026-12-18T11:52:10.628Z	t027	unretired	view=t023-settle;measure=a%20later%20log%20takes%20the%20other%20free%20bottom%20slot
 2026-12-18T11:52:10.628Z	t027	verdict	n=1;result=accept;retirements-kept=7;retirements-rejected=4
 2026-12-18T11:52:12.514Z	t027	accepted	attempt=1;secs=2364;est=1
+2026-12-18T11:52:13.721Z	-	note	013-20261218-054925-stop.md
+2026-12-18T11:52:13.721Z	-	control	stop;file=013-20261218-054925-stop.md
