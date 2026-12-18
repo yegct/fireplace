@@ -1,0 +1,97 @@
+{
+  "views": [
+    {
+      "name": "phone-touch",
+      "device": "phone-portrait",
+      "query": "seed=42",
+      "keep": true,
+      "actions": [
+        {"js": "window.__n0 = window.__demo.state().logs.length"},
+        {"tap": [1, 1]},
+        {"wait": 400},
+        {"js": "window.__n1 = window.__demo.state().logs.length"},
+        {"js": "(() => { const d = window.__demo; if (!d || !d.touchInfo) return; const t = d.touchInfo(); const btn = t && t.buttons && t.buttons.find(b => b.id === 'auto'); if (!btn) return; const x = btn.x + btn.w / 2, y = btn.y + btn.h / 2; const el = document.elementFromPoint(x, y) || document.body; const o = { pointerType: 'touch', clientX: x, clientY: y, bubbles: true, cancelable: true, isPrimary: true }; el.dispatchEvent(new PointerEvent('pointerdown', o)); el.dispatchEvent(new PointerEvent('pointerup', o)); el.dispatchEvent(new PointerEvent('click', o)); })()"},
+        {"js": "(() => { const d = window.__demo; if (!d || !d.touchInfo) return; const t = d.touchInfo(); const btn = t && t.buttons && t.buttons.find(b => b.id === 'mute'); if (!btn) return; const x = btn.x + btn.w / 2, y = btn.y + btn.h / 2; const el = document.elementFromPoint(x, y) || document.body; const o = { pointerType: 'touch', clientX: x, clientY: y, bubbles: true, cancelable: true, isPrimary: true }; el.dispatchEvent(new PointerEvent('pointerdown', o)); el.dispatchEvent(new PointerEvent('pointerup', o)); el.dispatchEvent(new PointerEvent('click', o)); })()"},
+        {"js": "(() => { const d = window.__demo; if (!d || !d.touchInfo) return; const t = d.touchInfo(); const btn = t && t.buttons && t.buttons.find(b => b.id === 'add-log'); if (!btn) return; const x = btn.x + btn.w / 2, y = btn.y + btn.h / 2; const el = document.elementFromPoint(x, y) || document.body; const o = { pointerType: 'touch', clientX: x, clientY: y, bubbles: true, cancelable: true, isPrimary: true }; el.dispatchEvent(new PointerEvent('pointerdown', o)); el.dispatchEvent(new PointerEvent('pointerup', o)); el.dispatchEvent(new PointerEvent('click', o)); })()"},
+        {"step": 1},
+        {"wait": 400}
+      ],
+      "probes": [
+        {"label": "a tap dismisses the help overlay", "js": "window.__demo.state().helpShown === false", "truthy": true},
+        {"label": "the dismissing tap did nothing else (no log added)", "js": "window.__n1 === window.__n0", "truthy": true},
+        {"label": "the dismissing tap started the audio", "js": "window.__demo.audio().running === true", "truthy": true},
+        {"label": "a tap on the add-log button adds a log", "js": "window.__demo.state().logs.length === window.__n0 + 1", "truthy": true},
+        {"label": "the mute button mutes the sound", "js": "window.__demo.state().muted === true", "truthy": true},
+        {"label": "the auto button turns auto mode off", "js": "window.__demo.state().auto === false", "truthy": true},
+        {"label": "the on-screen buttons appear on the touch screen", "js": "(() => { const f = window.__demo.touchInfo; if (!f) return false; const t = f(); return t.visible === true && t.coarse === true; })()", "truthy": true},
+        {"label": "the four core buttons exist (add-log, mute, auto, help)", "js": "(() => { const f = window.__demo.touchInfo; if (!f) return false; const t = f(); return Array.isArray(t.buttons) && ['add-log', 'mute', 'auto', 'help'].every(id => t.buttons.some(b => b.id === id)); })()", "truthy": true},
+        {"label": "every button is finger-sized (44 px+)", "js": "(() => { const f = window.__demo.touchInfo; if (!f) return false; const t = f(); return t.buttons.length >= 4 && t.buttons.every(b => b.w >= 44 && b.h >= 44); })()", "truthy": true},
+        {"label": "every button sits in a letterbox bar, clear of the stage", "js": "(() => { const f = window.__demo.touchInfo; if (!f) return false; const t = f(); const L = window.__demo.state().letterbox; const sx = L.left, sy = L.top, sw = innerWidth - L.left - L.right, sh = innerHeight - L.top - L.bottom; return t.buttons.every(b => b.y + b.h <= sy + 1 || b.y >= sy + sh - 1 || b.x + b.w <= sx + 1 || b.x >= sx + sw - 1); })()", "truthy": true},
+        {"label": "in portrait the stage fills the viewport width, letterboxed top and bottom", "js": "(() => { const L = window.__demo.state().letterbox; return L.left === 0 && L.top > 50 && Math.abs(L.top - L.bottom) < 0.01; })()", "truthy": true},
+        {"label": "the canvas has touch-action none", "js": "getComputedStyle(document.querySelector('canvas')).touchAction === 'none'", "truthy": true}
+      ],
+      "regions": [
+        {"label": "the fire is drawn and warm on the phone", "x0": 0.20, "y0": 0.44, "x1": 0.62, "y1": 0.60, "minDiff": [[0, 2, 30]], "meanMin": [40, 20, 10]},
+        {"label": "the scene fills the stage band, not a flat colour", "x0": 0.05, "y0": 0.39, "x1": 0.95, "y1": 0.61, "minTexture": 0.03}
+      ]
+    },
+    {
+      "name": "phone-rotate",
+      "device": "phone-portrait",
+      "query": "seed=42",
+      "keep": true,
+      "actions": [
+        {"tap": [1, 1]},
+        {"wait": 400},
+        {"rotate": true},
+        {"wait": 400}
+      ],
+      "probes": [
+        {"label": "the help overlay stays dismissed through the rotation", "js": "window.__demo.state().helpShown === false", "truthy": true},
+        {"label": "after rotating, the stage fills the height and letterboxes left and right", "js": "(() => { const L = window.__demo.state().letterbox; return L.top === 0 && L.bottom === 0 && L.left > 40 && L.left < 140 && Math.abs(L.left - L.right) < 0.01; })()", "truthy": true}
+      ],
+      "regions": [
+        {"label": "the fire is still drawn after rotating", "x0": 0.28, "y0": 0.44, "x1": 0.58, "y1": 0.78, "minDiff": [[0, 2, 30]]},
+        {"label": "the scene is drawn across the stage after rotating", "x0": 0.12, "y0": 0.10, "x1": 0.88, "y1": 0.90, "minTexture": 0.03}
+      ]
+    },
+    {
+      "name": "tablet-landscape",
+      "device": "tablet-landscape",
+      "query": "seed=42",
+      "actions": [
+        {"js": "window.__n0 = window.__demo.state().logs.length"},
+        {"tap": [1, 1]},
+        {"wait": 400},
+        {"js": "(() => { const d = window.__demo; if (!d || !d.touchInfo) return; const t = d.touchInfo(); const btn = t && t.buttons && t.buttons.find(b => b.id === 'add-log'); if (!btn) return; const x = btn.x + btn.w / 2, y = btn.y + btn.h / 2; const el = document.elementFromPoint(x, y) || document.body; const o = { pointerType: 'touch', clientX: x, clientY: y, bubbles: true, cancelable: true, isPrimary: true }; el.dispatchEvent(new PointerEvent('pointerdown', o)); el.dispatchEvent(new PointerEvent('pointerup', o)); el.dispatchEvent(new PointerEvent('click', o)); })()"},
+        {"step": 1},
+        {"wait": 400}
+      ],
+      "probes": [
+        {"label": "a tap dismisses the help overlay on the tablet", "js": "window.__demo.state().helpShown === false", "truthy": true},
+        {"label": "the on-screen buttons appear on the tablet", "js": "(() => { const f = window.__demo.touchInfo; if (!f) return false; const t = f(); return t.visible === true && t.coarse === true; })()", "truthy": true},
+        {"label": "a tap on the add-log button adds a log on the tablet", "js": "window.__demo.state().logs.length === window.__n0 + 1", "truthy": true}
+      ],
+      "regions": [
+        {"label": "the fire is drawn and warm on the tablet", "x0": 0.24, "y0": 0.46, "x1": 0.56, "y1": 0.72, "minDiff": [[0, 2, 30]], "meanMin": [40, 20, 10]},
+        {"label": "the scene fills the stage band, not a flat colour", "x0": 0.05, "y0": 0.12, "x1": 0.95, "y1": 0.88, "minTexture": 0.03}
+      ]
+    },
+    {
+      "name": "desktop-buttons-hidden",
+      "query": "seed=42",
+      "actions": [
+        {"js": "window.__n0 = window.__demo.state().logs.length"},
+        {"press": "Space"},
+        {"wait": 400}
+      ],
+      "probes": [
+        {"label": "the keyboard still dismisses the help overlay on desktop", "js": "window.__demo.state().helpShown === false", "truthy": true},
+        {"label": "the dismissing keypress added no log", "js": "window.__demo.state().logs.length === window.__n0", "truthy": true},
+        {"label": "no on-screen buttons appear on a fine pointer", "js": "(() => { const f = window.__demo.touchInfo; if (!f) return false; const t = f(); return t.visible === false; })()", "truthy": true},
+        {"label": "the desktop pointer is not coarse", "js": "(() => { const f = window.__demo.touchInfo; if (!f) return false; const t = f(); return t.coarse === false; })()", "truthy": true},
+        {"label": "the canvas has touch-action none", "js": "getComputedStyle(document.querySelector('canvas')).touchAction === 'none'", "truthy": true}
+      ]
+    }
+  ]
+}
