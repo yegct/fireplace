@@ -1,30 +1,27 @@
 [
   {
-    "view": "t018-auto-toggle",
-    "reason": "t027 makes auto mode on by default, inverting this view's premise: its first KeyA now turns auto off, so the off-by-default / on-then-off probe sequence reads the opposite states and cannot pass as written."
-  },
-  {
     "view": "t018-auto-burn",
-    "measure": "auto is still on at the end of the run",
-    "reason": "With auto on by default (t027), this view's KeyA turns auto off before the run, so the run no longer exercises an auto-fed fire and the probe reads the inverted state."
+    "measure": "no long spell without logs (the ember state stays brief)",
+    "reason": "t027 enables auto at load, so this view's single KeyA now turns auto OFF before the 420 s run: no scheduler feeds the fire, the two preset logs burn out and collapse into the bed, leaving the long zero-log spell the probe forbids. The auto-fed premise is gone; the view's other probes and its hearth region still pass."
   },
   {
-    "view": "t018-auto-burn",
-    "measure": "the scheduler added logs during the run",
-    "reason": "The same inversion disables the scheduler from the start of this view's run (its KeyA now turns auto off), so the scheduler adds nothing and autoAdds stays 0."
+    "view": "t020-sill-grown",
+    "measure": "the sill heap grows over the first minutes",
+    "reason": "With auto on at load (t027), the scheduler's first add (a 50-140 s delay drawn from the seeded stream for two live logs) lands inside this 180 s run; the third log eases H past the 0.75 melt threshold and the melting offsets the sill growth the probe measured."
   },
   {
-    "view": "t021-auto-row-off",
-    "measure": "auto is off at the end",
-    "reason": "t027 turns auto on by default, so this view's two KeyA presses now toggle on->off->on and the run ends with auto on; the probe reads the inverted state."
+    "view": "t020-sill-grown",
+    "measure": "nothing melts during the run (the fire stays below the melt threshold)",
+    "reason": "The same mid-run scheduled add (t027 enables auto at load) raises H above the 0.75 melt threshold, so runnels appear: the no-melt premise held only while auto was off by default. The view's sill region still passes and keeps protecting the sill rendering."
   },
   {
-    "view": "t021-auto-row-off",
-    "measure": "the row reads off while auto is disabled",
-    "reason": "After t027's flip the same A-press sequence ends with auto enabled, so the debug row reads on at the end; the off-reading is invalid for this sequence."
+    "view": "t023-settle",
+    "measure": "after the burn both bottom logs are gone",
+    "reason": "Auto is enabled at load after the warp, so the scheduler runs during this view's 133 s of steps: the near-spent preset logs draw a 15-75 s refuel delay, and when they collapse and free a bottom slot the scheduler adds a log, so the count reads 2 instead of 1. The settle mechanics themselves pass (six probes, both regions)."
   },
   {
-    "view": "t021-auto-row-on",
-    "reason": "t027 enables auto by default, so this view's single KeyA now turns auto off: its on-state probes (auto on, row reads on, countdown number) all read the inverted states."
+    "view": "t023-settle",
+    "measure": "a later log takes the other free bottom slot",
+    "reason": "The scheduler's mid-run add (auto on at load, t027) leaves an extra log on the grate, so the final Space does not produce the expected two-log 0,1 slot set; the probe reads the scheduler-fed state, not the manual-Space sequence it was written for."
   }
 ]
