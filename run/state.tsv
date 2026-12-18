@@ -383,3 +383,16 @@
 2026-12-17T23:45:11.048Z	t027	retired	view=t021-auto-row-on
 2026-12-18T09:24:16.619Z	-	resumed	model=aillm/qwen4-35b;think=aillm/qwen4-35b;harness=e475d84
 2026-12-18T09:25:17.614Z	-	preflight	gpu=ANGLE (AMD, AMD Radeon 890M Graphics (radeonsi gfx1150 LLVM 20.1.2), OpenGL ES 3.2);text=ok;image=ok;ocSecs=25;tgTps=49.5;ppTps=539;ppTokens=980;nCtx=524288;ocOutput=64000;ocContext=300000
+2026-12-18T09:25:17.653Z	t027	attempt	n=1;base=960cce644141ace5834a199343b75d4641b33884
+2026-12-18T10:04:41.475Z	t027	phase	phase=implement-1;secs=2364;in=58816;out=37819;exit=0;steps=37;tools=46;ctxMax=108889;compactions=0;reasoning=0.79;tps=17;longestStep=853;firstEdit=505;checks=3;checkSecs=0;ppTps=479;srvTps=29.9;drafted=39105;accepted=24043
+2026-12-18T10:18:53.608Z	t027	check	kind=dispute;secs=852;views=49;code=1
+2026-12-18T10:54:28.378Z	t027	phase	phase=dispute;secs=2135;in=55814;out=54498;exit=0;steps=35;tools=48;ctxMax=122621;compactions=0;reasoning=0.91;tps=29.5;longestStep=560;checks=1;checkSecs=0;ppTps=480;srvTps=29.5;drafted=57669;accepted=34589
+2026-12-18T10:54:28.413Z	t027	retired	view=t018-auto-burn;measure=no%20long%20spell%20without%20logs%20(the%20ember%20state%20stays%20brief)
+2026-12-18T10:54:28.413Z	t027	retired	view=t020-sill-grown;measure=the%20sill%20heap%20grows%20over%20the%20first%20minutes
+2026-12-18T10:54:28.413Z	t027	retired	view=t020-sill-grown;measure=nothing%20melts%20during%20the%20run%20(the%20fire%20stays%20below%20the%20melt%20threshold)
+2026-12-18T10:54:28.413Z	t027	retired	view=t023-settle;measure=after%20the%20burn%20both%20bottom%20logs%20are%20gone
+2026-12-18T10:54:28.413Z	t027	retired	view=t023-settle;measure=a%20later%20log%20takes%20the%20other%20free%20bottom%20slot
+2026-12-18T10:54:28.414Z	t027	relocked	sha256:10ce803f559b2a82d63deb6a1f4e575dfa6c839da8932f3295e3d3eea66bd849
+2026-12-18T10:54:28.414Z	t027	dispute	n=1;decision=upheld
+2026-12-18T11:07:00.939Z	t027	check	kind=verify;secs=752;views=55;code=0
+2026-12-18T11:07:00.939Z	t027	attempt-ended	n=1;result=pass;secs=2364;banked=0;out=scratch/checks/t027/verify-1

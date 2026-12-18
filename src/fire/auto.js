@@ -10,6 +10,8 @@ import { CONFIG } from '../config.js';
 // alongside; the scheduler only ever uses the normal add path. Randomness
 // comes from the seeded PRNG stream. Toggling off ends the scheduling and the
 // sim continues from exactly that state (nothing is cancelled or reset).
+// Since t027 the feeder starts enabled: main.js toggles it on at the end of
+// the load block (after prewarm/warp), as if A had been pressed once.
 // ---------------------------------------------------------------------------
 
 export function createAutoFeeder(rng, hooks) {

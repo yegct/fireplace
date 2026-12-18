@@ -104,12 +104,14 @@ const events = createEvents(rng, {
   onShift: (slot) => logs.nudge(slot),
 });
 
-// Auto mode (t018): the scheduler that keeps the fire burning indefinitely —
-// logs on randomized delays and counts within the three-slot cap, so the fire
-// cycles roaring / maintained / burned-down but never sits at the ember state
-// for long. It rides the shared seeded PRNG and the normal add path (hiss +
-// landing thud included); manual Space/L keeps working alongside. Toggling it
-// (key A) ends the scheduling; the sim continues from exactly that state.
+// Auto mode (t018, on by default since t027): the scheduler that keeps the
+// fire burning indefinitely — logs on randomized delays and counts within the
+// three-slot cap, so the fire cycles roaring / maintained / burned-down but
+// never sits at the ember state for long. It rides the shared seeded PRNG and
+// the normal add path (hiss + landing thud included); manual Space/L keeps
+// working alongside. It is enabled at the end of the load block (below), as
+// if A had been pressed once; toggling it (key A) ends the scheduling and the
+// sim continues from exactly that state.
 const auto = createAutoFeeder(rng, {
   // The fire's state at scheduling time: how many logs are on the grate, how
   // many are still live (not spent) and their combined mass.
@@ -451,6 +453,12 @@ cabin.window.snow.applyPreset(presetCfg.snow || 'dusted');
 
 advanceSimulation(presetCfg.prewarm);
 if (warp > 0) runWarp(warp);
+// Auto mode starts ON (t027, reopen note 011): toggled here, after the
+// prewarm/warp, so the load fast-forwards never run the scheduler — at load
+// the fire feeds itself through the normal add path exactly as if the A key
+// had been pressed once. A still toggles it off and back on; manual Space/L
+// keeps working alongside.
+auto.toggle();
 flames.setSimTextures(fireSim.scalarTexture, fireSim.velocityTexture);
 // First light update before the first frame: the opening frame already
 // shows the fire lighting the room at this preset's state.
