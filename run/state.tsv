@@ -396,3 +396,5 @@
 2026-12-18T10:54:28.414Z	t027	dispute	n=1;decision=upheld
 2026-12-18T11:07:00.939Z	t027	check	kind=verify;secs=752;views=55;code=0
 2026-12-18T11:07:00.939Z	t027	attempt-ended	n=1;result=pass;secs=2364;banked=0;out=scratch/checks/t027/verify-1
+2026-12-18T11:25:38.091Z	-	resumed	model=aillm/qwen4-35b;think=aillm/qwen4-35b;harness=09108c7
+2026-12-18T11:26:17.142Z	-	preflight	gpu=ANGLE (AMD, AMD Radeon 890M Graphics (radeonsi gfx1150 LLVM 20.1.2), OpenGL ES 3.2);text=ok;image=ok;ocSecs=4;tgTps=49.7;ppTps=548;ppTokens=982;nCtx=524288;ocOutput=64000;ocContext=300000
