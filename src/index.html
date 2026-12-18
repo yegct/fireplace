@@ -14,7 +14,9 @@
     /* Dark cabin-wall colour: shows as the letterbox bars around the stage. */
     background: #33251a;
   }
-  canvas { display: block; }
+  /* No browser gestures on the canvas: a drag must not scroll and a pinch
+     must not zoom the page (the camera is fixed by design). */
+  canvas { display: block; touch-action: none; }
 </style>
 </head>
 <body>

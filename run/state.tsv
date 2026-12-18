@@ -427,3 +427,15 @@
 2026-12-18T13:40:02.131Z	t028	attempt-ended	n=1;result=fail;secs=2456;banked=0;out=scratch/checks/t028/verify-1-banked
 2026-12-18T13:46:28.267Z	-	resumed	model=aillm/qwen4-35b;think=aillm/qwen4-35b;harness=7b252de
 2026-12-18T13:47:19.333Z	-	preflight	gpu=ANGLE (AMD, AMD Radeon 890M Graphics (radeonsi gfx1150 LLVM 20.1.2), OpenGL ES 3.2);text=ok;image=ok;ocSecs=5;tgTps=50.1;ppTps=525;ppTokens=979;nCtx=524288;ocOutput=64000;ocContext=300000
+2026-12-18T13:47:19.373Z	t028	attempt	n=2;base=a6563939d5e452597ef52f0281515e29eb2e9965
+2026-12-18T14:26:45.530Z	t028	phase	phase=implement-2;secs=2366;in=64128;out=48246;exit=0;steps=70;tools=83;ctxMax=124012;compactions=0;reasoning=0.76;tps=21.9;longestStep=312;checks=6;checkSecs=199;ppTps=453;srvTps=28.8;drafted=50460;accepted=29489
+2026-12-18T14:40:26.143Z	t028	check	kind=dispute;secs=821;views=52;code=1
+2026-12-18T15:01:49.642Z	t028	phase	phase=dispute;secs=1283;in=48243;out=35305;exit=0;steps=25;tools=31;ctxMax=82879;compactions=0;reasoning=0.87;tps=29.9;longestStep=288;checks=0;ppTps=503;srvTps=29.9;drafted=36915;accepted=22002
+2026-12-18T15:01:49.678Z	t028	retired	view=t020-sill-grown;measure=the%20sill%20heap%20grows%20over%20the%20first%20minutes
+2026-12-18T15:01:49.679Z	t028	retired	view=t020-sill-grown;measure=nothing%20melts%20during%20the%20run%20(the%20fire%20stays%20below%20the%20melt%20threshold)
+2026-12-18T15:01:49.679Z	t028	retired	view=t023-settle;measure=after%20the%20burn%20both%20bottom%20logs%20are%20gone
+2026-12-18T15:01:49.679Z	t028	retired	view=t023-settle;measure=a%20later%20log%20takes%20the%20other%20free%20bottom%20slot
+2026-12-18T15:01:49.679Z	t028	relocked	sha256:b8fe8ac0b7c347f24f421aef57ac8ac3f405b85877acb84c9a79771501d0e2c3
+2026-12-18T15:01:49.679Z	t028	dispute	n=2;decision=upheld
+2026-12-18T15:15:30.356Z	t028	check	kind=verify;secs=820;views=54;code=0
+2026-12-18T15:15:30.357Z	t028	attempt-ended	n=2;result=pass;secs=2366;banked=0;out=scratch/checks/t028/verify-2

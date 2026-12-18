@@ -197,6 +197,10 @@ export function createOverlays() {
 
     showHelp() {
       helpShown = true;
+      // On a touch screen there is no key to press: the tap dismisses it.
+      hint.textContent = window.matchMedia
+        && window.matchMedia('(pointer: coarse)').matches
+        ? 'tap anywhere to dismiss' : 'press any key to dismiss';
       help.classList.add('shown');
     },
     hideHelp() {

@@ -37,6 +37,14 @@ export function createControls({ overlays, onAddLog, onDismissOverlay, onMute,
     return timescale;
   }
 
+  // The mute flag, flipped by the M key and by the on-screen mute button
+  // (t028); the audio graph is told through onMute.
+  function toggleMute() {
+    muted = !muted;
+    if (onMute) onMute(muted);
+    return muted;
+  }
+
   window.addEventListener('keydown', (e) => {
     if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
     const code = e.code;
@@ -58,8 +66,7 @@ export function createControls({ overlays, onAddLog, onDismissOverlay, onMute,
         toggleFullscreen();
         break;
       case 'KeyM':
-        muted = !muted;
-        if (onMute) onMute(muted);
+        toggleMute();
         break;
       case 'KeyA':
         // Auto mode (t018): toggle the indefinite-burning scheduler. The
@@ -88,5 +95,6 @@ export function createControls({ overlays, onAddLog, onDismissOverlay, onMute,
     get timescale() { return timescale; },
     get muted() { return muted; },
     setTimescale,
+    toggleMute,
   };
 }

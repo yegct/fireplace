@@ -17,6 +17,7 @@ import { createPhoto } from './world/photo.js';
 import { createPostPipeline } from './post/pipeline.js';
 import { createOverlays } from './ui/overlays.js';
 import { createControls } from './ui/controls.js';
+import { createTouchControls } from './ui/touch.js';
 import { createQualityManager } from './quality.js';
 import { createAudio } from './audio/audio.js';
 
@@ -268,6 +269,10 @@ const overlays = createOverlays();
 // barring the rest with the dark cabin-wall colour (discussion.md: classic
 // letterbox of a fixed 16:9 stage; no wall extension).
 let letterbox = { top: 0, bottom: 0, left: 0, right: 0 };
+// The on-screen touch controls (t028) are created below (they need the
+// controls' mute toggle); until then layout() skips them.
+let touch = null;
+let layoutArgs = null;
 
 function layout() {
   const vw = window.innerWidth;
@@ -297,6 +302,8 @@ function layout() {
     { left: letterbox.left, top: letterbox.top, width: sw, height: sh },
     Math.max(9, sh / 46),
   );
+  layoutArgs = { vw, vh, letterbox: { ...letterbox } };
+  if (touch) touch.layout(layoutArgs);
 }
 window.addEventListener('resize', layout);
 layout();
@@ -332,6 +339,19 @@ const controls = createControls({
   onMute: (m) => audio.setMuted(m),
   onToggleAuto: () => auto.toggle(),
 });
+// The on-screen touch controls (t028, DESIGN.md §9 on phones): on coarse
+// pointers, finger-sized buttons for add log / mute / auto / help sit in the
+// letterbox bars; a tap dismisses the help overlay (the keys' rule) and the
+// first pointerdown/touchend starts the audio. On a fine pointer nothing of
+// this shows, so the desktop keyboard behaviour is unchanged.
+touch = createTouchControls({
+  overlays,
+  onAddLog: addLogWithSound,
+  onToggleMute: () => controls.toggleMute(),
+  onToggleAuto: () => auto.toggle(),
+  onFirstGesture: () => audio.start(),
+});
+if (layoutArgs) touch.layout(layoutArgs);
 let fpsEma = 0;
 
 // The sim domain maps onto the firebox opening plus headroom above it (the
@@ -503,6 +523,8 @@ function frameLoop(now) {
   flames.setSimTextures(fireSim.scalarTexture, fireSim.velocityTexture);
   flames.setTime(simTime);
   fireLight.update(simTime, heat.H);
+  // The touch buttons' state dots (t028); a no-op while nothing changed.
+  touch.sync(controls.muted, auto.enabled);
   // The outdoors target re-renders only when simulated time moved (it is
   // frozen between step() calls under harness=1). The fire's gust vector
   // rides along so the snow drift shares the gust events (t010), and the
@@ -627,6 +649,9 @@ window.__demo = {
   // roar level 0..1 (from H, updated per substep, independent of the master
   // fade), the fire bus pan and the per-sound trigger counts since start.
   audio: () => audio.info(),
+  // The on-screen touch controls (t028): whether this pointer is coarse,
+  // whether the buttons show, and their rects in viewport CSS px.
+  touchInfo: () => touch.info(),
   // Mean brightness of the flame field: the downsampled readback of the sim's
   // temperature (what the fire light follows; see tasks/t008).
   fireBrightness: () => fireSim.info().meanTemp,
